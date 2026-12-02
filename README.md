@@ -1,9 +1,33 @@
-# Resilience lab: known-good base build (v0.1)
+# Resilience lab: keep Five Nines Financial online (v1.6)
 
-Per-participant lab for the NTT / F5 banking resilience workshop: 4 BIG-IP VEs, 1 app host, 1 client.
-This package is the **healthy baseline**. The scenario "breaker" scripts and the `game` CLI come later and start from this state.
+A hands-on, ~90-minute workshop game for the NTT / F5 banking resilience workshop. Each participant gets an isolated lab (4 BIG-IP VEs, 1 app host, 1 client), diagnoses a failing banking service for the fictional **Five Nines Financial**, and fixes the BIG-IP configuration so failover is automatic. A proof check verifies real behaviour and the score goes to a live leaderboard. Five scenarios: login gray failure, transfer backup, post-quantum TLS, wide IP missing DC2, high TTL.
 
-**Status: not yet tested on a real BIG-IP.** The backend app was tested locally. The BIG-IP configs were generated carefully from the F5 object model but have never been loaded on a VE, so expect small syntax fixes on the first run. See "Things to verify".
+**Status: not yet tested on a real BIG-IP.** The backend, game, web page and leaderboard were tested locally against a mock BIG-IP. The BIG-IP configs have never been loaded on a VE, so expect small syntax fixes on the first run. See "Things to verify" and `docs/`.
+
+## Screenshots
+
+These come from the local test setup (mock BIG-IP), so they show what participants see, not a real lab run.
+
+**The game page** (runs on the client, `game web`): scenario list, alert, live service health, hints, and Check / Hint / Reset / Skip.
+
+![Game page](docs/images/game-page.png)
+
+**The leaderboard ("Hall of Uptime")**: a column per scenario, a dot for "working on it", `skip`, and a live progress feed for the room screen.
+
+![Leaderboard](docs/images/leaderboard.png)
+
+**The Five Nines Financial bank pages** that customers (and participants) see, served by the app host through the BIG-IP:
+
+| Healthy sign-in | Account summary |
+|---|---|
+| ![Sign in](docs/images/bank-signin.png) | ![Accounts](docs/images/bank-accounts.png) |
+| **Login failing (scenario S1)** | **Transfer failing (scenario S2)** |
+| ![Login failing](docs/images/bank-login-failing.png) | ![Transfer failing](docs/images/bank-transfer-failing.png) |
+
+## Guides
+
+- [`docs/setup-guide.md`](docs/setup-guide.md): build the lab, step by step.
+- [`docs/facilitator-guide.md`](docs/facilitator-guide.md): run the workshop.
 
 ## Contents
 
