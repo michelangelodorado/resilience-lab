@@ -92,42 +92,80 @@ def feed(limit=14):
     return out
 
 
-PAGE_HTML = """<!DOCTYPE html><html><head><meta charset=utf-8><title>Hall of Uptime</title><style>
-body{font-family:system-ui,sans-serif;margin:0;background:#10151c;color:#e8edf3}
-.top{padding:1.2rem 2.5rem;border-bottom:1px solid #2a3340}h1{font-weight:500;margin:0;font-size:2rem}
-.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.1fr);gap:2rem;padding:1.5rem 2.5rem}
-table{width:100%;border-collapse:collapse;font-size:1.45rem}
-th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid #2a3340;white-space:nowrap}
-th{color:#8fa1b5;font-weight:500;font-size:1.05rem}th small{display:block;font-size:.8rem;color:#5f7287}
-.n{text-align:right}.c{text-align:center}tr.lead td{color:#ffd166}
-.pass{color:#6ee7a0}.work{color:#6cb6ff}.skip{color:#e0b341}.none{color:#44515f}
-.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:#6cb6ff;animation:p 1.2s infinite}
-@keyframes p{50%{opacity:.25}}
-h2{font-weight:500;font-size:1.2rem;color:#8fa1b5;margin:0 0 .8rem}
-.f{font-size:1.2rem;padding:.55rem .2rem;border-bottom:1px solid #2a3340}.f.passed{color:#6ee7a0}.f.skipped{color:#e0b341}.f.started{color:#9fb3c8}
-.empty{color:#5f7287;font-size:1.1rem}
+PAGE_HTML = """<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Hall of Uptime</title><style>
+:root{--bg:#0b1220;--panel:#121c2e;--line:#22304a;--text:#e9eef7;--mute:#8b9bb4;--dim:#53627c;--teal:#2dd4bf;--green:#34d399;--blue:#60a5fa;--amber:#fbbf24;--gold:#f5c451;--silver:#b8c2d3;--bronze:#d99a6c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 500px at 15% -10%,#14304a 0,transparent 60%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:16px;padding:22px 40px;border-bottom:1px solid var(--line)}
+.logo{width:44px;height:44px;border-radius:11px;background:#0f6f78;display:flex;align-items:center;justify-content:center;font:700 26px Georgia,serif;color:#fff;position:relative}
+.logo:after{content:"";position:absolute;left:11px;right:11px;bottom:7px;height:3px;border-radius:2px;background:#f08a5d}
+h1{margin:0;font-size:22px;font-weight:650;letter-spacing:.2px}.sub{color:var(--mute);font-size:13px;margin-top:2px}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:1.2px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 #34d39966;animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px #34d39900}100%{box-shadow:0 0 0 0 #34d39900}}
+main{padding:26px 40px 40px;max-width:1600px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.stat b{display:block;font-size:32px;font-weight:650;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.stat span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:1.1px}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,1.05fr);gap:22px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card>h2{margin:0;padding:16px 22px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:1.3px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{padding:12px 10px;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:1px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th small{display:block;font-size:10px;color:var(--dim);letter-spacing:.4px;text-transform:none;font-weight:500;margin-top:2px}
+td{padding:14px 10px;border-bottom:1px solid #1a2740;font-size:17px;white-space:nowrap}
+tr:last-child td{border-bottom:0}tbody tr:hover td{background:#16233a}
+th:first-child,td:first-child{padding-left:22px}th:last-child,td:last-child{padding-right:22px}
+.n{text-align:right}.c{text-align:center}
+.rank{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:#1b2942;color:var(--mute)}
+.r1{background:#f5c45126;color:var(--gold);box-shadow:inset 0 0 0 1px #f5c45160}.r2{background:#b8c2d322;color:var(--silver);box-shadow:inset 0 0 0 1px #b8c2d355}.r3{background:#d99a6c22;color:var(--bronze);box-shadow:inset 0 0 0 1px #d99a6c55}
+.name{font-weight:600}.bar{height:4px;border-radius:2px;background:#1b2942;margin-top:7px;width:150px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#34d399);border-radius:2px;transition:width .6s}
+.pill{display:inline-block;min-width:46px;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:600}
+.pass{background:#34d39918;color:var(--green)}.skip{background:#fbbf2416;color:var(--amber);font-size:12px;text-transform:uppercase;letter-spacing:.8px}.none{color:var(--dim)}
+.work{background:#60a5fa18;color:var(--blue);font-size:12px;text-transform:uppercase;letter-spacing:.8px}.work:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:6px;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.25}}
+.tot{font-size:20px;font-weight:700}.lead .tot{color:var(--gold)}
+.feed{max-height:640px;overflow:hidden}.f{display:flex;gap:12px;align-items:flex-start;padding:13px 22px;border-bottom:1px solid #1a2740;font-size:14.5px;line-height:1.35}
+.f:last-child{border-bottom:0}.ic{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:1px}
+.f.passed .ic{background:#34d39922;color:var(--green)}.f.skipped .ic{background:#fbbf2420;color:var(--amber)}.f.started .ic{background:#60a5fa22;color:var(--blue)}
+.f .pts{color:var(--green);font-weight:600}.f b{font-weight:600}.f .t{color:var(--mute)}
+.empty{color:var(--mute);padding:34px 22px;text-align:center;font-size:15px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.card{overflow-x:auto}}
 </style></head><body>
-<div class=top><h1>Hall of Uptime: Five Nines Financial</h1></div>
-<div class=grid><div><table id=t></table></div><div><h2>Progress</h2><div id=f></div></div></div>
+<header><div class=logo>9</div><div><h1>Hall of Uptime</h1><div class=sub>Five Nines Financial &middot; Resilience workshop</div></div><div class=live><i></i>Live</div></header>
+<main>
+<div class=stats><div class=stat><b id=s1>0</b><span>Players</span></div><div class=stat><b id=s2>0</b><span>Scenarios fixed</span></div><div class=stat><b id=s3>0</b><span>Working on it now</span></div><div class=stat><b id=s4>0</b><span>Points scored</span></div></div>
+<div class=grid>
+<div class=card><h2>Leaderboard</h2><table id=t></table></div>
+<div class=card><h2>Progress feed</h2><div class=feed id=f></div></div>
+</div></main>
 <script>
 var SHORT=__SHORT__,N=__N__;
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function cell(p,n){var s=p.scenarios[String(n)];
- if(!s)return'<td class="c none">-</td>';
- if(s.status==="passed")return'<td class="c pass">'+s.points+"</td>";
- if(s.status==="working")return'<td class="c work"><span class=dot></span></td>';
- return'<td class="c skip">skip</td>'}
+ if(!s)return'<td class="c none">&ndash;</td>';
+ if(s.status==="passed")return'<td class=c><span class="pill pass">'+s.points+"</span></td>";
+ if(s.status==="working")return'<td class=c><span class="pill work">live</span></td>';
+ return'<td class=c><span class="pill skip">skipped</span></td>'}
+function feedItem(e){
+ var m=/^(.*?) (started|skipped|fixed) (S\\d+ .*?)(?: \\(\\+(\\d+)\\))?$/.exec(e.text),ic=e.type==="passed"?"&#10003;":(e.type==="skipped"?"&#8631;":"&#9654;");
+ var body=m?'<b>'+esc(m[1])+'</b> <span class=t>'+m[2]+'</span> '+esc(m[3])+(m[4]?' <span class=pts>+'+m[4]+'</span>':''):esc(e.text);
+ return'<div class="f '+e.type+'"><span class=ic>'+ic+'</span><div>'+body+'</div></div>'}
 function draw(){
  Promise.all([fetch("/leaderboard.json").then(function(r){return r.json()}),fetch("/events.json").then(function(r){return r.json()})]).then(function(a){
-  var ps=a[0],ev=a[1],h='<tr><th>#</th><th>Player</th>';
+  var ps=a[0],ev=a[1],h='<thead><tr><th>#</th><th>Player</th>',solved=0,live=0,pts=0;
   for(var n=1;n<=N;n++)h+='<th class=c>S'+n+'<small>'+esc(SHORT[n]||"")+'</small></th>';
-  h+='<th class=n>Total</th><th class=n>Hints</th></tr>';
-  ps.forEach(function(p,i){h+='<tr'+(i===0&&p.total>0?' class=lead':'')+'><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td>';
+  h+='<th class=n>Total</th><th class=n>Hints</th></tr></thead><tbody>';
+  ps.forEach(function(p,i){var done=0;for(var k in p.scenarios){var s=p.scenarios[k];if(s.status==="passed")done++;else if(s.status==="working")live++}
+   solved+=done;pts+=p.total;var rc=(p.total>0&&i<3)?' r'+(i+1):'';
+   h+='<tr'+(i===0&&p.total>0?' class=lead':'')+'><td><span class="rank'+rc+'">'+(i+1)+'</span></td><td><div class=name>'+esc(p.name)+'</div><div class=bar><i style="width:'+Math.round(100*done/N)+'%"></i></div></td>';
    for(var n=1;n<=N;n++)h+=cell(p,n);
-   h+='<td class=n>'+p.total+'</td><td class=n>'+p.hints+'</td></tr>'});
-  if(!ps.length)h+='<tr><td colspan='+(N+4)+' class=empty>Waiting for the first brave engineer...</td></tr>';
+   h+='<td class="n tot">'+p.total+'</td><td class="n" style="color:var(--mute)">'+p.hints+'</td></tr>'});
+  h+='</tbody>';
+  if(!ps.length)h='<tbody><tr><td class=empty colspan='+(N+4)+'>Waiting for the first brave engineer...</td></tr></tbody>';
   document.getElementById("t").innerHTML=h;
-  document.getElementById("f").innerHTML=ev.length?ev.map(function(e){return'<div class="f '+e.type+'">'+esc(e.text)+'</div>'}).join(""):'<div class=empty>Nothing yet. The silence is suspicious.</div>'
+  document.getElementById("s1").textContent=ps.length;document.getElementById("s2").textContent=solved;document.getElementById("s3").textContent=live;document.getElementById("s4").textContent=pts;
+  document.getElementById("f").innerHTML=ev.length?ev.slice(0,12).map(feedItem).join(""):'<div class=empty>Nothing yet. The silence is suspicious.</div>'
  }).catch(function(){})}
 draw();setInterval(draw,3000);
 </script></body></html>"""
