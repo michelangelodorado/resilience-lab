@@ -29,11 +29,11 @@ button:disabled{opacity:.5;cursor:default}
 .bar{height:6px;background:#e9eef4;border-radius:3px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:30%;background:var(--blue);animation:m 1.4s ease-in-out infinite}
 @keyframes m{0%{margin-left:-30%}100%{margin-left:100%}}
 .msg{color:var(--mute);font-size:13px;margin-top:8px;white-space:pre-wrap}.empty{color:var(--mute);padding:30px 10px;text-align:center}
-.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center}.modal .card{width:380px}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center}.modal .card{width:380px}.modal.map{align-items:flex-start;overflow:auto;padding:24px 0}.modal.map .card{width:min(1100px,94vw);position:relative}.modal.map .x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:#51627a}.maphint{color:var(--mute);font-size:13px;margin:0 0 10px}
 input{font:inherit;padding:8px 10px;border:1px solid #c5ccd6;border-radius:8px;width:100%;margin:8px 0 12px}
 @media(max-width:800px){.wrap{grid-template-columns:1fr}}
 </style></head><body>
-<header><h1>Resilience lab: keep Five Nines Financial online (please)</h1><span class="who" id="who"></span><a id="lb" href="#" target="_blank" style="display:none">Leaderboard</a></header>
+<header><h1>Resilience lab: keep Five Nines Financial online (please)</h1><span class="who" id="who"></span><a id="net" href="#" onclick="showMap(true);return false">Network map</a><a id="lb" href="#" target="_blank" style="display:none">Leaderboard</a></header>
 <div class="wrap">
  <div>
   <div class="card"><h2>Scenarios</h2><div id="list"></div>
@@ -45,9 +45,125 @@ input{font:inherit;padding:8px 10px;border:1px solid #c5ccd6;border-radius:8px;w
  <div style="color:var(--mute);font-size:14px">Enter the name that will appear on the leaderboard. Choose wisely, your colleagues will read it.</div>
  <input id="nin" maxlength="40" placeholder="Your name"><div class="bad" id="nerr" style="font-size:13px;margin:-6px 0 8px"></div>
  <button class="primary" id="nok">Start</button></div></div>
+<div class="modal map" id="map" style="display:none" onclick="if(event.target===this)showMap(false)"><div class="card"><button class="x" onclick="showMap(false)" aria-label="Close">&times;</button><h2>Network map: Five Nines Financial</h2><p class="maphint">This is your lab. Customers (the client) find the service through DNS, then connect to a VIP on a BIG-IP LTM, which load balances to servers on the app-host. Press Esc to close.</p>
+<svg style="width:100%;height:auto;display:block" viewBox="0 0 1000 650" font-family="Inter,Segoe UI,system-ui,sans-serif" role="img" aria-label="Five Nines Financial network architecture">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#51627a"/></marker></defs>
+<rect width="1000" height="650" fill="#ffffff"/>
+<rect x="380" y="14" width="240" height="64" rx="10" fill="#fff4ed" stroke="#f08a5d" stroke-width="2.5"/>
+<text x="500" y="38" font-size="14" font-weight="700" fill="#0b2a4a" text-anchor="middle">Client: you are here</text>
+<text x="500" y="56" font-size="11" font-weight="400" fill="#51627a" text-anchor="middle">10.1.10.9 external &#183; 10.1.1.9 management</text>
+<text x="500" y="70" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="middle">browser, curl, game page</text>
+<line x1="500" y1="78" x2="500" y2="126" stroke="#51627a" stroke-width="2" marker-end="url(#ar)"/>
+<text x="512" y="104" font-size="11" font-weight="400" fill="#51627a" text-anchor="start">1. DNS lookup   2. connect to the VIP</text>
+<rect x="40" y="130" width="920" height="26" rx="6" fill="#e6f4f1" stroke="#0f6f78" stroke-width="1.5"/>
+<text x="500" y="148" font-size="12" font-weight="600" fill="#0f6f78" text-anchor="middle">External network 10.1.10.0/24: customers, VIPs, DNS listeners</text>
+<rect x="40" y="176" width="450" height="226" rx="14" fill="#f6f8fb" stroke="#c5ccd6" stroke-width="1.5"/>
+<text x="265" y="196" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">Data centre 1 (DC1)</text>
+<rect x="510" y="176" width="450" height="226" rx="14" fill="#f6f8fb" stroke="#c5ccd6" stroke-width="1.5"/>
+<text x="735" y="196" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">Data centre 2 (DC2)</text>
+<rect x="60" y="214" width="195" height="152" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
+<text x="157" y="235" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-ltm</text>
+<text x="157" y="251" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
+<text x="157" y="271" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Login VIP</text>
+<text x="157" y="285" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.111:443 (HTTPS)</text>
+<text x="157" y="305" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Transfer VIP</text>
+<text x="157" y="319" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.112:80 (HTTP)</text>
+<text x="157" y="341" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="middle">pools: dc1_login_pool</text>
+<text x="157" y="355" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="middle">dc1_transfer_pool</text>
+<rect x="275" y="214" width="195" height="92" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
+<text x="372" y="235" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-dns</text>
+<text x="372" y="251" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
+<text x="372" y="268" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.4</text>
+<text x="372" y="284" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
+<text x="372" y="297" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
+<rect x="530" y="214" width="195" height="92" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
+<text x="627" y="235" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-dns</text>
+<text x="627" y="251" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
+<text x="627" y="268" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.5</text>
+<text x="627" y="284" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
+<text x="627" y="297" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
+<rect x="745" y="214" width="195" height="152" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
+<text x="842" y="235" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-ltm</text>
+<text x="842" y="251" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
+<text x="842" y="271" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Login VIP</text>
+<text x="842" y="285" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.121:443 (HTTPS)</text>
+<text x="842" y="305" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Transfer VIP</text>
+<text x="842" y="319" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.122:80 (HTTP)</text>
+<text x="842" y="341" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="middle">pools: dc2_login_pool</text>
+<text x="842" y="355" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="middle">dc2_transfer_pool</text>
+<line x1="157" y1="156" x2="157" y2="214" stroke="#51627a" stroke-width="2"/>
+<line x1="372" y1="156" x2="372" y2="214" stroke="#51627a" stroke-width="2"/>
+<line x1="627" y1="156" x2="627" y2="214" stroke="#51627a" stroke-width="2"/>
+<line x1="842" y1="156" x2="842" y2="214" stroke="#51627a" stroke-width="2"/>
+<line x1="255" y1="260" x2="275" y2="260" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="725" y1="260" x2="745" y2="260" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="470" y1="260" x2="530" y2="260" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="500" y="252" font-size="10" font-weight="600" fill="#2f6fb5" text-anchor="middle">iQuery</text>
+<rect x="40" y="416" width="920" height="26" rx="6" fill="#fdf3e3" stroke="#c98a1b" stroke-width="1.5"/>
+<text x="500" y="434" font-size="12" font-weight="600" fill="#a06b0e" text-anchor="middle">Internal network 10.1.20.0/24: BIG-IP to servers (SNAT automap)</text>
+<line x1="157" y1="366" x2="157" y2="416" stroke="#51627a" stroke-width="2"/>
+<line x1="842" y1="366" x2="842" y2="416" stroke="#51627a" stroke-width="2"/>
+<line x1="157" y1="442" x2="157" y2="468" stroke="#51627a" stroke-width="2"/>
+<line x1="842" y1="442" x2="842" y2="468" stroke="#51627a" stroke-width="2"/>
+<rect x="40" y="468" width="920" height="132" rx="14" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
+<text x="500" y="488" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">app-host: the Five Nines Financial backend (Ubuntu 24.04, container)</text>
+<text x="500" y="503" font-size="11" font-weight="400" fill="#51627a" text-anchor="middle">10.1.20.8 internal &#183; 10.1.1.8 management &#183; one health check URL per member: /health</text>
+<rect x="60" y="512" width="205" height="76" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
+<text x="162" y="529" font-size="11.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 login pool</text>
+<rect x="69" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="99" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member a</text>
+<text x="99" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8101</text>
+<rect x="133" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="163" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member b</text>
+<text x="163" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8102</text>
+<rect x="197" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="227" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member c</text>
+<text x="227" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8103</text>
+<rect x="280" y="512" width="205" height="76" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
+<text x="382" y="529" font-size="11.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 transfer pool</text>
+<rect x="289" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="319" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member a</text>
+<text x="319" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8111</text>
+<rect x="353" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="383" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member b</text>
+<text x="383" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8112</text>
+<rect x="417" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="447" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member c</text>
+<text x="447" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8113</text>
+<rect x="500" y="512" width="205" height="76" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
+<text x="602" y="529" font-size="11.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 login pool</text>
+<rect x="509" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="539" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member a</text>
+<text x="539" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8201</text>
+<rect x="573" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="603" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member b</text>
+<text x="603" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8202</text>
+<rect x="637" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="667" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member c</text>
+<text x="667" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8203</text>
+<rect x="720" y="512" width="205" height="76" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
+<text x="822" y="529" font-size="11.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 transfer pool</text>
+<rect x="729" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="759" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member a</text>
+<text x="759" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8211</text>
+<rect x="793" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="823" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member b</text>
+<text x="823" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8212</text>
+<rect x="857" y="538" width="60" height="40" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="887" y="555" font-size="10" font-weight="600" fill="#0b2a4a" text-anchor="middle">member c</text>
+<text x="887" y="570" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">:8213</text>
+<text x="40" y="622" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="start">Management network 10.1.1.0/24 (not drawn): BIG-IP web interface and SSH on 10.1.1.4 to .7, app-host 10.1.1.8, client 10.1.1.9.</text>
+<line x1="40" y1="640" x2="76" y2="640" stroke="#51627a" stroke-width="2"/>
+<text x="84" y="644" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="start">traffic</text>
+<line x1="140" y1="640" x2="176" y2="640" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="184" y="644" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="start">iQuery (BIG-IP DNS and LTM share health and config)</text>
+</svg>
+</div></div>
 <script>
 var S=null,H=null,msg="",picked=null,busy=false;
 function $(i){return document.getElementById(i)}
+function showMap(on){$("map").style.display=on?"flex":"none"}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")showMap(false)});
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function api(path,body){return fetch(path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){return r.json()})}
 function act(name,body){if(busy)return;busy=true;msg="";api("/api/"+name,body||{}).then(function(r){if(r.message&&name!=="check")msg=r.message;if(name==="start")picked=null;busy=false;return load()}).catch(function(){busy=false;msg="Could not reach the game."})}

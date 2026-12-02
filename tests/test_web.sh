@@ -29,7 +29,7 @@ def ok(label, cond, extra=""):
     print(("PASS  " if cond else "FAIL  ") + label + ("" if cond else "  " + str(extra)))
     fails += 0 if cond else 1
 html = urllib.request.urlopen(base + "/").read().decode()
-ok("page is served", "Resilience lab" in html)
+ok("page is served", "Resilience lab" in html and "Network map" in html)
 s = call("/api/state"); ok("needs a name first", s["needs_name"] and len(s["scenarios"]) == 5, s)
 try:
     call("/api/name", {"name": " "}); code = 200

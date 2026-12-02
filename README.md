@@ -12,6 +12,10 @@ These come from the local test setup (mock BIG-IP), so they show what participan
 
 ![Game page](docs/images/game-page.png)
 
+The **Network map** button in the header opens a diagram of the lab (client, external network, both DCs with their BIG-IP DNS and LTM, internal network, app-host members), so participants can picture what they are fixing. The source is `game/web/architecture.svg`.
+
+![Network map](docs/images/network-architecture.png)
+
 **The leaderboard ("Hall of Uptime")**: a workshop countdown (facilitator controls at `/?admin=<token>`), the current leader, a column per scenario, a "live" pill for "working on it", `skipped`, and a live progress feed for the room screen.
 
 ![Leaderboard](docs/images/leaderboard.png)
