@@ -1,0 +1,408 @@
+#!/usr/bin/env python3
+"""game: the participant CLI for the resilience workshop lab.
+
+  game name "Alice"   set your display name for the leaderboard
+  game list           show the scenarios
+  game start N        start scenario N (puts the lab into its broken state)
+  game status         the alert, your hints used, and live service health
+  game hint           next hint (costs points)
+  game check          run the proof test (takes about a minute)
+  game reset          put the lab back to how the scenario began
+  game skip           give up on the scenario (0 points) and move on
+  game score          your results
+  game web            open the web version of the game (same lab, same score)
+
+Scoring per scenario: 100 points minus the cost of each hint taken (10, 20, 30).
+A passed scenario is worth at least 10 points. Time is not tracked or scored.
+"""
+import argparse
+import json
+import os
+import ssl
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCEN_DIR = ROOT / "scenarios"
+sys.path.insert(0, str(SCEN_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dnsclient  # noqa: E402
+STATE_PATH = Path(os.environ.get("GAME_STATE", str(Path.home() / ".game" / "state.json")))
+
+BASE_POINTS = 100
+HINT_COST = [10, 20, 30]
+MIN_POINTS = 10
+
+LOGIN_URL = os.environ.get("DC1_LOGIN_URL", "https://10.1.10.111/login")
+TRANSFER_URL = os.environ.get("DC1_TRANSFER_URL", "http://10.1.10.112/transfer")
+DNS_SERVER = os.environ.get("DNS_SERVER", "10.1.10.4")
+DNS_PORT = int(os.environ.get("DNS_PORT", "53"))
+WIDEIP_NAME = os.environ.get("WIDEIP_NAME", "login.bank.lab")
+
+SCENARIOS = {
+    1: {
+        "dir": "s1",
+        "title": "Login gray failure",
+        "alert": ("Customers report that about one in three login attempts fails or hangs. "
+                  "The DC1 login pool shows every member green, which is the most suspicious thing in the building. "
+                  "Find out why, and fix the BIG-IP so failover happens automatically."),
+        "hints": [
+            "The pool says every member is up, but customers are failing. Somebody is lying, and it is not the customers. What exactly is the pool checking?",
+            "Look at the monitor assigned to the DC1 login pool, then curl each member's /health URL "
+            "directly (app host, ports 8101 to 8103) and compare with what the monitor sees.",
+            "Replace the TCP-only monitor with an HTTP monitor that requests /health and expects a 200 "
+            "response, and assign it to the pool.",
+        ],
+    },
+    2: {
+        "dir": "s2",
+        "title": "Transfer backup never activates",
+        "alert": ("Fund transfers are failing completely at DC1. Two of the three transfer servers "
+                  "are down, but the third is healthy, well rested and completely ignored. "
+                  "Make the BIG-IP put it to work automatically."),
+        "hints": [
+            "The standby member is healthy but never receives traffic. It is basically on a paid holiday. What decides when a lower-priority member joins?",
+            "Open the DC1 transfer pool. Check each member's priority group and the pool setting that "
+            "controls when lower priority groups are activated.",
+            "Set Priority Group Activation to 'Less than 1 available members' so the standby takes traffic "
+            "when no primary member is up.",
+        ],
+    },
+    3: {
+        "dir": "s3",
+        "title": "PQC rollout breaks some clients",
+        "alert": ("Security enabled post-quantum key exchange on the DC1 login VIP, so the mobile app is now safe "
+                  "from computers that do not exist yet. Meanwhile, web browsers and older clients cannot log in "
+                  "at all. Keep the mobile app quantum-safe and bring every other customer back."),
+        "hints": [
+            "Not every customer's client speaks post-quantum key exchange yet, and the future is not very patient. What does the server offer them instead?",
+            "Open the client SSL profile on the DC1 login VIP and follow it to its cipher group and cipher rule. "
+            "Look at the key exchange (DH) groups the rule allows.",
+            "Keep X25519MLKEM768 first, and add the classical groups back as fallback, for example "
+            "X25519MLKEM768:X25519KYBER768:DEFAULT.",
+        ],
+        "static": True,
+        "intro": "Connecting as a mobile app, a modern browser and an older client.",
+    },
+    4: {
+        "dir": "s4",
+        "title": "Wide IP has no DC2 pool",
+        "alert": ("DC1 login is down, but DC2 is healthy and has been waiting by the phone. Customers using "
+                  "login.bank.lab are still sent to DC1, or get no answer at all. Make DNS send them to DC2 "
+                  "automatically."),
+        "hints": [
+            "DC2 is healthy, but DNS has never heard of it, as far as this name is concerned. What does DNS know about DC2?",
+            "On the DNS device, open the wide IP login.bank.lab and look at which pools it contains and in "
+            "what order. Compare with the wide IP transfer.bank.lab.",
+            "Add the DC2 login pool to the wide IP, after the DC1 pool, so DC2 is used when DC1 is unavailable.",
+        ],
+        "dns": True,
+    },
+    5: {
+        "dir": "s5",
+        "title": "Failover works but takes minutes",
+        "alert": ("DNS does switch to DC2 when DC1 login fails, but customers keep being sent to the dead DC1 for "
+                  "ages, like a satnav that insists the bridge is still there. Find out why and make the switch fast."),
+        "hints": [
+            "DNS itself switches to DC2. So why do customers keep going to DC1? Who else remembers the old "
+            "answer, and for how long?",
+            "Query the wide IP and look at the TTL in the answer. Then find where that TTL is set (the GSLB pools).",
+            "Lower the TTL on the login GSLB pools to 30 seconds or less.",
+        ],
+        "dns": True,
+    },
+}
+COMING_SOON = {}
+
+
+# ------------------------------------------------------------------ state
+def load_state():
+    if STATE_PATH.exists():
+        state = json.loads(STATE_PATH.read_text())
+    else:
+        state = {"name": os.environ.get("GAME_NAME") or os.environ.get("USER", "player"),
+                 "active": None, "scenarios": {}}
+    state.setdefault("player_id", uuid.uuid4().hex)
+    return state
+
+
+def save_state(state):
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(json.dumps(state, indent=2))
+
+
+def sc_state(state, n):
+    return state["scenarios"].setdefault(str(n), {
+        "status": "new", "hints": 0, "attempts": 0,
+        "points": 0, "revenue_lost": None})
+
+
+# ------------------------------------------------------------------ helpers
+def run_script(n, script, capture=False):
+    path = SCEN_DIR / SCENARIOS[n]["dir"] / script
+    return subprocess.run([str(path)], capture_output=capture, text=True)
+
+
+def compute_points(hints):
+    penalty = sum(HINT_COST[:hints])
+    return max(MIN_POINTS, BASE_POINTS - penalty)
+
+
+def probe(url, tries=5):
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    ok = 0
+    for _ in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=2, context=ctx) as r:
+                ok += 1 if r.status == 200 else 0
+        except Exception:
+            pass
+    return ok, tries
+
+
+def health_label(ok, total):
+    if ok == total:
+        return "OK"
+    if ok == 0:
+        return "DOWN"
+    return "DEGRADED (%d of %d requests succeeded)" % (ok, total)
+
+
+def score_request(path, data=None):
+    url = os.environ["GAME_SCORE_URL"].rstrip("/") + path
+    headers = {"Content-Type": "application/json"}
+    if os.environ.get("GAME_SCORE_TOKEN"):
+        headers["X-Game-Token"] = os.environ["GAME_SCORE_TOKEN"]
+    return urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=3)
+
+
+def post_event(state, n, kind):
+    """Tell the leaderboard about a start or skip, for its progress feed. Silent if unavailable."""
+    if not os.environ.get("GAME_SCORE_URL"):
+        return
+    body = json.dumps({"name": state["name"], "player_id": state["player_id"],
+                       "scenario": n, "type": kind}).encode()
+    try:
+        score_request("/event", body).read()
+    except Exception:
+        pass
+
+
+def post_score(state, n, record):
+    if not os.environ.get("GAME_SCORE_URL"):
+        return
+    body = json.dumps({
+        "name": state["name"], "player_id": state["player_id"], "scenario": n,
+        "title": SCENARIOS[n]["title"], "points": record["points"], "hints": record["hints"],
+        "attempts": record["attempts"], "revenue_lost": record["revenue_lost"],
+    }).encode()
+    try:
+        score_request("/score", body).read()
+        print("Score sent to the leaderboard.")
+    except urllib.error.HTTPError as e:
+        if e.code == 409:
+            print("The name '%s' is already taken on the leaderboard by another player." % state["name"])
+            print("Choose another with: game name \"<new name>\"   (your score is saved locally)")
+        elif e.code == 403:
+            print("(The leaderboard refused the score: bad token. Ask the facilitator. Saved locally.)")
+        else:
+            print("(The leaderboard returned an error; your score is saved locally.)")
+    except Exception:
+        print("(Could not reach the leaderboard; your score is saved locally.)")
+
+
+def active_or_exit(state):
+    n = state.get("active")
+    if not n:
+        sys.exit("No scenario is running. Start one with: game start N")
+    return n
+
+
+# ------------------------------------------------------------------ commands
+def cmd_name(args):
+    state = load_state()
+    if os.environ.get("GAME_SCORE_URL"):
+        query = urllib.parse.urlencode({"name": args.name, "player_id": state["player_id"]})
+        try:
+            score_request("/check-name?" + query).read()
+        except urllib.error.HTTPError as e:
+            if e.code == 409:
+                sys.exit("The name '%s' is already taken. Please choose another." % args.name)
+        except Exception:
+            print("(Could not reach the leaderboard to check the name; continuing.)")
+    state["name"] = args.name
+    state["named"] = True
+    save_state(state)
+    print("Hello, %s." % args.name)
+
+
+def cmd_list(args):
+    state = load_state()
+    for n, sc in SCENARIOS.items():
+        st = state["scenarios"].get(str(n), {}).get("status", "new")
+        print("  %d  %-36s %s" % (n, sc["title"], st))
+    for n, title in COMING_SOON.items():
+        print("  %d  %-36s coming soon" % (n, title))
+
+
+def cmd_start(args):
+    n = args.n
+    if n not in SCENARIOS:
+        sys.exit("Scenario %d is not available yet. Try: game list" % n)
+    state = load_state()
+    if state.get("active") and state["active"] != n:
+        print("Putting away scenario %d first..." % state["active"])
+        run_script(state["active"], "reset.sh")
+    s = sc_state(state, n)
+    if s["status"] == "passed":
+        sys.exit("You already passed scenario %d." % n)
+    run_script(n, "reset.sh")
+    res = run_script(n, "break.sh", capture=True)
+    if res.returncode != 0:
+        sys.exit("Could not set up the scenario:\n" + (res.stderr or res.stdout))
+    s["status"] = "active"
+    state["active"] = n
+    save_state(state)
+    post_event(state, n, "started")
+    print("\n=== Scenario %d: %s ===\n" % (n, SCENARIOS[n]["title"]))
+    print("ALERT: " + SCENARIOS[n]["alert"])
+    print("\nUse 'game status', 'game hint' and 'game check'.")
+    print("Stuck? Take a hint (costs points) or 'game skip' and come back to it later. The pager will wait.")
+
+
+def cmd_status(args):
+    state = load_state()
+    n = active_or_exit(state)
+    s = sc_state(state, n)
+    print("Scenario %d: %s" % (n, SCENARIOS[n]["title"]))
+    print("Hints used: %d   Failed checks: %d" % (s["hints"], s["attempts"]))
+    print("\nALERT: " + SCENARIOS[n]["alert"])
+    print("\nLive service health (DC1):")
+    print("  Login     %s" % health_label(*probe(LOGIN_URL)))
+    print("  Transfer  %s" % health_label(*probe(TRANSFER_URL)))
+    if SCENARIOS[n].get("dns"):
+        try:
+            ips, ttl = dnsclient.query_a(WIDEIP_NAME, DNS_SERVER, DNS_PORT)
+            answer = ("%s (TTL %ds)" % (", ".join(ips), ttl)) if ips else "no answer"
+        except Exception:
+            answer = "no response from the DNS device"
+        print("\nDNS answer for %s: %s" % (WIDEIP_NAME, answer))
+
+
+def cmd_hint(args):
+    state = load_state()
+    n = active_or_exit(state)
+    s = sc_state(state, n)
+    hints = SCENARIOS[n]["hints"]
+    if s["hints"] >= len(hints):
+        sys.exit("No more hints for this scenario.")
+    level = s["hints"]
+    s["hints"] += 1
+    save_state(state)
+    print("Hint %d of %d (costs %d points):\n" % (level + 1, len(hints), HINT_COST[level]))
+    print("  " + hints[level])
+
+
+def cmd_check(args):
+    state = load_state()
+    n = active_or_exit(state)
+    s = sc_state(state, n)
+    print("Running the proof test: " + SCENARIOS[n].get(
+        "intro", "sending customer traffic and breaking a server mid-stream."))
+    print("This takes about a minute. Please wait...\n")
+    res = run_script(n, "check.sh", capture=True)
+    lines = [ln for ln in (res.stdout or "").splitlines() if ln.startswith("{")]
+    if not lines:
+        sys.exit("The check could not run:\n" + (res.stderr or res.stdout or "no output"))
+    result = json.loads(lines[-1])
+    revenue = result.get("revenue_lost", 0)
+    if res.returncode == 0 and result.get("pass"):
+        points = compute_points(s["hints"])
+        s.update(status="passed", points=points, revenue_lost=revenue)
+        state["active"] = None
+        save_state(state)
+        print("PASSED! Failover works with no customer impact once the BIG-IP reacts. The nines live to see another day.")
+        print("  Hints: %d   Failed checks: %d   Revenue lost during the test: $%s" %
+              (s["hints"], s["attempts"], format(revenue, ",.0f")))
+        print("  Points: %d" % points)
+        post_score(state, n, s)
+    else:
+        s["attempts"] += 1
+        save_state(state)
+        print("NOT YET. " + result.get("reason", "The service still fails for customers.") + " The customers are not impressed.")
+        print("  Failed requests: %d of %d   Revenue lost during the test: $%s" %
+              (result.get("failed", 0), result.get("total", 0), format(revenue, ",.0f")))
+        if SCENARIOS[n].get("static"):
+            print("\nYour configuration is unchanged. Keep investigating, or try 'game hint'.")
+        else:
+            print("\nThe lab is back in its symptom state. Keep investigating, or try 'game hint'.")
+
+
+def cmd_reset(args):
+    state = load_state()
+    n = active_or_exit(state)
+    run_script(n, "reset.sh")
+    res = run_script(n, "break.sh", capture=True)
+    if res.returncode != 0:
+        sys.exit("Reset failed:\n" + (res.stderr or res.stdout))
+    print("The lab is back to how scenario %d began." % n)
+
+
+def cmd_skip(args):
+    state = load_state()
+    n = active_or_exit(state)
+    s = sc_state(state, n)
+    run_script(n, "reset.sh")
+    s.update(status="skipped", points=0)
+    state["active"] = None
+    save_state(state)
+    post_event(state, n, "skipped")
+    print("Scenario %d skipped (0 points). The lab is healthy again." % n)
+    print("You can come back to it any time with: game start %d. The incident will still be here." % n)
+
+
+def cmd_score(args):
+    state = load_state()
+    total = 0
+    print("Player: %s\n" % state["name"])
+    print("  %-3s %-36s %-8s %6s %6s %6s" % ("#", "Scenario", "Status", "Points", "Time", "Hints"))
+    for n, sc in SCENARIOS.items():
+        s = state["scenarios"].get(str(n), {})
+        pts = s.get("points", 0)
+        total += pts
+        print("  %-3d %-36s %-8s %6d %6s" % (n, sc["title"], s.get("status", "new"), pts, s.get("hints", 0)))
+    print("\n  Total: %d points" % total)
+
+
+def cmd_web(args):
+    import webui
+    webui.serve(port=args.port, open_browser=not args.no_open)
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="game", description="Resilience workshop lab")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("name"); p.add_argument("name"); p.set_defaults(fn=cmd_name)
+    sub.add_parser("list").set_defaults(fn=cmd_list)
+    p = sub.add_parser("start"); p.add_argument("n", type=int); p.set_defaults(fn=cmd_start)
+    sub.add_parser("status").set_defaults(fn=cmd_status)
+    sub.add_parser("hint").set_defaults(fn=cmd_hint)
+    sub.add_parser("check").set_defaults(fn=cmd_check)
+    sub.add_parser("reset").set_defaults(fn=cmd_reset)
+    sub.add_parser("skip").set_defaults(fn=cmd_skip)
+    sub.add_parser("score").set_defaults(fn=cmd_score)
+    p = sub.add_parser("web"); p.add_argument("--port", type=int, default=None)
+    p.add_argument("--no-open", action="store_true"); p.set_defaults(fn=cmd_web)
+    args = ap.parse_args()
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

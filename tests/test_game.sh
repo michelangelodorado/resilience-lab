@@ -1,0 +1,67 @@
+#!/bin/bash
+# End-to-end test of the `game` CLI: start, status, hints, failing check, fix,
+# passing check, scoring, and the leaderboard. Uses the local backend app and the
+# mock LTM, with shortened check timings. The mock is not BIG-IP.
+set -u
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
+WORK="$(mktemp -d)"
+
+export APP_HOST=127.0.0.1
+export CHAOS_API=http://127.0.0.1:9000
+export DC1_LTM=127.0.0.1:18444
+export BIGIP_SCHEME=http
+export DC1_LOGIN_URL=http://127.0.0.1:18443/login
+export DC1_TRANSFER_URL=http://127.0.0.1:18080/transfer
+export MOCK_MON_TIMEOUT=3
+export SETTLE=4 EVENT_AT=3 DURATION=20 CLEAN_AFTER=10
+export GAME_STATE="$WORK/state.json" GAME_NAME=Tester
+export GAME_SCORE_URL=http://127.0.0.1:18900
+export SCOREBOARD_TOKEN=lab-secret GAME_SCORE_TOKEN=lab-secret
+export DC1_DNS=127.0.0.1:18444 DNS_SERVER=127.0.0.1 DNS_PORT=15353 DC2_LOGIN_IP=10.1.1.121 GSLB_TTL=5
+export SCOREBOARD_STORE="$WORK/scores.json"
+
+python3 app-host/bankapp.py >"$WORK/app.log" 2>&1 & APP_PID=$!
+python3 tests/mock_ltm.py >"$WORK/mock.log" 2>&1 & MOCK_PID=$!
+python3 game/scoreboard.py 18900 >"$WORK/sb.log" 2>&1 & SB_PID=$!
+trap 'kill $APP_PID $MOCK_PID $SB_PID 2>/dev/null; rm -rf "$WORK"' EXIT
+sleep 2
+
+G="python3 $ROOT/game/game.py"
+fails=0
+# has <label> <regex> <command...>: command output must match the regex
+has() {
+    local label="$1" re="$2"; shift 2
+    local out; out="$("$@" 2>&1)"
+    if echo "$out" | grep -Eq "$re"; then echo "PASS  $label"; else echo "FAIL  $label"; echo "$out" | sed 's/^/        /'; fails=$((fails + 1)); fi
+}
+
+has "name accepted"                  "Hello, Tester"                $G name Tester
+has "start 1 shows the alert"        "ALERT: Customers report"      $G start 1
+has "status shows degraded login"    "Login +DEGRADED"              $G status
+has "hint 1"                         "Hint 1 of 3 \(costs 10"       $G hint
+has "hint 2"                         "Hint 2 of 3 \(costs 20"       $G hint
+has "check fails on broken lab"      "NOT YET"                      $G check
+bash scenarios/s1/fix.sh
+has "s1 check passes: 100 - 30 hints = 70" "Points: 70" $G check
+has "score table shows 70 for s1"   "Login gray failure +passed +70" $G score
+has "start 2"                        "ALERT: Fund transfers"        $G start 2
+bash scenarios/s2/fix.sh
+has "s2 check passes, no hints"      "Points: 100"                  $G check
+has "score table total"              "Total: 170 points"            $G score
+has "duplicate name refused (other player)" "already taken"     env GAME_STATE="$WORK/other.json" python3 "$ROOT/game/game.py" name Tester
+has "scoreboard rejects a missing token" "bad token"            curl -s -X POST -d '{}' http://127.0.0.1:18900/score
+has "start 4 shows the alert"        "ALERT: DC1 login is down"     $G start 4
+has "status shows the DNS answer"    "DNS answer for login.bank.lab" $G status
+has "skip scores zero"               "skipped \(0 points\)"         $G skip
+has "unavailable scenario refused"   "not available yet"            $G start 9
+has "leaderboard has the player"     "\"name\": \"Tester\".*\"total\": 170" curl -s http://127.0.0.1:18900/leaderboard.json
+has "leaderboard page renders"       "events.json"        curl -s http://127.0.0.1:18900/
+has "feed: Tester fixed S1"          "Tester fixed S1 Login \(\+70\)"  curl -s http://127.0.0.1:18900/events.json
+has "feed: Tester started S4"        "Tester started S4 Wide IP"    curl -s http://127.0.0.1:18900/events.json
+has "feed: Tester skipped S4"        "Tester skipped S4 Wide IP"    curl -s http://127.0.0.1:18900/events.json
+has "per-scenario: S1 passed, S4 skipped" "\"1\": \{\"status\": \"passed\", \"points\": 70\}.*\"4\": \{\"status\": \"skipped\"" curl -s http://127.0.0.1:18900/leaderboard.json
+
+echo
+if [ "$fails" -eq 0 ]; then echo "ALL GAME TESTS PASSED"; else echo "$fails GAME TEST(S) FAILED"; fi
+exit "$fails"

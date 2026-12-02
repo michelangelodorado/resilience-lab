@@ -1,0 +1,116 @@
+# Facilitator guide: Resilience Lab (draft v0.1)
+
+For the F5 / NTT facilitators of the 90-minute banking resilience workshop.
+**Status:** written from the design and the scripts. Nothing has been run on a real BIG-IP yet, so every command and click path below must be checked in the dry run. Items marked [VERIFY] are the ones most likely to differ.
+
+## 1. Before the day
+
+| When | Do |
+|------|----|
+| 1 week | Dry run of all five scenarios on a real environment, with a stopwatch. Fix [VERIFY] items, adjust hints and timings. |
+| 1 week | Confirm UDF capacity for the participant count (1 environment of 6 VMs each) and that clients can reach the scoreboard host. |
+| 1 day | Start the scoreboard: `SCOREBOARD_TOKEN=<token> python3 game/scoreboard.py 8088`. Put the same token and the URL in the client image (`client/setup-client.sh`). Open `http://<scoreboard>:8088/` on the room screen. |
+| 1 day | Deploy one spare environment and run `game start N`, `game check` for each scenario, then `game reset`. Keep it for demos and as a replacement if a participant's environment breaks. |
+| Morning | Deploy all environments. On each client, run a healthy-lab check (see section 4). Replace any environment that fails. |
+
+Roles: one presenter, one or two floor helpers (about 1 per 8 participants), one person on the leaderboard screen.
+
+## 2. Run of show (90 minutes)
+
+| Time | Segment | Notes |
+|------|---------|-------|
+| 0 to 10 | Welcome and story | You are the platform team of a bank. The business wants customers never to notice an outage. Show the architecture: two data centres, an LTM and a DNS BIG-IP in each. Explain scoring and hints. |
+| 10 to 20 | Warm-up | Participants open the **Resilience lab** page on the client (it opens at login; or run `game web`), enter their name, and open the bank page and the BIG-IP web interface in other tabs. Make sure everyone has a unique name. |
+| 20 to 70 | S1 to S5 | About 10 minutes each (the game does not time anyone, so the facilitator keeps the pace). Floor helpers walk the room. Suggest `game skip` after about 12 minutes on one scenario. Most people will finish four. |
+| 70 to 90 | Leaderboard and debrief | Announce the winners. Walk through the fixes (section 3). Map each to what F5 and NTT offer. Q&A. |
+
+Scoring in one line for the room: 100 points per scenario, minus 10 / 20 / 30 for hints one to three. Time is not scored. Ties are broken by fewer hints, then fewer failed checks.
+
+## 3. Scenario notes
+
+Each entry gives the story to tell, the expected fix, other fixes that also pass, and common mistakes.
+
+### S1: Login gray failure
+- **Story:** "About a third of logins are failing, yet the pool is green."
+- **What is broken:** the DC1 login pool uses a TCP-only monitor; one member's application is hung but its port is open.
+- **Expected fix:** assign an HTTP monitor that requests `/health` and expects 200 to `dc1_login_pool` (the lab already defines `bank_http_health`, so assigning it passes, as does creating an equivalent monitor).
+  - tmsh: `modify ltm pool dc1_login_pool monitor bank_http_health`
+- **Why it is checked this way:** the proof test hangs a *different* member (login-c) mid-stream, so disabling member b by hand does not pass.
+- **Common mistakes:** disabling or removing member b (fails the check); an HTTP monitor with the wrong receive string, so every member goes red and logins fail completely.
+- **Hints:** (1) what exactly does the pool check, (2) compare the monitor with `curl` of each member's `/health`, (3) use an HTTP monitor on `/health`.
+- **Debrief hook:** monitors must test the application, not the port. Tie to NTT's application-level health design and F5's advanced monitors.
+
+### S2: Transfer backup never activates
+- **Story:** "Two transfer servers are down. The third is healthy and idle."
+- **What is broken:** `dc1_transfer_pool` has priority groups (a, b at 10, c at 5) but `min-active-members` is 0, so priority group activation is off.
+- **Expected fix:** set Priority Group Activation to "Less than 1 available members".
+  - tmsh: `modify ltm pool dc1_transfer_pool min-active-members 1`
+- **Other passes:** giving all members the same priority also passes, as the standby then joins normal load balancing (the check only needs requests to succeed from c). [VERIFY] against the check's wording in the dry run.
+- **Common mistakes:** raising or lowering priorities without changing activation; setting min-active-members to 2 or 3 (the standby activates too early, which is harmless for the check but worth discussing).
+- **Debrief hook:** warm standby capacity and what "available" means; how it maps to DR design.
+
+### S3: PQC rollout breaks some clients
+- **Story:** "Security enabled quantum-safe TLS on login. The mobile app is happy, but browsers and older clients can no longer log in."
+- **What is broken:** the cipher rule `bank_pqc_rule` lists only the `X25519MLKEM768` group.
+- **Expected fix:** keep the PQC group first and add classical fallback: `X25519MLKEM768:X25519KYBER768:DEFAULT`.
+  - tmsh: `modify ltm cipher rule bank_pqc_rule dh-groups X25519MLKEM768:X25519KYBER768:DEFAULT` [VERIFY]
+- **Check:** a PQC client (OpenSSL 3.5) must negotiate ML-KEM, and a classical TLS 1.3 client and a TLS 1.2 client must connect. Removing PQC fixes the old clients but fails the check, which is the point.
+- **Say in the room:** hybrid PQC key exchange only exists in TLS 1.3. TLS 1.2 clients can never use it, so a fallback is not optional during the transition.
+- **Caveat:** S3 was tested only with a stand-in client. The first real-BIG-IP run may need changes to the REST property name, the group string, or the client output parsing.
+- **Debrief hook:** PQC migration as a phased rollout; crypto agility; the F5 PQC story for FSI regulators.
+
+### S4: Wide IP has no DC2 pool
+- **Story:** "DC1 login is down, DC2 is fine, but DNS keeps pointing customers at DC1."
+- **What is broken:** wide IP `login.bank.lab` has only the DC1 pool.
+- **Expected fix:** add `dc2_login_gpool` to the wide IP after `dc1_login_gpool`.
+  - tmsh: `modify gtm wideip a login.bank.lab pools replace-all-with { dc1_login_gpool { order 0 } dc2_login_gpool { order 1 } }` [VERIFY]
+- **Hint to give on the floor:** compare with `transfer.bank.lab`, which is correct.
+- **Common mistakes:** adding DC2 with the wrong order so DC2 is preferred (the check only needs the answer to become the DC2 VIP when DC1 is down, so it still passes, but ask what it would mean in production); changing the load-balancing mode away from global availability.
+- **Debrief hook:** GSLB topology and ordering; active/active versus active/standby.
+
+### S5: Failover works but takes minutes
+- **Story:** "DNS fails over, but customers keep going to the dead data centre."
+- **What is broken:** both login GSLB pools have a 3600 second TTL.
+- **Expected fix:** lower the TTL to 30 seconds or less.
+  - tmsh: `modify gtm pool a dc1_login_gpool ttl 30` and the same for `dc2_login_gpool`
+- **Common mistakes:** fixing only the DC1 pool, or setting TTL to 0 (it works but discuss the query load). Changing only the wide IP does not help.
+- **Debrief hook:** TTL is a business decision: failover speed versus DNS load; the resolver is not under the bank's control.
+
+## 4. Operating the lab on the day
+
+**Healthy-lab check** (client VM): `curl -s http://10.1.1.8:9000/status`, open `https://10.1.10.111/login` in the browser (expect the Five Nines Financial sign-in page; press Sign in to see the account summary), and `curl -s http://10.1.10.112/transfer`.
+
+**Facilitator status board:** `http://10.1.1.8:9000/ui` in each environment shows the injected faults. Do not share it with players.
+
+**Recovery commands:**
+
+| Situation | Action |
+|-----------|--------|
+| Participant stuck or lab in a strange state | `game reset` (restores the scenario's start state) |
+| Participant wants to move on | The **Skip** button on the game page (or `game skip`): 0 points, healthy lab. The scenario can be retried at any time (hints already used still count), and the page and the terminal both say so |
+| Backend members misbehaving | On the app-host: `curl http://localhost:9000/reset` |
+| Backend container died | `docker restart bankapp` (or `systemctl restart bankapp`) |
+| Config on a BIG-IP is damaged | Run that scenario's `reset.sh` from the client: `/opt/resilience-lab/scenarios/sN/reset.sh`. If it is still wrong, reload the base config: `bigip/apply.sh` |
+| Environment is beyond repair | Move the participant to the spare environment. Scores post by player name, so the name carries over only if the same player id is kept: the id is stored in `~/.game/state.json` on the client, so copy that file too if you want their earlier points kept. |
+| Room screen shows the board | Per-scenario columns S1 to S5 (points, a blinking dot for "working on it", `skip`, or `-`) and a progress feed on the right. Use the dots to see who is stuck on which scenario, and read the feed aloud when someone fixes one. |
+| Leaderboard shows nothing | Check `GAME_SCORE_URL` and `GAME_SCORE_TOKEN` on the client and that the scoreboard host is reachable. The CLI keeps scores locally and says when posting failed. |
+
+**Name clashes:** the first player to use a name owns it. A second player with the same name is refused with a message and must pick another.
+
+## 5. Debrief map (last 20 minutes)
+
+| What they fixed | What to say | F5 / NTT capability to mention |
+|-----------------|-------------|--------------------------------|
+| S1 monitors | Health must mean "the application works" | Advanced monitors, application health design (NTT) |
+| S2 priority groups | Standby capacity only helps if it activates | Pool design, DR sizing |
+| S3 PQC | Crypto change without an outage; TLS 1.3 only; phased rollout | PQC support on BIG-IP, TLS policy and crypto agility reviews |
+| S4 wide IP | Failover between data centres is configuration, not magic | BIG-IP DNS / GSLB design |
+| S5 TTL | Detection plus TTL is your real failover time | DNS performance and TTL policy |
+
+Finish with the revenue-lost figures shown by `game check` to make the business point: every minute of slow failover has a cost.
+
+## 6. Known gaps (as of this draft)
+- Nothing has been run on a real BIG-IP VE; every tmsh line and REST property needs the dry run.
+- The designed "red herrings" (an unrelated log warning, a connection limit on another member, and so on) are **not implemented** in the scripts. Add them after the dry run if the scenarios turn out too easy.
+- Timing assumes monitor interval 5 / timeout 16 and a 30 second TTL. If a real BIG-IP behaves differently, retune each `check.sh`.
+- The Ubuntu 20.04 client is past standard support; confirm it is acceptable.

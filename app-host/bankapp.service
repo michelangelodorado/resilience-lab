@@ -1,0 +1,11 @@
+# Fallback when Docker is not used. Preferred: run-container.sh (see README).
+[Unit]
+Description=Resilience lab fake bank backend
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/bankapp/bankapp.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resilience lab</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1a2433;--mute:#667385;--line:#dfe4ea;--blue:#1f6feb;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--navy:#0b2a4a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px}
+header h1{font-size:18px;font-weight:600;margin:0;flex:1}header .who{font-size:14px;opacity:.9}header a{color:#9ec1ff;text-decoration:none;font-size:14px}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:20px;max-width:1100px;margin:20px auto;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card+.card{margin-top:16px}h2{font-size:15px;margin:0 0 10px;font-weight:600}
+.sc{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;background:#fff}
+.sc:hover{border-color:#b5c0cd}.sc.act{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.sc .n{width:24px;height:24px;border-radius:50%;background:#e9eef4;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.sc .t{flex:1;font-size:14px}.chip{font-size:12px;padding:2px 8px;border-radius:10px;background:#e9eef4;color:var(--mute)}
+.chip.passed{background:#dafbe1;color:var(--green)}.chip.active{background:#ddf4ff;color:var(--blue)}.chip.skipped{background:#fff8c5;color:var(--amber)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.total b{font-size:22px}
+.alert{background:#fff4e5;border:1px solid #ffd8a8;border-radius:8px;padding:12px 14px}.alert b{display:block;color:#a04100;margin-bottom:4px;font-size:13px;letter-spacing:.03em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.tile small{color:var(--mute);display:block;font-size:12px}
+.tile .v{font-weight:600;margin-top:2px}.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #c5ccd6;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#f1f4f8}button.primary{background:var(--navy);border-color:var(--navy);color:#fff}button.primary:hover{background:#12406f}
+button:disabled{opacity:.5;cursor:default}
+.hint{border-left:3px solid var(--blue);background:#f1f7ff;padding:8px 12px;margin:8px 0;border-radius:0 6px 6px 0}.hint small{color:var(--mute)}
+.res{border-radius:8px;padding:12px 14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.res.pass{background:#dafbe1;border:1px solid #9be9a8}.res.fail{background:#ffebe9;border:1px solid #ffcecb}
+.bar{height:6px;background:#e9eef4;border-radius:3px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:30%;background:var(--blue);animation:m 1.4s ease-in-out infinite}
+@keyframes m{0%{margin-left:-30%}100%{margin-left:100%}}
+.msg{color:var(--mute);font-size:13px;margin-top:8px;white-space:pre-wrap}.empty{color:var(--mute);padding:30px 10px;text-align:center}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center}.modal .card{width:380px}
+input{font:inherit;padding:8px 10px;border:1px solid #c5ccd6;border-radius:8px;width:100%;margin:8px 0 12px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Resilience lab: keep Five Nines Financial online (please)</h1><span class="who" id="who"></span><a id="lb" href="#" target="_blank" style="display:none">Leaderboard</a></header>
+<div class="wrap">
+ <div>
+  <div class="card"><h2>Scenarios</h2><div id="list"></div>
+   <div class="total"><span>Your score</span><b id="total">0</b></div></div>
+ </div>
+ <div id="main"></div>
+</div>
+<div class="modal" id="nm" style="display:none"><div class="card"><h2>Welcome, brave engineer</h2>
+ <div style="color:var(--mute);font-size:14px">Enter the name that will appear on the leaderboard. Choose wisely, your colleagues will read it.</div>
+ <input id="nin" maxlength="40" placeholder="Your name"><div class="bad" id="nerr" style="font-size:13px;margin:-6px 0 8px"></div>
+ <button class="primary" id="nok">Start</button></div></div>
+<script>
+var S=null,H=null,msg="",picked=null,busy=false;
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function api(path,body){return fetch(path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){return r.json()})}
+function act(name,body){if(busy)return;busy=true;msg="";api("/api/"+name,body||{}).then(function(r){if(r.message&&name!=="check")msg=r.message;if(name==="start")picked=null;busy=false;return load()}).catch(function(){busy=false;msg="Could not reach the game."})}
+function load(){return api("/api/state").then(function(s){S=s;render()})}
+function loadHealth(){api("/api/health").then(function(h){if(!h.paused){H=h;render()}}).catch(function(){})}
+function lbl(h){if(!h)return"...";var c=h.ok===h.total?"ok":(h.ok===0?"bad":"warn");return'<span class="'+c+'">'+esc(h.label)+"</span>"}
+function render(){
+ if(!S)return;
+ $("who").textContent=S.name;$("total").textContent=S.total;
+ if(S.leaderboard_url){$("lb").style.display="";$("lb").href=S.leaderboard_url}
+ $("nm").style.display=S.needs_name?"flex":"none";
+ var sel=picked||S.active;
+ $("list").innerHTML=S.scenarios.map(function(s){
+  var chip=s.status==="new"?"":'<span class="chip '+s.status+'">'+(s.status==="passed"?"+"+s.points:s.status)+"</span>";
+  return'<div class="sc'+(sel===s.n?" act":"")+'" onclick="pick('+s.n+')"><span class="n">'+s.n+'</span><span class="t">'+esc(s.title)+"</span>"+chip+"</div>"}).join("");
+ var m="",job=S.job||{};
+ if(S.active&&(sel===S.active||!picked)){
+  m+='<div class="card"><h2>Scenario '+S.active+": "+esc(S.title)+'</h2><div class="alert"><b>ALERT</b>'+esc(S.alert)+"</div></div>";
+  m+='<div class="card"><h2>Live service health (DC1)</h2><div class="tiles">'
+   +'<div class="tile"><small>Login</small><div class="v">'+lbl(H&&H.login)+"</div></div>"
+   +'<div class="tile"><small>Transfer</small><div class="v">'+lbl(H&&H.transfer)+"</div></div>";
+  if(S.dns){var d=H&&H.dns;m+='<div class="tile"><small>DNS answer for '+esc(d?d.name:"")+'</small><div class="v">'+(d?esc(d.answer)+(d.ttl!=null?" (TTL "+d.ttl+"s)":""):"...")+"</div></div>"}
+  m+="</div></div>";
+  m+='<div class="card"><h2>Hints</h2>';
+  if(!S.hints_used.length)m+='<div class="msg">No hints used. The first one costs '+S.hint_costs[0]+" points.</div>";
+  S.hints_used.forEach(function(h,i){m+='<div class="hint"><small>Hint '+(i+1)+" of "+S.hints_total+" (cost "+S.hint_costs[i]+")</small><br>"+esc(h)+"</div>"});
+  m+="</div>";
+  var run=job.running;
+  m+='<div class="card"><div class="btns">'
+   +'<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Check my fix</button>"
+   +'<button onclick="act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Get a hint"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>"
+   +'<button onclick="if(confirm(\'Reset the lab to how this scenario began?\'))act(\'reset\')"'+(run?" disabled":"")+">Reset scenario</button>"
+   +'<button onclick="if(confirm(\'Skip this scenario for 0 points? You can come back to it later.\'))act(\'skip\')"'+(run?" disabled":"")+">Skip</button></div>";
+  if(run)m+='<div class="msg">Running the proof test: sending customer traffic and breaking a server mid-stream. This takes about a minute.</div><div class="bar"><i></i></div>';
+  if(!run&&job.output&&job.scenario===S.active)m+='<div class="res fail" style="margin-top:12px">'+esc(job.output)+"</div>";
+  if(msg)m+='<div class="msg">'+esc(msg)+"</div>";
+  m+='<div class="msg">Failed checks so far: '+S.attempts+". Fix it in the BIG-IP web interface or tmsh, then press Check. Stuck? Skip it and come back to it later.</div></div>";
+ }else if(picked||!S.active){
+  var n=picked,sc=S.scenarios.filter(function(x){return x.n===n})[0];
+  if(!sc){m+='<div class="card"><div class="empty">Pick a scenario on the left. The bank is, regrettably, already on fire.</div></div>';
+   if(job.output&&job.passed)m='<div class="card"><h2>Result</h2><div class="res pass">'+esc(job.output)+"</div></div>"+m}
+  else{m+='<div class="card"><h2>Scenario '+sc.n+": "+esc(sc.title)+"</h2>"
+   +(sc.status==="passed"?'<div class="res pass">Passed for '+sc.points+" points.</div>":'<div class="msg">'+(sc.status==="skipped"?"Skipped earlier. You can try it again.":"Not started.")+"</div>")
+   +'<div class="btns" style="margin-top:12px"><button class="primary" onclick="act(\'start\',{n:'+sc.n+'})"'+(sc.status==="passed"?" disabled":"")+">Start scenario "+sc.n+"</button></div>"
+   +(msg?'<div class="msg">'+esc(msg)+"</div>":"")+"</div>";
+   if(job.output&&job.passed&&job.scenario!==undefined)m='<div class="card"><h2>Last result</h2><div class="res pass">'+esc(job.output)+"</div></div>"+m}
+ }
+ $("main").innerHTML=m;
+}
+function pick(n){if(S.active&&n===S.active){picked=null}else{picked=n}render()}
+$("nok").onclick=function(){var v=$("nin").value.trim();if(!v){$("nerr").textContent="Enter a name first.";return}
+ api("/api/name",{name:v}).then(function(r){if(r.ok){$("nerr").textContent="";return load()}$("nerr").textContent=r.message||"That name is not available."})};
+$("nin").oninput=function(){$("nerr").textContent=""};
+load();loadHealth();setInterval(load,2000);setInterval(loadHealth,5000);
+</script></body></html>

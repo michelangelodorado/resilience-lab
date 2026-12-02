@@ -1,0 +1,6 @@
+services:
+  bankapp:
+    build: .
+    image: resilience-lab/bankapp:latest
+    network_mode: host
+    restart: unless-stopped

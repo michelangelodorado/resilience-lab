@@ -1,0 +1,75 @@
+#!/bin/bash
+# End-to-end test of the local web version: drives its HTTP API through S1 (name, start, hint,
+# failing check, fix, passing check) against the local backend and the mock LTM.
+set -u
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"; WORK="$(mktemp -d)"
+export APP_HOST=127.0.0.1 CHAOS_API=http://127.0.0.1:9000 DC1_LTM=127.0.0.1:18444 BIGIP_SCHEME=http
+export DC1_LOGIN_URL=http://127.0.0.1:18443/login DC1_TRANSFER_URL=http://127.0.0.1:18080/transfer
+export MOCK_MON_TIMEOUT=3 SETTLE=4 EVENT_AT=3 DURATION=20 CLEAN_AFTER=10
+export GAME_STATE="$WORK/state.json" GAME_SCORE_URL=http://127.0.0.1:18900
+export SCOREBOARD_TOKEN=lab-secret GAME_SCORE_TOKEN=lab-secret SCOREBOARD_STORE="$WORK/scores.json"
+export GAME_WEB_PORT=18950
+python3 app-host/bankapp.py >/dev/null 2>&1 & A=$!
+python3 tests/mock_ltm.py >/dev/null 2>&1 & M=$!
+python3 game/scoreboard.py 18900 >/dev/null 2>&1 & B=$!
+python3 game/webui.py --no-open >/dev/null 2>&1 & W=$!
+trap 'kill $A $M $B $W 2>/dev/null; rm -rf "$WORK"' EXIT
+sleep 2
+python3 - <<'PY'
+import json, time, urllib.request, subprocess, os
+base = "http://127.0.0.1:18950"
+fails = 0
+def call(path, body=None):
+    req = urllib.request.Request(base + path, data=None if body is None else json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=30))
+def ok(label, cond, extra=""):
+    global fails
+    print(("PASS  " if cond else "FAIL  ") + label + ("" if cond else "  " + str(extra)))
+    fails += 0 if cond else 1
+html = urllib.request.urlopen(base + "/").read().decode()
+ok("page is served", "Resilience lab" in html)
+s = call("/api/state"); ok("needs a name first", s["needs_name"] and len(s["scenarios"]) == 5, s)
+try:
+    call("/api/name", {"name": " "}); code = 200
+except urllib.error.HTTPError as e:
+    code = e.code
+ok("empty name refused", code == 400, code)
+r = call("/api/name", {"name": "WebTester"}); ok("name accepted", r["ok"], r)
+s = call("/api/state"); ok("name stored, no longer asked", not s["needs_name"] and s["name"] == "WebTester", s)
+r = call("/api/start", {"n": 1}); ok("start 1", r["ok"] and "ALERT" in r["message"], r)
+s = call("/api/state"); ok("alert and hints in state", s["active"] == 1 and "one in three" in s["alert"] and s["next_cost"] == 10, s)
+r = call("/api/hint", {}); ok("hint 1", r["ok"] and "Hint 1" in r["message"], r)
+s = call("/api/state"); ok("hint shown in state", len(s["hints_used"]) == 1 and s["next_cost"] == 20, s)
+h = call("/api/health"); ok("health reports login degraded", "login" in h and h["login"]["ok"] < h["login"]["total"], h)
+call("/api/check", {})
+time.sleep(1); s = call("/api/state"); ok("check runs in the background", s["job"]["running"], s["job"])
+r = None
+try:
+    urllib.request.urlopen(urllib.request.Request(base + "/api/hint", data=b"{}", headers={"Content-Type": "application/json"}))
+except urllib.error.HTTPError as e:
+    r = e.code
+ok("other actions refused while checking", r == 409, r)
+for _ in range(60):
+    s = call("/api/state")
+    if not s["job"]["running"]: break
+    time.sleep(2)
+ok("failed check reports NOT YET", s["job"]["passed"] is False and "NOT YET" in s["job"]["output"], s["job"])
+subprocess.run(["bash", "scenarios/s1/fix.sh"], check=True)
+call("/api/check", {})
+for _ in range(60):
+    time.sleep(2); s = call("/api/state")
+    if not s["job"]["running"]: break
+ok("passing check", s["job"]["passed"] is True and "PASSED" in s["job"]["output"], s["job"])
+ok("score is 90 (100 - 10 hint)", s["total"] == 90 and s["active"] is None, s)
+lb = json.load(urllib.request.urlopen("http://127.0.0.1:18900/leaderboard.json"))
+ok("score reached the leaderboard", "WebTester" in json.dumps(lb), lb)
+r = call("/api/start", {"n": 4}); ok("start 4 (GSLB scenario)", r["ok"], r)
+h = call("/api/health"); ok("dns answer shown for GSLB scenario", "dns" in h, h)
+r = call("/api/skip", {}); ok("skip", r["ok"] and "skipped" in r["message"], r)
+raise SystemExit(fails)
+PY
+rc=$?
+if [ "$rc" -eq 0 ]; then echo "ALL WEB TESTS PASSED"; else echo "$rc WEB TEST(S) FAILED"; fi
+exit "$rc"
