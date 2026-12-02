@@ -134,7 +134,7 @@ th:first-child,td:first-child{padding-left:22px}th:last-child,td:last-child{padd
 </style></head><body>
 <header><div class=logo>9</div><div><h1>Hall of Uptime</h1><div class=sub>Five Nines Financial &middot; Resilience workshop</div></div><div class=live><i></i>Live</div></header>
 <main>
-<div class=stats><div class=stat><b id=s1>0</b><span>Players</span></div><div class=stat><b id=s2>0</b><span>Scenarios fixed</span></div><div class=stat><b id=s3>0</b><span>Working on it now</span></div><div class=stat><b id=s4>0</b><span>Points scored</span></div></div>
+<div class=stats><div class=stat><b id=s1>0</b><span>Players</span></div><div class=stat><b id=s2>0</b><span>Fixes by all players</span></div><div class=stat><b id=s3>0</b><span>Working on it now</span></div><div class=stat><b id=s4>0</b><span>Points scored</span></div></div>
 <div class=grid>
 <div class=card><h2>Leaderboard</h2><table id=t></table></div>
 <div class=card><h2>Progress feed</h2><div class=feed id=f></div></div>
@@ -164,7 +164,7 @@ function draw(){
   h+='</tbody>';
   if(!ps.length)h='<tbody><tr><td class=empty colspan='+(N+4)+'>Waiting for the first brave engineer...</td></tr></tbody>';
   document.getElementById("t").innerHTML=h;
-  document.getElementById("s1").textContent=ps.length;document.getElementById("s2").textContent=solved;document.getElementById("s3").textContent=live;document.getElementById("s4").textContent=pts;
+  document.getElementById("s1").textContent=ps.length;document.getElementById("s2").textContent=solved+" / "+(ps.length*N);document.getElementById("s3").textContent=live;document.getElementById("s4").textContent=pts;
   document.getElementById("f").innerHTML=ev.length?ev.slice(0,12).map(feedItem).join(""):'<div class=empty>Nothing yet. The silence is suspicious.</div>'
  }).catch(function(){})}
 draw();setInterval(draw,3000);
