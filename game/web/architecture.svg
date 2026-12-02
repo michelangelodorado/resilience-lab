@@ -72,7 +72,7 @@
 <line x1="160" y1="456" x2="160" y2="500" stroke="#51627a" stroke-width="2"/>
 <line x1="840" y1="456" x2="840" y2="500" stroke="#51627a" stroke-width="2"/>
 <rect x="40" y="500" width="920" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
-<rect x="330.0" y="507" width="340" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
+<rect x="210.0" y="507" width="580" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
 <text x="500.0" y="519" font-size="12.5" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
 <text x="500.0" y="531" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab): BIG-IP to app servers, nothing else (SNAT automap)</text>
 <line x1="160" y1="540" x2="160" y2="570" stroke="#51627a" stroke-width="2"/>
@@ -131,4 +131,4 @@
 <text x="84" y="756" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="start">traffic</text>
 <line x1="140" y1="752" x2="176" y2="752" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="184" y="756" font-size="10.5" font-weight="400" fill="#51627a" text-anchor="start">iQuery (BIG-IP DNS and LTM share health and config)</text>
-</svg>
+<g><rect x="262" y="157" width="30" height="30" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M262 172H292" stroke="#8f2a25" stroke-width="1"/></g><g><rect x="52" y="505" width="30" height="30" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M52 520H82" stroke="#8f2a25" stroke-width="1"/></g><g><rect x="126" y="242" width="42" height="18" rx="3" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M132 248H146M143 245.5l3 2.5-3 2.5"/><path d="M162 254H148M151 251.5l-3 2.5 3 2.5"/></g></g><g><rect x="52" y="592" width="30" height="12" rx="3" fill="#6f58b8"/><rect x="52" y="607" width="30" height="12" rx="3" fill="#6f58b8"/><circle cx="58" cy="598" r="1.8" fill="#fff"/><circle cx="58" cy="613" r="1.8" fill="#fff"/><path d="M66 598H76M66 613H76" stroke="#fff" stroke-width="1.4"/></g></svg>
