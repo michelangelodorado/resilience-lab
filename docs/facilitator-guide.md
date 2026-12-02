@@ -24,6 +24,8 @@ Roles: one presenter, one or two floor helpers (about 1 per 8 participants), one
 | 20 to 70 | S1 to S5 | About 10 minutes each (the game does not time anyone, so the facilitator keeps the pace). Floor helpers walk the room. Suggest `game skip` after about 12 minutes on one scenario. Most people will finish four. |
 | 70 to 90 | Leaderboard and debrief | Announce the winners. Walk through the fixes (section 3). Map each to what F5 and NTT offer. Q&A. |
 
+**Workshop countdown:** the room screen shows a countdown. Open the board as `http://<scoreboard>:8088/?admin=<token>` on your own laptop (or the projector machine) to get the Start, Pause, Resume, +5, -5 and Reset buttons, set the minutes (for example 90, or the time left for the scenarios) and press Start. The clock is stored on the scoreboard server, so a page reload or a second screen shows the same time. It turns amber at 10 minutes and red at 2 minutes. It is only a clock for the room and never changes scores. The board also shows the current leader (names, if tied).
+
 Scoring in one line for the room: 100 points per scenario, minus 10 / 20 / 30 for hints one to three. Time is not scored. Ties are broken by fewer hints, then fewer failed checks.
 
 ## 3. Scenario notes

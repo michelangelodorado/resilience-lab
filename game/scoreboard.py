@@ -9,9 +9,13 @@
   POST /event                 from `game start` and `game skip` (JSON: name, player_id, scenario,
                               type = started | skipped), for the progress feed
   GET  /                      live leaderboard page for the projector: per-scenario columns and a
-                              progress feed (no times are shown or tracked)
+                              progress feed and a workshop countdown (player times are not tracked)
   GET  /leaderboard.json      players, ranked, with per-scenario status
   GET  /events.json           the progress feed, newest first
+  GET  /timer.json            the workshop countdown: status (idle|running|paused|done), left, total
+  POST /timer                 facilitator control (token): {"action": start|pause|resume|reset|add,
+                              "minutes": N}. Or open the page as /?admin=<token> for buttons.
+                              The countdown is only a clock for the room: it never affects scores.
 
 Environment:
   SCOREBOARD_TOKEN   if set, POST /score and /check-name need the header X-Game-Token with this value
@@ -25,6 +29,7 @@ import json
 import os
 import sys
 import threading
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -40,6 +45,44 @@ N_SCEN = 5
 claimed = {}                                                       # name -> player_id (from /check-name)
 for _rec in scores.values():
     claimed.setdefault(_rec["name"], _rec.get("player_id"))
+
+
+TIMER_STORE = STORE.with_name(STORE.name + ".timer")
+timer = json.loads(TIMER_STORE.read_text()) if TIMER_STORE.exists() else {"status": "idle", "total": 0, "end": None, "left": 0}
+
+
+def timer_view():
+    t = dict(timer)
+    if t["status"] == "running":
+        left = max(0, int(round(t["end"] - time.time())))
+        if left == 0:
+            t["status"] = "done"
+        t["left"] = left
+    return {"status": t["status"], "left": int(t.get("left") or 0), "total": int(t.get("total") or 0)}
+
+
+def timer_apply(action, minutes):
+    global timer
+    cur = timer_view()
+    if action == "start":
+        secs = int(float(minutes) * 60)
+        if secs <= 0:
+            raise ValueError("minutes must be positive")
+        timer = {"status": "running", "total": secs, "end": time.time() + secs, "left": secs}
+    elif action == "pause" and cur["status"] == "running":
+        timer = {"status": "paused", "total": cur["total"], "end": None, "left": cur["left"]}
+    elif action == "resume" and cur["status"] == "paused":
+        timer = {"status": "running", "total": cur["total"], "end": time.time() + cur["left"], "left": cur["left"]}
+    elif action == "add" and cur["status"] in ("running", "paused", "done"):
+        left = max(0, cur["left"] + int(float(minutes) * 60))
+        total = max(cur["total"], left)
+        timer = ({"status": "running", "total": total, "end": time.time() + left, "left": left} if cur["status"] != "paused"
+                 else {"status": "paused", "total": total, "end": None, "left": left})
+        if left == 0:
+            timer = {"status": "done", "total": total, "end": None, "left": 0}
+    elif action == "reset":
+        timer = {"status": "idle", "total": 0, "end": None, "left": 0}
+    TIMER_STORE.write_text(json.dumps(timer))
 
 
 def add_event(name, scenario, kind, points=None):
@@ -104,9 +147,13 @@ h1{margin:0;font-size:22px;font-weight:650;letter-spacing:.2px}.sub{color:var(--
 .live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 #34d39966;animation:ping 1.8s infinite}
 @keyframes ping{70%{box-shadow:0 0 0 9px #34d39900}100%{box-shadow:0 0 0 0 #34d39900}}
 main{padding:26px 40px 40px;max-width:1600px;margin:0 auto}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:1.5fr 1.5fr 1fr 1fr;gap:16px;margin-bottom:22px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
-.stat b{display:block;font-size:32px;font-weight:650;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.stat span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:1.1px}
+.stat b{display:block;font-size:32px;font-weight:650;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:1.1px}
+.stat em{font-style:normal;color:var(--dim);font-size:13px}
+.timer b{font-size:46px;font-variant-numeric:tabular-nums;letter-spacing:1px}.timer.warn b{color:var(--amber)}.timer.crit b{color:#f87171;animation:bl 1s infinite}.timer.done b{color:#f87171}.timer.run b{color:var(--teal)}
+.leadname{color:var(--gold)}
+.admin{display:flex;gap:8px;align-items:center;margin:-8px 0 18px;color:var(--mute);font-size:13px}.admin input{width:64px;background:#0d1626;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px}.admin button{background:#1b2942;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer}.admin button:hover{background:#25375a}
 .grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,1.05fr);gap:22px;align-items:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .card>h2{margin:0;padding:16px 22px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:1.3px;border-bottom:1px solid var(--line)}
@@ -134,7 +181,13 @@ th:first-child,td:first-child{padding-left:22px}th:last-child,td:last-child{padd
 </style></head><body>
 <header><div class=logo>9</div><div><h1>Hall of Uptime</h1><div class=sub>Five Nines Financial &middot; Resilience workshop</div></div><div class=live><i></i>Live</div></header>
 <main>
-<div class=stats><div class=stat><b id=s1>0</b><span>Players</span></div><div class=stat><b id=s2>0</b><span>Fixes by all players</span></div><div class=stat><b id=s3>0</b><span>Working on it now</span></div><div class=stat><b id=s4>0</b><span>Points scored</span></div></div>
+<div class=stats>
+<div class="stat timer" id=tm><span>Time remaining</span><b id=clock>--:--</b><em id=tsub>Not started</em></div>
+<div class=stat><span>Current leader</span><b id=lead class=leadname>&ndash;</b><em id=leadsub>No points yet</em></div>
+<div class=stat><span>Players</span><b id=s1>0</b><em>in the room</em></div>
+<div class=stat><span>Working on it now</span><b id=s3>0</b><em>scenarios in progress</em></div></div>
+<div class=admin id=adm style="display:none"><span>Timer</span><input id=mins type=number min=1 value=90> min
+<button onclick="tc('start')">Start</button><button onclick="tc('pause')">Pause</button><button onclick="tc('resume')">Resume</button><button onclick="tc('add',5)">+5</button><button onclick="tc('add',-5)">&minus;5</button><button onclick="tc('reset')">Reset</button></div>
 <div class=grid>
 <div class=card><h2>Leaderboard</h2><table id=t></table></div>
 <div class=card><h2>Progress feed</h2><div class=feed id=f></div></div>
@@ -164,10 +217,25 @@ function draw(){
   h+='</tbody>';
   if(!ps.length)h='<tbody><tr><td class=empty colspan='+(N+4)+'>Waiting for the first brave engineer...</td></tr></tbody>';
   document.getElementById("t").innerHTML=h;
-  document.getElementById("s1").textContent=ps.length;document.getElementById("s2").textContent=solved+" / "+(ps.length*N);document.getElementById("s3").textContent=live;document.getElementById("s4").textContent=pts;
+  document.getElementById("s1").textContent=ps.length;document.getElementById("s3").textContent=live;
+  var top=ps.filter(function(p){return p.total>0&&p.total===ps[0].total}),L=document.getElementById("lead"),LS=document.getElementById("leadsub");
+  if(top.length){L.textContent=top.length>2?top[0].name+" +"+(top.length-1):top.map(function(p){return p.name}).join(" & ");L.title=L.textContent;LS.textContent=top[0].total+" points"+(top.length>1?" (tied)":"")}else{L.innerHTML="&ndash;";LS.textContent="No points yet"}
   document.getElementById("f").innerHTML=ev.length?ev.slice(0,12).map(feedItem).join(""):'<div class=empty>Nothing yet. The silence is suspicious.</div>'
  }).catch(function(){})}
-draw();setInterval(draw,3000);
+var TM={status:"idle",left:0,total:0,at:0},TOKEN=new URLSearchParams(location.search).get("admin");
+if(TOKEN)document.getElementById("adm").style.display="flex";
+function fmt(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60,p=function(x){return(x<10?"0":"")+x};return(h?h+":"+p(m):p(m))+":"+p(s)}
+function tick(){var el=document.getElementById("tm"),c=document.getElementById("clock"),sub=document.getElementById("tsub"),left=TM.left;
+ if(TM.status==="running")left=Math.max(0,TM.left-Math.floor((Date.now()-TM.at)/1000));
+ var st=TM.status==="running"&&left===0?"done":TM.status;
+ el.className="stat timer"+(st==="running"?(left<=120?" crit":(left<=600?" warn":" run")):(st==="done"?" done":""));
+ if(st==="idle"){c.textContent="--:--";sub.textContent="Not started"}
+ else if(st==="done"){c.textContent="00:00";sub.textContent="Time is up. Pens down, please."}
+ else{c.textContent=fmt(left);sub.textContent=st==="paused"?"Paused":(left<=120?"Final minutes":"of "+Math.round(TM.total/60)+" minutes")}}
+function loadTimer(){fetch("/timer.json").then(function(r){return r.json()}).then(function(t){TM=t;TM.at=Date.now();tick()}).catch(function(){})}
+function tc(a,m){var b={action:a,minutes:m===undefined?document.getElementById("mins").value:m};
+ fetch("/timer",{method:"POST",headers:{"Content-Type":"application/json","X-Game-Token":TOKEN},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(t){if(t.status){TM=t;TM.at=Date.now();tick()}else alert("Timer: bad token or request")})}
+draw();setInterval(draw,3000);loadTimer();setInterval(loadTimer,5000);setInterval(tick,500);
 </script></body></html>"""
 
 
@@ -211,11 +279,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, b'{"ok":true}')
             if url.path == "/leaderboard.json":
                 return self.send(200, json.dumps(leaderboard()).encode())
+            if url.path == "/timer.json":
+                return self.send(200, json.dumps(timer_view()).encode())
             if url.path == "/events.json":
                 return self.send(200, json.dumps(feed()).encode())
             return self.send(200, page(), "text/html; charset=utf-8")
 
     def do_POST(self):
+        if self.path == "/timer":
+            if not self.authorised():
+                return self.send(403, b'{"error":"bad token"}')
+            try:
+                raw = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                action = str(raw["action"])
+                if action not in ("start", "pause", "resume", "reset", "add"):
+                    raise ValueError("bad action")
+                with lock:
+                    timer_apply(action, raw.get("minutes", 0))
+                    return self.send(200, json.dumps(timer_view()).encode())
+            except Exception:
+                return self.send(400, b'{"error":"bad request"}')
         if self.path not in ("/score", "/event"):
             return self.send(404, b"{}")
         if not self.authorised():

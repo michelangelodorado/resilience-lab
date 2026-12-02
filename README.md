@@ -12,7 +12,7 @@ These come from the local test setup (mock BIG-IP), so they show what participan
 
 ![Game page](docs/images/game-page.png)
 
-**The leaderboard ("Hall of Uptime")**: a column per scenario, a dot for "working on it", `skip`, and a live progress feed for the room screen.
+**The leaderboard ("Hall of Uptime")**: a workshop countdown (facilitator controls at `/?admin=<token>`), the current leader, a column per scenario, a "live" pill for "working on it", `skipped`, and a live progress feed for the room screen.
 
 ![Leaderboard](docs/images/leaderboard.png)
 
