@@ -65,156 +65,159 @@ input{font:inherit;padding:8px 10px;border:1px solid #c5ccd6;border-radius:8px;w
 <text x="500" y="93" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">stands in for customers: browser, curl, game page</text>
 <text x="940" y="52" font-size="10.5" font-weight="400" fill="#6b7d96" text-anchor="end">customers</text>
 <text x="940" y="66" font-size="10.5" font-weight="400" fill="#6b7d96" text-anchor="end">web &amp; mobile banking</text>
-<path d="M500 102V132H255 V160" fill="none" stroke="#51627a" stroke-width="2" marker-end="url(#ar)"/>
-<path d="M500 102V132H725 V160" fill="none" stroke="#51627a" stroke-width="2" marker-end="url(#ar)"/>
-<rect x="20" y="146" width="470" height="606" rx="16" fill="#ffffff" stroke="#9aa7ba" stroke-width="1.8"/>
-<text x="255" y="166" font-size="14" font-weight="700" fill="#0b2a4a" text-anchor="middle">Data centre 1 (DC1)</text>
-<rect x="40" y="176" width="430" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
-<rect x="84" y="183" width="342" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
-<text x="255.0" y="195" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Perimeter firewall</text>
-<text x="255.0" y="207" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
+<path d="M500 102V132H245 V160" fill="none" stroke="#51627a" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M500 102V132H755 V160" fill="none" stroke="#51627a" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="146" width="450" height="606" rx="16" fill="#ffffff" stroke="#9aa7ba" stroke-width="1.8"/>
+<text x="245.0" y="166" font-size="14" font-weight="700" fill="#0b2a4a" text-anchor="middle">Data centre 1 (DC1)</text>
+<rect x="40" y="176" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
+<rect x="84" y="183" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
+<text x="245.0" y="195" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Perimeter firewall</text>
+<text x="245.0" y="207" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
 <rect x="48" y="182" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M48 196H76" stroke="#8f2a25"/>
-<rect x="30" y="232" width="450" height="232" rx="12" fill="#f2faf7" stroke="#2f9e87" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="42" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; external network 10.1.10.0/24</text>
-<rect x="40" y="258" width="430" height="20" rx="6" fill="#e0f3ee" stroke="#0f6f78" stroke-width="1.5"/>
-<text x="270" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">external switch</text>
+<rect x="30" y="232" width="430" height="232" rx="12" fill="#f2faf7" stroke="#2f9e87" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="42" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; external segment 10.1.10.0/24</text>
+<rect x="40" y="258" width="410" height="20" rx="6" fill="#e0f3ee" stroke="#0f6f78" stroke-width="1.5"/>
+<text x="270" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">DC1 external switch</text>
 <rect x="50" y="260" width="40" height="16" rx="3" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M56 265H70 M67 262l3 2.5-3 2.5"/><path d="M84 271H70 M73 268l-3 2.5 3 2.5"/></g>
-<line x1="255" y1="216" x2="255" y2="258" stroke="#51627a" stroke-width="2"/>
-<rect x="278" y="292" width="190" height="86" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
-<text x="373" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-dns</text>
-<text x="373" y="327" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
-<text x="373" y="344" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.4</text>
-<text x="373" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
-<text x="373" y="371" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
-<rect x="42" y="292" width="190" height="150" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
-<text x="137" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-ltm</text>
-<text x="137" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
-<text x="137" y="347" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Login VIP</text>
-<text x="137" y="361" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.111:443 (HTTPS)</text>
-<text x="137" y="381" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Transfer VIP</text>
-<text x="137" y="395" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.112:80 (HTTP)</text>
-<text x="137" y="417" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">pools: dc1_login_pool</text>
-<text x="137" y="430" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">dc1_transfer_pool</text>
-<line x1="373" y1="278" x2="373" y2="292" stroke="#51627a" stroke-width="2"/>
-<line x1="137" y1="278" x2="137" y2="292" stroke="#51627a" stroke-width="2"/>
-<line x1="232" y1="335" x2="278" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<rect x="510" y="146" width="470" height="606" rx="16" fill="#ffffff" stroke="#9aa7ba" stroke-width="1.8"/>
-<text x="745" y="166" font-size="14" font-weight="700" fill="#0b2a4a" text-anchor="middle">Data centre 2 (DC2)</text>
-<rect x="530" y="176" width="430" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
-<rect x="574" y="183" width="342" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
-<text x="745.0" y="195" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Perimeter firewall</text>
-<text x="745.0" y="207" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
-<rect x="538" y="182" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M538 196H566" stroke="#8f2a25"/>
-<rect x="520" y="232" width="450" height="232" rx="12" fill="#f2faf7" stroke="#2f9e87" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="532" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; external network 10.1.10.0/24</text>
-<rect x="530" y="258" width="430" height="20" rx="6" fill="#e0f3ee" stroke="#0f6f78" stroke-width="1.5"/>
-<text x="760" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">external switch</text>
-<rect x="540" y="260" width="40" height="16" rx="3" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M546 265H560 M557 262l3 2.5-3 2.5"/><path d="M574 271H560 M563 268l-3 2.5 3 2.5"/></g>
-<line x1="745" y1="216" x2="745" y2="258" stroke="#51627a" stroke-width="2"/>
-<rect x="532" y="292" width="190" height="86" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
-<text x="627" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-dns</text>
-<text x="627" y="327" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
-<text x="627" y="344" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.5</text>
-<text x="627" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
-<text x="627" y="371" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
-<rect x="768" y="292" width="190" height="150" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
-<text x="863" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-ltm</text>
-<text x="863" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
-<text x="863" y="347" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Login VIP</text>
-<text x="863" y="361" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.121:443 (HTTPS)</text>
-<text x="863" y="381" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Transfer VIP</text>
-<text x="863" y="395" font-size="11" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.122:80 (HTTP)</text>
-<text x="863" y="417" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">pools: dc2_login_pool</text>
-<text x="863" y="430" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">dc2_transfer_pool</text>
-<line x1="627" y1="278" x2="627" y2="292" stroke="#51627a" stroke-width="2"/>
-<line x1="863" y1="278" x2="863" y2="292" stroke="#51627a" stroke-width="2"/>
-<line x1="722" y1="335" x2="768" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<line x1="468" y1="350" x2="532" y2="350" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<text x="500.0" y="343" font-size="10" font-weight="600" fill="#2f6fb5" text-anchor="middle">iQuery</text>
-<line x1="137" y1="442" x2="137" y2="486" stroke="#51627a" stroke-width="2"/>
-<rect x="40" y="486" width="430" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
-<rect x="84" y="493" width="342" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
-<text x="255.0" y="505" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
-<text x="255.0" y="517" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
+<line x1="245.0" y1="216" x2="245.0" y2="258" stroke="#51627a" stroke-width="2"/>
+<rect x="270" y="292" width="180" height="86" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
+<text x="360" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-dns</text>
+<text x="360" y="327" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
+<text x="360" y="344" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.4</text>
+<text x="360" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
+<text x="360" y="371" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
+<rect x="40" y="292" width="180" height="150" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
+<text x="130" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-ltm</text>
+<text x="130" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
+<text x="130" y="347" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Login VIP</text>
+<text x="130" y="361" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.111:443 (HTTPS)</text>
+<text x="130" y="381" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Transfer VIP</text>
+<text x="130" y="395" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.112:80 (HTTP)</text>
+<text x="130" y="417" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">pools: dc1_login_pool</text>
+<text x="130" y="430" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">dc1_transfer_pool</text>
+<line x1="360" y1="278" x2="360" y2="292" stroke="#51627a" stroke-width="2"/>
+<line x1="130" y1="278" x2="130" y2="292" stroke="#51627a" stroke-width="2"/>
+<line x1="220" y1="335" x2="270" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="130" y1="442" x2="130" y2="486" stroke="#51627a" stroke-width="2"/>
+<rect x="40" y="486" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
+<rect x="84" y="493" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
+<text x="245.0" y="505" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
+<text x="245.0" y="517" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
 <rect x="48" y="492" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M48 506H76" stroke="#8f2a25"/>
-<line x1="137" y1="526" x2="137" y2="556" stroke="#51627a" stroke-width="2"/>
-<rect x="30" y="546" width="450" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="42" y="564" font-size="10.5" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; network 10.1.20.0/24 (SNAT automap)</text>
-<rect x="40" y="574" width="430" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
+<line x1="130" y1="526" x2="130" y2="556" stroke="#51627a" stroke-width="2"/>
+<rect x="30" y="546" width="430" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="42" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; segment 10.1.20.0/24 (SNAT automap)</text>
+<rect x="40" y="574" width="410" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
 <rect x="50" y="582" width="26" height="11" rx="3" fill="#6f58b8"/><rect x="50" y="596" width="26" height="11" rx="3" fill="#6f58b8"/><circle cx="56" cy="587" r="1.7" fill="#fff"/><circle cx="56" cy="601" r="1.7" fill="#fff"/><path d="M62 587H71 M62 601H71" stroke="#fff" stroke-width="1.3"/>
-<text x="265" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1 app servers (container)</text>
-<text x="265" y="611" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">10.1.20.8 &#183; /health on every member</text>
-<rect x="50" y="622" width="200" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="150" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 login pool</text>
-<rect x="58" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="87.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="87.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
-<text x="87.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8101</text>
-<rect x="121" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="150.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="150.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
-<text x="150.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8102</text>
-<rect x="184" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="213.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="213.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
-<text x="213.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8103</text>
-<rect x="262" y="622" width="200" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="362" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 transfer pool</text>
-<rect x="270" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="299.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="299.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
-<text x="299.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8111</text>
-<rect x="333" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="362.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="362.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
-<text x="362.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8112</text>
-<rect x="396" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="425.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="425.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
-<text x="425.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8113</text>
-<line x1="863" y1="442" x2="863" y2="486" stroke="#51627a" stroke-width="2"/>
-<rect x="530" y="486" width="430" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
-<rect x="574" y="493" width="342" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
-<text x="745.0" y="505" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
-<text x="745.0" y="517" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
-<rect x="538" y="492" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M538 506H566" stroke="#8f2a25"/>
-<line x1="863" y1="526" x2="863" y2="556" stroke="#51627a" stroke-width="2"/>
-<rect x="520" y="546" width="450" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="532" y="564" font-size="10.5" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; network 10.1.20.0/24 (SNAT automap)</text>
-<rect x="530" y="574" width="430" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
-<rect x="540" y="582" width="26" height="11" rx="3" fill="#6f58b8"/><rect x="540" y="596" width="26" height="11" rx="3" fill="#6f58b8"/><circle cx="546" cy="587" r="1.7" fill="#fff"/><circle cx="546" cy="601" r="1.7" fill="#fff"/><path d="M552 587H561 M552 601H561" stroke="#fff" stroke-width="1.3"/>
+<text x="245" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1 app servers (container)</text>
+<text x="245" y="611" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">10.1.20.8 &#183; /health on every member</text>
+<rect x="50" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
+<text x="145" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 login pool</text>
+<rect x="58" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="85" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="85" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
+<text x="85" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8101</text>
+<rect x="118" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="145" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="145" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
+<text x="145" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8102</text>
+<rect x="178" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="205" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="205" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
+<text x="205" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8103</text>
+<rect x="250" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
+<text x="345" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 transfer pool</text>
+<rect x="258" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="285" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="285" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
+<text x="285" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8111</text>
+<rect x="318" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="345" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="345" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
+<text x="345" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8112</text>
+<rect x="378" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="405" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="405" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
+<text x="405" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8113</text>
+<rect x="530" y="146" width="450" height="606" rx="16" fill="#ffffff" stroke="#9aa7ba" stroke-width="1.8"/>
+<text x="755.0" y="166" font-size="14" font-weight="700" fill="#0b2a4a" text-anchor="middle">Data centre 2 (DC2)</text>
+<rect x="550" y="176" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
+<rect x="594" y="183" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
+<text x="755.0" y="195" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Perimeter firewall</text>
+<text x="755.0" y="207" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
+<rect x="558" y="182" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M558 196H586" stroke="#8f2a25"/>
+<rect x="540" y="232" width="430" height="232" rx="12" fill="#f2faf7" stroke="#2f9e87" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="552" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; external segment 10.1.10.0/24</text>
+<rect x="550" y="258" width="410" height="20" rx="6" fill="#e0f3ee" stroke="#0f6f78" stroke-width="1.5"/>
+<text x="780" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">DC2 external switch</text>
+<rect x="560" y="260" width="40" height="16" rx="3" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M566 265H580 M577 262l3 2.5-3 2.5"/><path d="M594 271H580 M583 268l-3 2.5 3 2.5"/></g>
+<line x1="755.0" y1="216" x2="755.0" y2="258" stroke="#51627a" stroke-width="2"/>
+<rect x="550" y="292" width="180" height="86" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
+<text x="640" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-dns</text>
+<text x="640" y="327" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
+<text x="640" y="344" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.5</text>
+<text x="640" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
+<text x="640" y="371" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
+<rect x="780" y="292" width="180" height="150" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
+<text x="870" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-ltm</text>
+<text x="870" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
+<text x="870" y="347" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Login VIP</text>
+<text x="870" y="361" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.121:443 (HTTPS)</text>
+<text x="870" y="381" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">Transfer VIP</text>
+<text x="870" y="395" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">10.1.10.122:80 (HTTP)</text>
+<text x="870" y="417" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">pools: dc2_login_pool</text>
+<text x="870" y="430" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">dc2_transfer_pool</text>
+<line x1="640" y1="278" x2="640" y2="292" stroke="#51627a" stroke-width="2"/>
+<line x1="870" y1="278" x2="870" y2="292" stroke="#51627a" stroke-width="2"/>
+<line x1="730" y1="335" x2="780" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="870" y1="442" x2="870" y2="486" stroke="#51627a" stroke-width="2"/>
+<rect x="550" y="486" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
+<rect x="594" y="493" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
+<text x="755.0" y="505" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
+<text x="755.0" y="517" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
+<rect x="558" y="492" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M558 506H586" stroke="#8f2a25"/>
+<line x1="870" y1="526" x2="870" y2="556" stroke="#51627a" stroke-width="2"/>
+<rect x="540" y="546" width="430" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="552" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; segment 10.1.20.0/24 (SNAT automap)</text>
+<rect x="550" y="574" width="410" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
+<rect x="560" y="582" width="26" height="11" rx="3" fill="#6f58b8"/><rect x="560" y="596" width="26" height="11" rx="3" fill="#6f58b8"/><circle cx="566" cy="587" r="1.7" fill="#fff"/><circle cx="566" cy="601" r="1.7" fill="#fff"/><path d="M572 587H581 M572 601H581" stroke="#fff" stroke-width="1.3"/>
 <text x="755" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2 app servers (container)</text>
 <text x="755" y="611" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">10.1.20.8 &#183; /health on every member</text>
-<rect x="540" y="622" width="200" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="640" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 login pool</text>
-<rect x="548" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="577.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="577.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
-<text x="577.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8201</text>
-<rect x="611" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="640.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="640.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
-<text x="640.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8202</text>
-<rect x="674" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="703.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="703.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
-<text x="703.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8203</text>
-<rect x="752" y="622" width="200" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="852" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 transfer pool</text>
-<rect x="760" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="789.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="789.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
-<text x="789.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8211</text>
-<rect x="823" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="852.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="852.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
-<text x="852.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8212</text>
-<rect x="886" y="652" width="59" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="915.5" y="672" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="915.5" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
-<text x="915.5" y="701" font-size="10" font-weight="500" fill="#51627a" text-anchor="middle">:8213</text>
-<text x="40" y="770" font-size="10" font-weight="400" fill="#51627a" text-anchor="start">In the lab, both data centres' app servers run on one VM (app-host 10.1.20.8, ports 81xx for DC1 and 82xx for DC2). Management network 10.1.1.0/24 is not drawn:</text>
-<text x="40" y="783" font-size="10" font-weight="400" fill="#51627a" text-anchor="start">BIG-IP web interface and SSH on 10.1.1.4 to .7, app-host 10.1.1.8, client 10.1.1.9.   Solid line: traffic.  Dashed line: iQuery (BIG-IP DNS and LTM share health and config).</text>
+<rect x="560" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
+<text x="655" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 login pool</text>
+<rect x="568" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="595" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="595" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
+<text x="595" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8201</text>
+<rect x="628" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="655" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="655" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
+<text x="655" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8202</text>
+<rect x="688" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="715" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="715" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
+<text x="715" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8203</text>
+<rect x="760" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
+<text x="855" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 transfer pool</text>
+<rect x="768" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="795" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="795" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
+<text x="795" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8211</text>
+<rect x="828" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="855" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="855" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
+<text x="855" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8212</text>
+<rect x="888" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
+<text x="915" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
+<text x="915" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
+<text x="915" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8213</text>
+<line x1="450" y1="350" x2="550" y2="350" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="466" y="318" width="68" height="64" rx="10" fill="#ffffff" stroke="#2f6fb5" stroke-width="1.5"/>
+<circle cx="500" cy="336" r="15" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M491 333H509 M509 333l3-2.5 M509 333l3 2.5"/><path d="M509 340H491 M491 340l-3-2.5 M491 340l-3 2.5"/></g>
+<text x="500" y="364" font-size="8.5" font-weight="700" fill="#2f6fb5" text-anchor="middle">routed WAN</text>
+<text x="500" y="375" font-size="8.5" font-weight="500" fill="#51627a" text-anchor="middle">iQuery, sync</text>
+<text x="40" y="770" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="start">Each data centre has its own firewalls and network segments; the two are joined only by a routed WAN link. In the lab, both reuse the same address ranges (separated by name and address, not routing)</text>
+<text x="40" y="783" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="start">and both sets of app servers run on one VM (app-host 10.1.20.8, ports 81xx / 82xx). Management network 10.1.1.0/24 is not drawn: BIG-IP web interface and SSH on 10.1.1.4 to .7, app-host 10.1.1.8, client 10.1.1.9.</text>
 </svg>
 </div></div>
 <script>
