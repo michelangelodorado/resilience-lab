@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 790" font-family="Inter,Segoe UI,system-ui,sans-serif" role="img" aria-label="Five Nines Financial network diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 764" font-family="Inter,Segoe UI,system-ui,sans-serif" role="img" aria-label="Five Nines Financial network diagram">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#51627a"/></marker><pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#fde8e4"/><path d="M0 0H24M0 6H24M0 12H24M6 0V6M18 6V12" stroke="#f1b9b2" stroke-width="1" fill="none"/></pattern></defs>
-<rect width="1000" height="790" fill="#ffffff"/>
+<rect width="1000" height="764" fill="#ffffff"/>
 <rect x="20" y="8" width="960" height="112" rx="14" fill="#f5f8fc" stroke="#c5ccd6" stroke-width="1.2" stroke-dasharray="6 5"/>
 <text x="40" y="28" font-size="11" font-weight="700" fill="#6b7d96" text-anchor="start">INTERNET</text>
 <circle cx="360" cy="70" r="32" fill="#e6edf7"/>
@@ -166,6 +166,4 @@
 <circle cx="500" cy="336" r="15" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M491 333H509 M509 333l3-2.5 M509 333l3 2.5"/><path d="M509 340H491 M491 340l-3-2.5 M491 340l-3 2.5"/></g>
 <text x="500" y="364" font-size="8.5" font-weight="700" fill="#2f6fb5" text-anchor="middle">routed WAN</text>
 <text x="500" y="375" font-size="8.5" font-weight="500" fill="#51627a" text-anchor="middle">iQuery, sync</text>
-<text x="40" y="770" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="start">Each data centre has its own firewalls and network segments; the two are joined only by a routed WAN link. In the lab, both reuse the same address ranges (separated by name and address, not routing)</text>
-<text x="40" y="783" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="start">and both sets of app servers run on one VM (app-host 10.1.20.8, ports 81xx / 82xx). Management network 10.1.1.0/24 is not drawn: BIG-IP web interface and SSH on 10.1.1.4 to .7, app-host 10.1.1.8, client 10.1.1.9.</text>
 </svg>
