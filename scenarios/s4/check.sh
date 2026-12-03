@@ -4,7 +4,8 @@
 # On a real BIG-IP pair, DNS takes up to about 55 seconds to notice the DC1 pool is down (LTM monitor
 # about 21 s, then GTM polling), so the defaults below leave a generous window.
 . "$(dirname "$0")/../lib.sh"
-: "${SETTLE:=10}" "${EVENT_AT:=5}" "${DURATION:=90}" "${CLEAN_AFTER:=70}"
+: "${SETTLE:=3}" "${EVENT_AT:=5}" "${DURATION:=90}" "${CLEAN_AFTER:=70}"
+wait_dns_serving_dc1   # GTM state left over from the previous run must not leak into this one
 harness --dns-name "$WIDEIP_NAME" --dns-server "$DNS_SERVER" --dns-port "$DNS_PORT" \
     --dns-cache off --expect-ip "$DC2_LOGIN_IP" --rate 5 \
     --chaos-api "$CHAOS_API" --tx-value "$TX_VALUE" \

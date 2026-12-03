@@ -1,13 +1,13 @@
-# Facilitator guide: Resilience Lab (draft v0.1)
+# Facilitator guide: Resilience Lab (v0.2, after the first real run)
 
 For the F5 / NTT facilitators of the 90-minute banking resilience workshop.
-**Status:** written from the design and the scripts. Nothing has been run on a real BIG-IP yet, so every command and click path below must be checked in the dry run. Items marked [VERIFY] are the ones most likely to differ.
+**Status:** S1 and S2 were verified end to end on real BIG-IP 17.5.1.3 devices, and S3's mechanics were too. S3's healthy state needs BIG-IP 21.0 or later (F5 bug 2064505), and S4 and S5 were changed after failing their first real run, so re-run `check-lab --only 4` and `--only 5` before the day. `check-lab --full` (about 20 minutes, run it in `tmux`) is the dry run. Items marked [VERIFY] are the ones most likely to differ.
 
 ## 1. Before the day
 
 | When | Do |
 |------|----|
-| 1 week | Dry run of all five scenarios on a real environment, with a stopwatch. Fix [VERIFY] items, adjust hints and timings. |
+| 1 week | Dry run: `check-lab --full` on a real environment (BIG-IP 21.0 or later), then play each ticket by hand with a stopwatch. Fix [VERIFY] items, adjust hints and timings. |
 | 1 week | Confirm UDF capacity for the participant count (1 environment of 6 VMs each) and that clients can reach the scoreboard host. |
 | 1 day | Start the scoreboard: `SCOREBOARD_TOKEN=<token> python3 game/scoreboard.py 8088`. Put the same token and the URL in the client image (`client/setup-client.sh`). Open `http://<scoreboard>:8088/` on the room screen. |
 | 1 day | Deploy one spare environment and run `game start N`, `game check` for each scenario, then `game reset`. Keep it for demos and as a replacement if a participant's environment breaks. |
@@ -72,6 +72,7 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
   - tmsh: `modify gtm wideip a login.f9f.com pools replace-all-with { dc1_login_gpool { order 0 } dc2_login_gpool { order 1 } }` [VERIFY]
 - **Hint to give on the floor:** compare with `transfer.f9f.com`, which is correct.
 - **Common mistakes:** adding DC2 with the wrong order so DC2 is preferred (the check only needs the answer to become the DC2 VIP when DC1 is down, so it still passes, but ask what it would mean in production); changing the load-balancing mode away from global availability.
+- **Timing:** the check takes about 1.5 to 2.5 minutes. It first brings DC1 login back and waits until DNS answers with the DC1 VIP again (GTM needs up to about a minute to see a pool return), then takes DC1 down mid-stream and gives GTM 40 to 55 seconds to notice. Do not stack checks: rapid retries each pay that wait.
 - **Debrief hook:** GSLB topology and ordering; active/active versus active/standby.
 
 ### S5: Failover works but takes minutes
@@ -80,6 +81,7 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 - **Expected fix:** lower the TTL to 30 seconds or less.
   - tmsh: `modify gtm pool a dc1_login_gpool ttl 30` and the same for `dc2_login_gpool`
 - **Common mistakes:** fixing only the DC1 pool, or setting TTL to 0 (it works but discuss the query load). Changing only the wide IP does not help.
+- **Timing:** about 2.5 to 3 minutes, for the same reason as S4 (the check waits for DNS to return to DC1, then DC1 goes down, then the 30 second TTL has to expire on top of GTM's detection time).
 - **Debrief hook:** TTL is a business decision: failover speed versus DNS load; the resolver is not under the bank's control.
 
 ## 4. Operating the lab on the day
@@ -96,7 +98,9 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 | Participant wants to move on | **Put on hold** on the ticket (or `game skip`): 0 points, healthy lab. The scenario can be retried at any time (hints already used still count), and the page and the terminal both say so |
 | Backend members misbehaving | On the app-host: `curl http://localhost:9000/reset` |
 | Backend container died | `docker restart bankapp` (or `systemctl restart bankapp`) |
-| Config on a BIG-IP is damaged | Run that scenario's `reset.sh` from the client: `/opt/resilience-lab/scenarios/sN/reset.sh`. If it is still wrong, reload the base config: `bigip/apply.sh` |
+| Config on a BIG-IP is damaged | Run that scenario's `reset.sh` from the client: `/opt/resilience-lab/scenarios/sN/reset.sh`. If it is still wrong, reload the base config: `bigip/apply.sh` (or `bigip/apply-adopt.sh` on an environment that already had a build) |
+| A `check-lab --full` run was cut off (SSH or console dropped) | Check `pgrep -af check-lab`. If nothing runs, reset everything: `for n in 1 2 3 4 5; do ./scenarios/s$n/reset.sh; done`, then `check-lab`. Run long checks in `tmux` or with `nohup`. |
+| The lab scripts seem old after a `git pull` | The `game` and `check-lab` commands run a copy in `/opt/resilience-lab`: run `sudo ./client/update-client.sh` |
 | Environment is beyond repair | Move the participant to the spare environment. Scores post by player name, so the name carries over only if the same player id is kept: the id is stored in `~/.game/state.json` on the client, so copy that file too if you want their earlier points kept. |
 | Room screen shows the board | Per-scenario columns S1 to S5 (points, a blinking dot for "working on it", `skip`, or `-`) and a progress feed on the right. Use the dots to see who is stuck on which scenario, and read the feed aloud when someone fixes one. |
 | Leaderboard shows nothing | Check `GAME_SCORE_URL` and `GAME_SCORE_TOKEN` on the client and that the scoreboard host is reachable. The CLI keeps scores locally and says when posting failed. |
@@ -116,7 +120,8 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 Finish with the revenue-lost figures shown by `game check` to make the business point: every minute of slow failover has a cost.
 
 ## 6. Known gaps (as of this draft)
-- Nothing has been run on a real BIG-IP VE; every tmsh line and REST property needs the dry run.
+- BIG-IP 21.x has not been run yet; S3 needs it. S4 and S5 need a real re-run after the wait-for-DNS change.
+- The client setup does not install Chrome (131 or later, needed in S3); see the setup guide.
 - The designed "red herrings" (an unrelated log warning, a connection limit on another member, and so on) are **not implemented** in the scripts. Add them after the dry run if the scenarios turn out too easy.
 - Timing assumes monitor interval 5 / timeout 16 and a 30 second TTL. If a real BIG-IP behaves differently, retune each `check.sh`.
 - The Ubuntu 20.04 client is past standard support; confirm it is acceptable.
@@ -124,4 +129,4 @@ Finish with the revenue-lost figures shown by `game check` to make the business 
 
 ### Cipher group notes (S3)
 
-If a cipher group is ever recreated, add `bank_pqc_tls12_rule` before `bank_pqc_tls13_rule`: `tmsh create ltm cipher group bank_pqc_group allow add { bank_pqc_tls12_rule bank_pqc_tls13_rule }`. Rule order in the group does not matter. The decisive setting is the order of groups inside the TLS 1.3 rule (hybrid first for browsers) and, on 17.5.1.x only, bug 2064505 for TLS 1.2.
+If a cipher group is ever recreated, add `bank_pqc_tls12_rule` before `bank_pqc_tls13_rule`: `tmsh create ltm cipher group bank_pqc_group allow add { bank_pqc_tls12_rule bank_pqc_tls13_rule }`. The rule order in the group does not matter (the lab creates it this way). The decisive setting is the order of groups inside the TLS 1.3 rule (hybrid first for browsers) and, on 17.5.1.x only, bug 2064505 for TLS 1.2.

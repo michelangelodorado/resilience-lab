@@ -1,17 +1,18 @@
-# Setup guide: Resilience Lab (draft v0.1)
+# Setup guide: Resilience Lab (v0.2, after the first real run)
 
-How to take the package from a zip file to a ready lab. **Nothing here has been run on a real BIG-IP VE yet.** Treat the first run as the dry run, and note every step that differs. Items marked [VERIFY] are the most likely to need a change.
+How to take the package from a git clone to a ready lab. The first run on real BIG-IPs (17.5.1.3 VEs, UDF) taught us the points marked **Learned**: read them before you start. The BIG-IP version matters for scenario 3, see section 1.
 
 ## 1. What you need
 
 | Item | Detail |
 |------|--------|
-| UDF blueprint | 6 VMs per participant: 4 BIG-IP VEs (17.5.1 or later, needed for the PQC scenario), 1 app-host (Ubuntu 24.04 Server), 1 client (Ubuntu 20.04 Desktop). One environment per participant. |
-| BIG-IP licences | LTM on the two `-ltm` VEs, DNS (GTM) on the two `-dns` VEs. Lab licences from UDF or F5. |
+| UDF blueprint | 6 VMs per participant: 4 BIG-IP VEs, 1 app-host (Ubuntu 24.04 Server), 1 client (Ubuntu 20.04 Desktop). One environment per participant. |
+| BIG-IP version | **21.0 or later for the LTMs.** Hybrid post-quantum key exchange (`X25519MLKEM768`) needs 17.5.1 or later, but on 17.5.1.x bug 2064505 makes TLS 1.2 handshakes fail (`wrong curve`) whenever a hybrid group is listed first, so scenario 3 cannot reach a fully healthy state on 17.5.1.x. The other four scenarios work on 17.5.1.3 (verified). `check-lab` warns on LTMs older than 21.0.0. |
+| BIG-IP licences | LTM on the two `-ltm` VEs, DNS (GTM) on the two `-dns` VEs. |
 | Network | Management 10.1.1.0/24, external 10.1.10.0/24 and internal 10.1.20.0/24 per environment (section 2). The client must reach the scoreboard host. |
-| Scoreboard host | Any host every client can reach: a spare UDF VM or a small shared VM, with Python 3. |
-| Outbound access during image build | GitHub (OpenSSL source) and, for the container, Docker packages or registry. Bake everything into the images so nothing downloads at boot. |
-| This package | `resilience-lab-vX.zip`, unpacked on each VM that needs it. |
+| Scoreboard host | Any host every client can reach (can be the client itself for a single-environment test), with Python 3. |
+| Outbound access | The client builds OpenSSL 3.5 from GitHub source and needs a current Chrome (131 or later). Bake both into the image so nothing downloads at boot. |
+| This repo | `git clone` on each VM that needs it. If the repo is private, use a read-only token or make it public. |
 
 ## 2. Addresses
 
@@ -26,13 +27,6 @@ Three networks per environment: **management** 10.1.1.0/24 (REST and SSH), **ext
 | app-host | 10.1.1.8 | | 10.1.20.8 |
 | client | 10.1.1.9 | 10.1.10.9 | |
 
-How each address is used:
-- Scenario scripts on the client call the BIG-IP REST APIs on the **management** addresses (`DC1_LTM` 10.1.1.6, `DC1_DNS` 10.1.1.4) and the backend control API at `http://10.1.1.8:9000`.
-- Customers (the client's traffic) use the **external** network: the VIPs below and the DNS listeners 10.1.10.4 and 10.1.10.5.
-- LTM pool members are the app host's **internal** address 10.1.20.8, and SNAT automap uses the LTM's internal self IP.
-- iQuery and GTM server addresses use the DNS and LTM **external** self IPs.
-- In the tmsh files the external VLAN is interface `1.1` and the internal VLAN is `1.2` [VERIFY against the UDF image].
-
 | VIP (external network) | Address |
 |-----|---------|
 | DC1 login (HTTPS) | 10.1.10.111:443 |
@@ -40,85 +34,114 @@ How each address is used:
 | DC2 login (HTTPS) | 10.1.10.121:443 |
 | DC2 transfer (HTTP) | 10.1.10.122:80 |
 
-To change them, edit the PLAN block at the top of `gen-configs.py`, re-run `python3 gen-configs.py`, and set the matching environment variables on the client (`scenarios/lib.sh` lists them).
+Names: wide IPs `login.f9f.com` and `transfer.f9f.com`. Backend ports on the app-host: DC1 login 8101 to 8103, DC1 transfer 8111 to 8113, DC2 login 8201 to 8203, DC2 transfer 8211 to 8213, control API on 9000.
+
+How the addresses are used: scenario scripts call the BIG-IP REST APIs on the management addresses and the backend control API at `http://10.1.1.8:9000`. Customers (the client's traffic) use the external network. LTM pool members are the app-host's internal address 10.1.20.8, with SNAT automap on the LTM's internal self IP. iQuery and GTM server addresses use the external self IPs. In the generated tmsh files external is interface `1.1` and internal is `1.2`.
+
+To change anything, edit the PLAN block at the top of `gen-configs.py`, re-run `python3 gen-configs.py`, and set the matching environment variables on the client (`scenarios/lib.sh` lists them).
+
+**Learned: the extra network interfaces come up with no address.** Neither the app-host nor the client configures its second interface by itself, and the BIG-IPs cannot reach the pool members until it does. Do this before anything else (step 2 and step 5).
 
 ## 3. Build steps (in this order)
 
-### Step 1. Scoreboard host
+### Step 1. Scoreboard (optional for a first test)
 ```
-SCOREBOARD_TOKEN=<choose-a-token> python3 game/scoreboard.py 8088
+SCOREBOARD_TOKEN=<choose-a-token> nohup python3 game/scoreboard.py 8088 &
 ```
-Leave it running (a systemd unit or `tmux` is fine). Open `http://<scoreboard-host>:8088/` on the room screen. Keep the token for step 5.
+Use a systemd unit or `tmux` for the real thing. Open `http://<scoreboard-host>:8088/` on the room screen. Keep the token for step 5.
 
 ### Step 2. App host (Ubuntu 24.04)
-1. Install Docker (`apt install docker.io`).
-2. Copy the `app-host/` folder to the VM and run `./run-container.sh`. It builds the image and starts the container with host networking.
+1. **Network first:** `sudo ./app-host/setup-network.sh` gives the unconfigured interface (normally `ens6`) the address 10.1.20.8/24 through netplan and prints the result. Check: `ping -c2 10.1.20.6` once the BIG-IPs are up.
+2. Install Docker (`apt install docker.io`), copy `app-host/` over and run `./run-container.sh` (builds the image and starts it with host networking). Fallback without Docker: copy to `/opt/bankapp/`, install `bankapp.service`, `systemctl enable --now bankapp`.
 3. Check: `curl localhost:9000/status` lists 12 members, all `ok`. Facilitator status board: `http://<app-host>:9000/ui`.
-4. Bake the built image into the blueprint so nothing is pulled at boot.
 
-No Docker? Copy `app-host/` to `/opt/bankapp/`, install `bankapp.service` into `/etc/systemd/system/`, then `systemctl enable --now bankapp`.
+### Step 3. BIG-IP VEs (all four)
+There are two ways, depending on what the VEs already contain.
 
-### Step 3. BIG-IP VEs (do all four)
-For each role (`dc1-ltm`, `dc2-ltm`, `dc1-dns`, `dc2-dns`):
-1. Copy `bigip/<role>.tmsh` and `bigip/apply.sh` to `/var/tmp/` on that VE.
-2. Check the VLAN and self IP lines in the `.tmsh` file against the VE's interfaces (the file assumes external on `1.1` and internal on `1.2`; confirm which UDF network lands on which interface) [VERIFY].
-3. As root, run `./apply.sh <role>`. It sets the hostname and device name, creates the certificate (LTMs), loads the config and saves it.
-4. Fix any errors it reports, then re-run. The generator may need corrections after the first run; change `gen-configs.py`, regenerate, and record what you changed.
+**A. Fresh VEs.** For each role (`dc1-ltm`, `dc2-ltm`, `dc1-dns`, `dc2-dns`) copy `bigip/<role>.tmsh` and `bigip/apply.sh` to `/var/tmp/` and run `./apply.sh <role>` as root. It sets the hostname and device name, creates the certificate (LTMs), loads the config and saves it.
 
-Healthy-lab checks on an LTM: `tmsh show ltm pool` (members up) and `tmsh list ltm virtual`.
+**B. VEs that already have a build** (our case: devices named `*.f9f.internal`, GTM servers `DC1-DNS` and so on, virtual servers `vs_onlinebanking_login` and `vs_onlinebanking_transfer`). Do not run `apply.sh`: it renames devices. Use the adopt overlay, which keeps your names:
+1. Copy `bigip/adopt/<role>.tmsh` and `bigip/apply-adopt.sh` to `/var/tmp/`.
+2. As root: `./apply-adopt.sh dc1-ltm` and `./apply-adopt.sh dc2-ltm` first, then `./apply-adopt.sh dc1-dns` (the GTM config syncs to dc2-dns).
+3. For an LTM it creates the key and a certificate with a subject alternative name for `login.f9f.com`, the health monitor, the `dcN_*_pool` pools, the cipher rules and group, the client SSL profile and the virtual servers (or points existing ones at the new pools). For the DNS device it re-adds discovered virtual servers to the GTM servers if missing, then loads the GTM pools and wide IPs and enables the sync group.
+4. Override names with `LOGIN_VS`, `TRANSFER_VS`, `OLD_POOLS` if yours differ.
 
-### Step 4. Trust between the BIG-IPs (manual) [VERIFY]
-This needs admin credentials, so it is not scripted.
-- On `dc1-dns`: `bigip_add 10.1.10.6` and `bigip_add 10.1.10.7` (iQuery to both LTMs, using their external self IPs).
-- On `dc2-dns`: `bigip_add 10.1.10.6`, `bigip_add 10.1.10.7`, then `gtm_add 10.1.10.4` (joins the sync group and pulls the GTM config).
-- Check on a DNS device: `tmsh show gtm iquery` (connected) and `tmsh show gtm server` (available).
-- Check the answer: `dig +short @10.1.10.4 login.f9f.com` returns the DC1 login VIP.
+Things the first run taught us:
+- **Learned:** `tmsh create sys crypto cert` prompts interactively when no SAN is given, so the scripts create the key and the certificate separately, with `subject-alternative-name`.
+- **Learned:** GTM pool members must be named `/Common/<gtm-server>:/Common/<virtual-server>`. GTM stores discovered virtual servers under `/Common/`.
+- **Learned:** GTM needs about 40 to 55 seconds to notice that a pool is down or back up. All scenario windows are sized for that.
+- **Learned (cipher group):** edit a cipher rule's `dh-groups` freely (it is live), but do not edit a cipher group's membership in place: a group got stuck on a stale cipher list and only a brand-new group recovered it. If that happens, create a fresh group with both rules and point the client SSL profile at it. `cipher-group none` is rejected while TLS 1.3 is enabled.
+- Healthy-lab checks on an LTM: `tmsh show ltm pool` (members up) and `tmsh list ltm virtual`.
 
-Because the trust steps are manual, plan to do them once on a golden environment and capture it as the UDF blueprint, not once per participant.
+### Step 4. Trust between the BIG-IPs (manual)
+Needs admin credentials, so it is not scripted.
+- On `dc1-dns`: `bigip_add 10.1.10.6` and `bigip_add 10.1.10.7`.
+- On `dc2-dns`: `bigip_add 10.1.10.6`, `bigip_add 10.1.10.7`, then `gtm_add 10.1.10.4`.
+- Check on a DNS device: `tmsh show gtm iquery` and `tmsh show gtm server` (all available).
+- Check the answer: `dig +short @10.1.10.4 login.f9f.com` returns 10.1.10.111.
+
+Do the trust steps once on a golden environment and capture it as the UDF blueprint.
 
 ### Step 5. Client VM (Ubuntu 20.04)
-From the unpacked package:
-```
-sudo SCORE_URL=http://<scoreboard-host>:8088 SCORE_TOKEN=<token> client/setup-client.sh
-```
-This builds OpenSSL 3.5 into `/opt/ossl35` (a few minutes), runs an ML-KEM self-test, installs the `game` CLI and writes `/etc/profile.d/resilience-lab.sh`. Then edit that file to set `BIGIP_PASS` (the lab password) and any non-default addresses. The web version of the game opens at login (`game web` starts it by hand, http://127.0.0.1:8080); the terminal version is `game list`.
-
-A caching resolver on the client is **not** needed: the DNS checks use their own DNS client. Install `dig` (`apt install dnsutils`) if participants should be able to query by hand, and point them at `@10.1.10.4`.
+1. **Network first.** The second interface (`ens6`, external) comes up without an address. Give it 10.1.10.9/24 with a networkd netplan file (NetworkManager leaves the interface unmanaged on this image):
+   ```
+   sudo tee /etc/netplan/60-external.yaml <<'EOF'
+   network:
+     version: 2
+     renderer: networkd
+     ethernets:
+       ens6:
+         addresses: [10.1.10.9/24]
+   EOF
+   sudo chmod 600 /etc/netplan/60-external.yaml
+   sudo netplan apply
+   ip -br a; ping -c2 10.1.10.111
+   ```
+   If `netplan apply` says "File exists", `networkctl` shows the interface state and `ip addr flush dev ens6` before re-applying clears it.
+2. Run the setup with the scoreboard settings:
+   ```
+   sudo SCORE_URL=http://<scoreboard-host>:8088 SCORE_TOKEN=<token> client/setup-client.sh
+   ```
+   It builds OpenSSL 3.5 into `/opt/ossl35` (a few minutes) with an ML-KEM self-test, installs the `game` and `check-lab` commands from a copy in `/opt/resilience-lab`, and writes `/etc/profile.d/resilience-lab.sh`. Edit that file to set `BIGIP_PASS` (the lab password) and any non-default addresses. If you run the scripts with `sudo`, use `sudo -E` so the password variable survives.
+3. **Learned: `git pull` does not update the installed copy.** After any pull, run `sudo ./client/update-client.sh`, or run `./client/check-lab.sh` and `./scenarios/...` straight from the clone. Otherwise `game` and `check-lab` run old scripts.
+4. **Install Chrome 131 or later** (the setup script does not do this yet):
+   ```
+   cd /tmp && wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+   sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+   xdg-settings set default-web-browser google-chrome.desktop
+   ```
+   Participants use it in scenario 3: open `https://10.1.10.111/login`, accept the certificate warning, then DevTools (F12), Security, Connection, which must say `X25519MLKEM768`.
+5. Install `dig` (`apt install dnsutils`) if participants should query by hand: `@10.1.10.4`.
 
 ### Step 6. Capture the blueprint
-Capture the golden environment (all six VMs, trust done, scoreboard URL and token baked in) as the UDF blueprint. Deploy one environment from it and run the acceptance test below before cloning for the room.
+Capture the golden environment (six VMs, trust done, scoreboard URL and token baked in) as the UDF blueprint. Deploy one environment from it and run the acceptance test below before cloning for the room.
 
-## 4. Acceptance test (per environment, about 15 minutes)
+## 4. Acceptance test (per environment)
 
-On the client:
+Run it from the client, from the clone or after `update-client.sh`:
 ```
-curl -s  http://10.1.1.8:9000/status | head      # 12 members ok
-curl -sk https://10.1.10.111/login                  # DC1 login via LTM (JSON)
-curl -s  http://10.1.10.112/transfer                # DC1 transfer via LTM
-dig +short @10.1.10.4 login.f9f.com               # DC1 login VIP
-game name "tester"
-game start 1 ; game check ; game reset             # check should fail on the broken lab
-/opt/resilience-lab/scenarios/s1/fix.sh ; game check   # passes
+export BIGIP_PASS='<lab password>'
+check-lab                 # read-only, about a minute
+check-lab --full          # all five scenarios: break, check fails, fix, check passes (about 20 minutes)
+check-lab --only 3        # one scenario
 ```
-Also open the game page (`game web`), pick up a ticket and press Verify fix and resolve once, to confirm the page and the proof test work together. Repeat the start / check / fix / check cycle for S2 to S5 (`scenarios/sN/fix.sh` is the reference fix). Then `game skip` or reset, and confirm the score appears on the scoreboard page. Open the VIP URL in the browser and confirm the HTML bank page.
+The report is saved to `/tmp/check-lab-report.txt` (paste it back if anything fails); detail is in `/tmp/check-lab.log`. A full run takes long enough to lose an SSH or console session, so run it in `tmux` (`tmux new -s lab`) or with `nohup`. If a run was cut off, put the lab back with `for n in 1 2 3 4 5; do ./scenarios/s$n/reset.sh; done`.
 
-Any failure here is the dry run doing its job: the most likely causes are in the [VERIFY] list in section 6.
+The read-only run checks: reachability, the 12 backend members, BIG-IP versions, LTM and GTM objects and sync, the four VIPs, DNS answers from both listeners, the four TLS client types, the game CLI, a browser, and the leaderboard.
+
+First real run (17.5.1.3): S1 and S2 pass end to end, and the S3 break/fix mechanics work (S3's healthy state needs BIG-IP 21.0 or later). S4 and S5 failed the first time because GTM state left over from the previous check bled into the next one; the checks now wait for DNS to answer with the DC1 VIP again before they start. That change is confirmed only against the mock so far: re-run `check-lab --only 4` and `--only 5` on a real pair.
+
+Also open the game page (`game web`), take one ticket and press Verify fix and resolve, and open a VIP URL in the browser to see the bank page.
 
 ## 5. Day-of tasks
 - Start the scoreboard and open the board on the room screen.
-- Deploy the participant environments and run the four `curl` / `dig` lines above on a few of them.
+- Deploy the participant environments and run `check-lab` on a few of them.
 - Keep one spare environment untouched.
 - Facilitator operations and recovery commands are in `docs/facilitator-guide.md`.
 
-## 6. Things most likely to need changes on the first run
-- `net vlan` / `net self` syntax and the data interface name.
-- `tmsh create sys crypto key ... gen-certificate` flags and the `.crt` / `.key` names the client SSL profile uses.
-- `ltm cipher rule` properties (`cipher`, `dh-groups`, `signature-algorithms`) and the string `X25519MLKEM768:X25519:P256:P384`.
-- `ltm cipher group` rule syntax and the `cipher-group` plus `ciphers none` combination.
-- `min-active-members` as the priority group activation setting.
-- GTM server / virtual server syntax, pool member naming `server:vs`, `pool-lb-mode global-availability` with `order`, and pool `ttl`.
-- Whether GTM listeners sync across the sync group (the config assumes each DNS device defines its own).
-- Whether `bigip_add` / `gtm_add` are the right trust steps for the chosen version.
-- Whether the `s_client` output line the S3 probe parses matches OpenSSL 3.5.
-- REST property names used by the scenario scripts (`monitor`, `minActiveMembers`, `ttl`, `pools`, `dhGroups`).
-- Timing: scenario checks assume monitor interval 5 / timeout 16 and a 30 second TTL.
+## 6. Things that can still differ on another build
+- `net vlan` / `net self` syntax and the data interface name (we assume external `1.1`, internal `1.2`).
+- Names of existing objects in a pre-built environment (devices, VLANs, GTM servers, virtual servers): use the adopt path and the `LOGIN_VS` / `TRANSFER_VS` overrides.
+- Whether `bigip_add` and `gtm_add` are the right trust steps for the chosen version.
+- Scenario timings assume monitor interval 5 / timeout 16, a 30 second TTL and GTM detection of 40 to 55 seconds.
+- BIG-IP 21.x has not been run yet: start with `check-lab --only 3` and then `--full`.

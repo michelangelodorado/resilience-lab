@@ -15,7 +15,7 @@ export DC1_TRANSFER_URL=http://127.0.0.1:18080/transfer
 export MOCK_MON_TIMEOUT=3
 export SETTLE=4 EVENT_AT=3 DURATION=20 CLEAN_AFTER=10
 # GSLB scenarios (S4, S5): the mock DNS server, a short TTL so the S5 check fits a short run
-export DC1_DNS=127.0.0.1:18444 DNS_SERVER=127.0.0.1 DNS_PORT=15353 DC2_LOGIN_IP=10.1.1.121
+export DC1_DNS=127.0.0.1:18444 DNS_SERVER=127.0.0.1 DNS_PORT=15353 DC1_LOGIN_IP=10.1.1.111 DC2_LOGIN_IP=10.1.1.121
 export GSLB_TTL=5
 
 python3 app-host/bankapp.py >/tmp/bankapp.log 2>&1 &
