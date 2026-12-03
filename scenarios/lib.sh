@@ -35,9 +35,9 @@ rest_patch() {
 }
 
 # refresh_ssl_profile: a real BIG-IP keeps the old cipher list in a client SSL profile until the profile
-# itself is touched, so after changing a cipher rule or group the scripts nudge the profile.
+# itself is touched (changes to a cipher group's rules do not apply on their own). Re-assigning the same
+# cipher group reloads it. The S3 scripts and the S3 check call this.
 refresh_ssl_profile() {
-    rest_patch "$DC1_LTM" ltm/profile/client-ssl/~Common~bank_clientssl '{"cipherGroup":"none","ciphers":"DEFAULT"}' || return 1
     rest_patch "$DC1_LTM" ltm/profile/client-ssl/~Common~bank_clientssl '{"cipherGroup":"/Common/bank_pqc_group","ciphers":"none"}' || return 1
     sleep 2
 }
