@@ -59,6 +59,7 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 - **Expected fix:** keep the PQC group first and add classical fallback: `X25519MLKEM768:X25519KYBER768:DEFAULT`.
   - tmsh: `modify ltm cipher rule bank_pqc_rule dh-groups X25519MLKEM768:X25519KYBER768:DEFAULT` [VERIFY]
 - **Check:** a PQC client (OpenSSL 3.5) must negotiate ML-KEM, and a classical TLS 1.3 client and a TLS 1.2 client must connect. Removing PQC fixes the old clients but fails the check, which is the point.
+- **How participants test:** in the browser on the client VM, not with `curl`. The stock `curl` there cannot do post-quantum key exchange, so it would show a working login over classical TLS and mislead. They open the login page (`https://10.1.10.111/login`) in a current Chrome (131 or later) and read the key exchange in DevTools, Security tab, Connection (it should say X25519MLKEM768). The ticket's Check does the full proof with OpenSSL 3.5.
 - **Say in the room:** hybrid PQC key exchange only exists in TLS 1.3. TLS 1.2 clients can never use it, so a fallback is not optional during the transition.
 - **Caveat:** S3 was tested only with a stand-in client. The first real-BIG-IP run may need changes to the REST property name, the group string, or the client output parsing.
 - **Debrief hook:** PQC migration as a phased rollout; crypto agility; the F5 PQC story for FSI regulators.

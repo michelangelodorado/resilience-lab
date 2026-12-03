@@ -221,7 +221,10 @@ else
     warn "OpenSSL 3.5 with ML-KEM not found at $OPENSSL" "Run client/setup-client.sh, or set OPENSSL=/path/to/openssl."
 fi
 
-head_ "9. Game and leaderboard"
+head_ "9. Game, browser and leaderboard"
+if command -v google-chrome >/dev/null 2>&1 || command -v chromium-browser >/dev/null 2>&1 || command -v firefox >/dev/null 2>&1; then
+    pass "a web browser is installed (participants test scenario 3 in the browser)"
+else warn "no web browser found on the client" "Install a current Chrome (131 or later) so participants can see post-quantum key exchange in DevTools."; fi
 if command -v game >/dev/null 2>&1 && game list >/dev/null 2>&1; then pass "game CLI works"; else warn "game CLI not available or failed" "Run client/setup-client.sh."; fi
 if [ -n "$GAME_SCORE_URL" ]; then
     code="$(curl -s -m 8 -o /dev/null -w '%{http_code}' "$GAME_SCORE_URL/leaderboard.json" 2>>"$LOG")"

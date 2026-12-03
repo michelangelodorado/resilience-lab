@@ -78,7 +78,8 @@ SCENARIOS = {
         "title": "PQC rollout breaks some clients",
         "alert": ("Security enabled post-quantum key exchange on the DC1 login VIP, so the mobile app is now safe "
                   "from computers that do not exist yet. Meanwhile, web browsers and older clients cannot log in "
-                  "at all. Keep the mobile app quantum-safe and bring every other customer back."),
+                  "at all. Keep the mobile app quantum-safe and bring every other customer back. "
+                  "Open the login page in your browser to see what customers see."),
         "hints": [
             "Not every customer's client speaks post-quantum key exchange yet, and the future is not very patient. What does the server offer them instead?",
             "Open the client SSL profile on the DC1 login VIP and follow it to its cipher group and cipher rule. "
