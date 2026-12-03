@@ -323,7 +323,7 @@ def dns_adopt():
     load-balancing-mode round-robin
     ttl 30
     members {{
-        {a['gtm_server']}:{a[svc + '_vs']} {{ }}
+        /Common/{a['gtm_server']}:/Common/{a[svc + '_vs']} {{ }}
     }}
 }}
 """

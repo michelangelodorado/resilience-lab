@@ -4,7 +4,7 @@ gtm pool a dc1_login_gpool {
     load-balancing-mode round-robin
     ttl 30
     members {
-        DC1-LTM:vs_onlinebanking_login { }
+        /Common/DC1-LTM:/Common/vs_onlinebanking_login { }
     }
 }
 
@@ -12,7 +12,7 @@ gtm pool a dc1_transfer_gpool {
     load-balancing-mode round-robin
     ttl 30
     members {
-        DC1-LTM:vs_onlinebanking_transfer { }
+        /Common/DC1-LTM:/Common/vs_onlinebanking_transfer { }
     }
 }
 
@@ -20,7 +20,7 @@ gtm pool a dc2_login_gpool {
     load-balancing-mode round-robin
     ttl 30
     members {
-        DC2-LTM:vs_onlinebanking_login { }
+        /Common/DC2-LTM:/Common/vs_onlinebanking_login { }
     }
 }
 
@@ -28,7 +28,7 @@ gtm pool a dc2_transfer_gpool {
     load-balancing-mode round-robin
     ttl 30
     members {
-        DC2-LTM:vs_onlinebanking_transfer { }
+        /Common/DC2-LTM:/Common/vs_onlinebanking_transfer { }
     }
 }
 
