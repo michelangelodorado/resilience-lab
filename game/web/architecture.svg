@@ -25,26 +25,29 @@
 <text x="245.0" y="207" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
 <rect x="48" y="182" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M48 196H76" stroke="#8f2a25"/>
 <rect x="30" y="232" width="430" height="232" rx="12" fill="#f2faf7" stroke="#2f9e87" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="42" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; external segment 10.1.10.0/24</text>
+<text x="42" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; VLAN external &#183; 10.1.10.0/24</text>
 <rect x="40" y="258" width="410" height="20" rx="6" fill="#e0f3ee" stroke="#0f6f78" stroke-width="1.5"/>
-<text x="270" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">DC1 external switch</text>
+<text x="270" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">DC1 VLAN external</text>
 <rect x="50" y="260" width="40" height="16" rx="3" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M56 265H70 M67 262l3 2.5-3 2.5"/><path d="M84 271H70 M73 268l-3 2.5 3 2.5"/></g>
 <line x1="245.0" y1="216" x2="245.0" y2="258" stroke="#51627a" stroke-width="2"/>
-<rect x="270" y="292" width="180" height="86" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
+<rect x="270" y="292" width="180" height="104" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
 <text x="360" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-dns</text>
 <text x="360" y="327" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
-<text x="360" y="344" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.4</text>
-<text x="360" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
-<text x="360" y="371" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
-<rect x="40" y="292" width="180" height="86" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
+<text x="360" y="346" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN external 10.1.10.4</text>
+<text x="360" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">DNS listener on this IP</text>
+<text x="360" y="376" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
+<text x="360" y="388" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
+<rect x="40" y="292" width="180" height="104" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
 <text x="130" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-ltm</text>
 <text x="130" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
-<text x="130" y="348" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">load balances customer</text>
-<text x="130" y="361" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">traffic to the app servers</text>
+<text x="130" y="346" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN external 10.1.10.6</text>
+<text x="130" y="361" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN internal 10.1.20.6</text>
+<text x="130" y="378" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">load balances to the</text>
+<text x="130" y="390" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">app servers</text>
 <line x1="360" y1="278" x2="360" y2="292" stroke="#51627a" stroke-width="2"/>
 <line x1="130" y1="278" x2="130" y2="292" stroke="#51627a" stroke-width="2"/>
 <line x1="220" y1="335" x2="270" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<line x1="130" y1="378" x2="130" y2="486" stroke="#51627a" stroke-width="2"/>
+<line x1="130" y1="396" x2="130" y2="486" stroke="#51627a" stroke-width="2"/>
 <rect x="40" y="486" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
 <rect x="84" y="493" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
 <text x="245.0" y="505" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
@@ -52,11 +55,11 @@
 <rect x="48" y="492" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M48 506H76" stroke="#8f2a25"/>
 <line x1="130" y1="526" x2="130" y2="556" stroke="#51627a" stroke-width="2"/>
 <rect x="30" y="546" width="430" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="42" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; segment 10.1.20.0/24 (SNAT automap)</text>
+<text x="42" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; VLAN internal &#183; 10.1.20.0/24 (SNAT automap)</text>
 <rect x="40" y="574" width="410" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
 <rect x="50" y="582" width="26" height="11" rx="3" fill="#6f58b8"/><rect x="50" y="596" width="26" height="11" rx="3" fill="#6f58b8"/><circle cx="56" cy="587" r="1.7" fill="#fff"/><circle cx="56" cy="601" r="1.7" fill="#fff"/><path d="M62 587H71 M62 601H71" stroke="#fff" stroke-width="1.3"/>
 <text x="245" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1 app servers (container)</text>
-<text x="245" y="611" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">10.1.20.8 &#183; /health on every member</text>
+<text x="245" y="611" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">VLAN internal 10.1.20.8 &#183; /health on every member</text>
 <rect x="50" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
 <text x="145" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 login members</text>
 <rect x="58" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
@@ -93,26 +96,29 @@
 <text x="755.0" y="207" font-size="9.5" font-weight="400" fill="#51627a" text-anchor="middle">illustrative only (not in the lab)</text>
 <rect x="558" y="182" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M558 196H586" stroke="#8f2a25"/>
 <rect x="540" y="232" width="430" height="232" rx="12" fill="#f2faf7" stroke="#2f9e87" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="552" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; external segment 10.1.10.0/24</text>
+<text x="552" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; VLAN external &#183; 10.1.10.0/24</text>
 <rect x="550" y="258" width="410" height="20" rx="6" fill="#e0f3ee" stroke="#0f6f78" stroke-width="1.5"/>
-<text x="780" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">DC2 external switch</text>
+<text x="780" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">DC2 VLAN external</text>
 <rect x="560" y="260" width="40" height="16" rx="3" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M566 265H580 M577 262l3 2.5-3 2.5"/><path d="M594 271H580 M583 268l-3 2.5 3 2.5"/></g>
 <line x1="755.0" y1="216" x2="755.0" y2="258" stroke="#51627a" stroke-width="2"/>
-<rect x="550" y="292" width="180" height="86" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
+<rect x="550" y="292" width="180" height="104" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
 <text x="640" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-dns</text>
 <text x="640" y="327" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
-<text x="640" y="344" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.5</text>
-<text x="640" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
-<text x="640" y="371" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
-<rect x="780" y="292" width="180" height="86" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
+<text x="640" y="346" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN external 10.1.10.5</text>
+<text x="640" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">DNS listener on this IP</text>
+<text x="640" y="376" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
+<text x="640" y="388" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
+<rect x="780" y="292" width="180" height="104" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
 <text x="870" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-ltm</text>
 <text x="870" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
-<text x="870" y="348" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">load balances customer</text>
-<text x="870" y="361" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">traffic to the app servers</text>
+<text x="870" y="346" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN external 10.1.10.7</text>
+<text x="870" y="361" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN internal 10.1.20.7</text>
+<text x="870" y="378" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">load balances to the</text>
+<text x="870" y="390" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">app servers</text>
 <line x1="640" y1="278" x2="640" y2="292" stroke="#51627a" stroke-width="2"/>
 <line x1="870" y1="278" x2="870" y2="292" stroke="#51627a" stroke-width="2"/>
 <line x1="730" y1="335" x2="780" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<line x1="870" y1="378" x2="870" y2="486" stroke="#51627a" stroke-width="2"/>
+<line x1="870" y1="396" x2="870" y2="486" stroke="#51627a" stroke-width="2"/>
 <rect x="550" y="486" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
 <rect x="594" y="493" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
 <text x="755.0" y="505" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
@@ -120,11 +126,11 @@
 <rect x="558" y="492" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M558 506H586" stroke="#8f2a25"/>
 <line x1="870" y1="526" x2="870" y2="556" stroke="#51627a" stroke-width="2"/>
 <rect x="540" y="546" width="430" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="552" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; segment 10.1.20.0/24 (SNAT automap)</text>
+<text x="552" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; VLAN internal &#183; 10.1.20.0/24 (SNAT automap)</text>
 <rect x="550" y="574" width="410" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
 <rect x="560" y="582" width="26" height="11" rx="3" fill="#6f58b8"/><rect x="560" y="596" width="26" height="11" rx="3" fill="#6f58b8"/><circle cx="566" cy="587" r="1.7" fill="#fff"/><circle cx="566" cy="601" r="1.7" fill="#fff"/><path d="M572 587H581 M572 601H581" stroke="#fff" stroke-width="1.3"/>
 <text x="755" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2 app servers (container)</text>
-<text x="755" y="611" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">10.1.20.8 &#183; /health on every member</text>
+<text x="755" y="611" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">VLAN internal 10.1.20.8 &#183; /health on every member</text>
 <rect x="560" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
 <text x="655" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 login members</text>
 <rect x="568" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
