@@ -51,6 +51,17 @@ if [[ "$ROLE" == *-ltm ]]; then
         if tmsh list ltm pool "$p" >/dev/null 2>&1; then echo "== removing old pool $p"; tmsh delete ltm pool "$p"; fi
     done
 else
+    # the GTM servers must list the virtual servers (discovery drops them when the LTM virtuals are deleted)
+    ensure_vs() {  # <gtm server> <vs name> <destination>
+        if ! tmsh list gtm server "$1" 2>/dev/null | grep -q "$2"; then
+            echo "== adding virtual server $2 ($3) to GTM server $1"
+            tmsh modify gtm server "$1" virtual-servers add { "$2" { destination "$3" } }
+        fi
+    }
+    ensure_vs "${DC1_GTM_SERVER:-DC1-LTM}" "$LOGIN_VS"    10.1.10.111:https
+    ensure_vs "${DC1_GTM_SERVER:-DC1-LTM}" "$TRANSFER_VS" 10.1.10.112:http
+    ensure_vs "${DC2_GTM_SERVER:-DC2-LTM}" "$LOGIN_VS"    10.1.10.121:https
+    ensure_vs "${DC2_GTM_SERVER:-DC2-LTM}" "$TRANSFER_VS" 10.1.10.122:http
     echo "== loading $CONF"
     tmsh load sys config merge file "$CONF"
     echo "== GTM sync"
