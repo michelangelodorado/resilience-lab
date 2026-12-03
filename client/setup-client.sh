@@ -51,6 +51,7 @@ echo "Self-test passed."
 echo "== Game CLI"
 mkdir -p "$LAB_DIR"
 cp -r "$HERE/game" "$HERE/scenarios" "$LAB_DIR/"
+cp "$HERE/client/check-lab.sh" "$LAB_DIR/check-lab.sh"; chmod +x "$LAB_DIR/check-lab.sh"; ln -sf "$LAB_DIR/check-lab.sh" /usr/local/bin/check-lab
 chmod +x "$LAB_DIR"/game/game.py "$LAB_DIR"/scenarios/*/*.sh "$LAB_DIR"/scenarios/*.py
 ln -sf "$LAB_DIR/game/game.py" /usr/local/bin/game
 
@@ -58,8 +59,8 @@ ln -sf "$LAB_DIR/game/game.py" /usr/local/bin/game
 cat > /usr/share/applications/resilience-lab.desktop <<DESK
 [Desktop Entry]
 Type=Application
-Name=Resilience lab
-Comment=Keep the bank online
+Name=Service Desk
+Comment=Five Nines Financial incident queue
 Exec=/usr/local/bin/game web
 Terminal=false
 Categories=Education;

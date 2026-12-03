@@ -213,3 +213,7 @@ The client VM setup and the facilitator guide.
 - Break: the `bank_pqc_rule` cipher rule on dc1-ltm is set to `dh-groups X25519MLKEM768` only, so classical TLS 1.3 and TLS 1.2 clients fail. Fix: `X25519MLKEM768:X25519KYBER768:DEFAULT`.
 - Check (`scenarios/pqc_probe.py`): three client types connect to the login VIP: `openssl s_client -groups X25519MLKEM768` (must negotiate ML-KEM), Python TLS 1.3 and Python TLS 1.2. The client VM needs **OpenSSL 3.5 or newer**; point `OPENSSL` at it.
 - **Not verified against a real BIG-IP or real OpenSSL 3.5.** The tests use a mock TLS listener and a stand-in client (`tests/fake_openssl.py`), so they prove the script and scoring logic only. [VERIFY] the cipher rule property name over REST (`dhGroups`), that 17.5.1+ accepts the group string, and the `s_client` output line the probe parses.
+
+## Checking a freshly built environment
+
+On the client VM, `check-lab` verifies the build (read-only, about a minute): reachability, the 12 backend members, BIG-IP versions, LTM and DNS objects, the customer data path, DNS answers, and the TLS clients. `check-lab --full` also runs every scenario cycle (break, check fails, fix, check passes) and leaves the environment healthy (about 12 minutes). `check-lab --only 3` runs one scenario. The report is saved to `/tmp/check-lab-report.txt`; the full detail is in `/tmp/check-lab.log`.
