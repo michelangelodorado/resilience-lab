@@ -47,7 +47,7 @@ gpools = {
     "dc2_login_gpool": {"ttl": 30, "ltm_pool": "dc2_login_pool", "ip": "10.1.1.121"},
 }
 wideips = {
-    "login.bank.lab": [{"name": "dc1_login_gpool", "order": 0}, {"name": "dc2_login_gpool", "order": 1}],
+    "login.f9f.com": [{"name": "dc1_login_gpool", "order": 0}, {"name": "dc2_login_gpool", "order": 1}],
 }
 ciphers = {"bank_pqc_rule": {"dhGroups": "X25519MLKEM768:X25519KYBER768:DEFAULT"}}
 up, fail_since = {}, {}
@@ -224,7 +224,7 @@ def tls_listener():
     rule still lists DEFAULT (classical) groups. Logic stand-in, not real TLS group negotiation."""
     d = tempfile.mkdtemp()
     subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
-                    "-subj", "/CN=login.bank.lab", "-keyout", d + "/k", "-out", d + "/c"],
+                    "-subj", "/CN=login.f9f.com", "-keyout", d + "/k", "-out", d + "/c"],
                    check=True, capture_output=True)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(d + "/c", d + "/k")

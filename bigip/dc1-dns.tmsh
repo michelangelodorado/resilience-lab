@@ -57,7 +57,7 @@ gtm server dc1_dns {
     product bigip
     addresses {
         10.1.10.4 {
-            device-name dc1-dns.bank.lab
+            device-name dc1-dns.f9f.com
         }
     }
 }
@@ -66,7 +66,7 @@ gtm server dc2_dns {
     product bigip
     addresses {
         10.1.10.5 {
-            device-name dc2-dns.bank.lab
+            device-name dc2-dns.f9f.com
         }
     }
 }
@@ -78,7 +78,7 @@ gtm server dc1_ltm {
     virtual-server-discovery disabled
     addresses {
         10.1.10.6 {
-            device-name dc1-ltm.bank.lab
+            device-name dc1-ltm.f9f.com
         }
     }
     virtual-servers {
@@ -98,7 +98,7 @@ gtm server dc2_ltm {
     virtual-server-discovery disabled
     addresses {
         10.1.10.7 {
-            device-name dc2-ltm.bank.lab
+            device-name dc2-ltm.f9f.com
         }
     }
     virtual-servers {
@@ -143,7 +143,7 @@ gtm pool a dc2_transfer_gpool {
     }
 }
 
-gtm wideip a login.bank.lab {
+gtm wideip a login.f9f.com {
     pool-lb-mode global-availability
     pools {
         dc1_login_gpool {
@@ -155,7 +155,7 @@ gtm wideip a login.bank.lab {
     }
 }
 
-gtm wideip a transfer.bank.lab {
+gtm wideip a transfer.f9f.com {
     pool-lb-mode global-availability
     pools {
         dc1_transfer_gpool {

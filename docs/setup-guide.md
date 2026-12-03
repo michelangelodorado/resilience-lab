@@ -72,7 +72,7 @@ This needs admin credentials, so it is not scripted.
 - On `dc1-dns`: `bigip_add 10.1.10.6` and `bigip_add 10.1.10.7` (iQuery to both LTMs, using their external self IPs).
 - On `dc2-dns`: `bigip_add 10.1.10.6`, `bigip_add 10.1.10.7`, then `gtm_add 10.1.10.4` (joins the sync group and pulls the GTM config).
 - Check on a DNS device: `tmsh show gtm iquery` (connected) and `tmsh show gtm server` (available).
-- Check the answer: `dig +short @10.1.10.4 login.bank.lab` returns the DC1 login VIP.
+- Check the answer: `dig +short @10.1.10.4 login.f9f.com` returns the DC1 login VIP.
 
 Because the trust steps are manual, plan to do them once on a golden environment and capture it as the UDF blueprint, not once per participant.
 
@@ -95,7 +95,7 @@ On the client:
 curl -s  http://10.1.1.8:9000/status | head      # 12 members ok
 curl -sk https://10.1.10.111/login                  # DC1 login via LTM (JSON)
 curl -s  http://10.1.10.112/transfer                # DC1 transfer via LTM
-dig +short @10.1.10.4 login.bank.lab               # DC1 login VIP
+dig +short @10.1.10.4 login.f9f.com               # DC1 login VIP
 game name "tester"
 game start 1 ; game check ; game reset             # check should fail on the broken lab
 /opt/resilience-lab/scenarios/s1/fix.sh ; game check   # passes

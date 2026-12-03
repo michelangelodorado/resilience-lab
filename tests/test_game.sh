@@ -52,7 +52,7 @@ has "score table total"              "Total: 170 points"            $G score
 has "duplicate name refused (other player)" "already taken"     env GAME_STATE="$WORK/other.json" python3 "$ROOT/game/game.py" name Tester
 has "scoreboard rejects a missing token" "bad token"            curl -s -X POST -d '{}' http://127.0.0.1:18900/score
 has "start 4 shows the alert"        "ALERT: DC1 login is down"     $G start 4
-has "status shows the DNS answer"    "DNS answer for login.bank.lab" $G status
+has "status shows the DNS answer"    "DNS answer for login.f9f.com" $G status
 has "skip scores zero"               "skipped \(0 points\)"         $G skip
 has "unavailable scenario refused"   "not available yet"            $G start 9
 has "leaderboard has the player"     "\"name\": \"Tester\".*\"total\": 170" curl -s http://127.0.0.1:18900/leaderboard.json

@@ -8,7 +8,7 @@
 set -euo pipefail
 
 ROLE="${1:?usage: $0 <dc1-ltm|dc2-ltm|dc1-dns|dc2-dns>}"
-FQDN="${ROLE}.bank.lab"
+FQDN="${ROLE}.f9f.com"
 CONF="/var/tmp/${ROLE}.tmsh"
 
 [ -f "$CONF" ] || { echo "missing $CONF"; exit 1; }
@@ -21,11 +21,11 @@ if [ -n "$CUR" ] && [ "$CUR" != "$FQDN" ]; then
 fi
 
 if [[ "$ROLE" == *-ltm ]]; then
-    echo "== self-signed certificate for login.bank.lab"
-    if ! tmsh list sys file ssl-key login.bank.lab.key >/dev/null 2>&1; then
-        tmsh delete sys file ssl-cert login.bank.lab.crt >/dev/null 2>&1 || true
-        tmsh create sys crypto key login.bank.lab.key gen-certificate \
-            common-name login.bank.lab lifetime 365 key-size 2048
+    echo "== self-signed certificate for login.f9f.com"
+    if ! tmsh list sys file ssl-key login.f9f.com.key >/dev/null 2>&1; then
+        tmsh delete sys file ssl-cert login.f9f.com.crt >/dev/null 2>&1 || true
+        tmsh create sys crypto key login.f9f.com.key gen-certificate \
+            common-name login.f9f.com lifetime 365 key-size 2048
     fi
 fi
 

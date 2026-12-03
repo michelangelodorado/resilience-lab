@@ -157,7 +157,7 @@ for n in 1 2; do
 for w in (j or {}).get('items', []):
     print(w.get('name') + '=' + '+'.join(p.get('name', '') for p in w.get('poolsReference', {}).get('items', [])) if 'poolsReference' in w else w.get('name') + '=' + '+'.join(p.get('name', '') for p in w.get('pools', [])))
 ")"
-    for name in login.bank.lab transfer.bank.lab; do
+    for name in login.f9f.com transfer.f9f.com; do
         line="$(echo "$wi" | grep "^$name=")"
         if [ -z "$line" ]; then fail "dc$n-dns: wide IP $name missing" "On dc2-dns this usually means the GTM sync group has not synced: run gtm_add on dc2-dns."; else pass "dc$n-dns: wide IP ${line}"; fi
     done
@@ -202,7 +202,7 @@ except Exception as e:
 }
 for pair in "$DNS_SERVER dc1-dns" "$DNS2_SERVER dc2-dns"; do
     set -- $pair
-    for name in login.bank.lab transfer.bank.lab; do
+    for name in login.f9f.com transfer.f9f.com; do
         a="$(dnsq "$1" "$name")"; log "dns $1 $name -> $a"
         case "$a" in
             *10.1.10.111*|*10.1.10.112*) pass "$2 ($1): $name -> $a" ;;

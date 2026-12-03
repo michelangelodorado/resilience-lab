@@ -19,7 +19,7 @@ def py_handshake(host, port, version, timeout):
     ctx.minimum_version = ctx.maximum_version = version
     try:
         with socket.create_connection((host, port), timeout=timeout) as s:
-            with ctx.wrap_socket(s, server_hostname="login.bank.lab") as t:
+            with ctx.wrap_socket(s, server_hostname="login.f9f.com") as t:
                 return True, t.version()
     except Exception as e:  # handshake failure, reset, timeout
         return False, type(e).__name__
@@ -27,7 +27,7 @@ def py_handshake(host, port, version, timeout):
 
 def pqc_handshake(openssl, host, port, timeout):
     cmd = [openssl, "s_client", "-connect", f"{host}:{port}", "-tls1_3",
-           "-groups", "X25519MLKEM768", "-servername", "login.bank.lab", "-brief"]
+           "-groups", "X25519MLKEM768", "-servername", "login.f9f.com", "-brief"]
     try:
         p = subprocess.run(cmd, input=b"", capture_output=True, timeout=timeout)
     except Exception as e:

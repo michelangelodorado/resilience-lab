@@ -89,7 +89,7 @@ The two "DCs" share the same networks to keep the UDF networking simple. They ar
 ## What the healthy baseline does
 
 - **LTM:** HTTP `/health` monitor on every pool. Login pool is three active members. Transfer pool has a, b as primary (priority 10) and c as warm standby (priority 5) with `min-active-members 1`. The login VIP is HTTPS with a client SSL profile using a PQC-ready cipher group (hybrid ML-KEM first, classical groups kept as fallback).
-- **DNS:** a sync group between the two DNS devices. Wide IPs `login.bank.lab` and `transfer.bank.lab` use Global Availability: DC1 pool first, DC2 pool as backup, TTL 30.
+- **DNS:** a sync group between the two DNS devices. Wide IPs `login.f9f.com` and `transfer.f9f.com` use Global Availability: DC1 pool first, DC2 pool as backup, TTL 30.
 - **App host:** healthy members answer 200 on `/health` and on any other path.
 
 ## Build order
@@ -111,8 +111,8 @@ The two "DCs" share the same networks to keep the UDF networking simple. They ar
 curl -s http://10.1.1.8:9000/status | head
 curl -sk https://10.1.10.111/login            # DC1 login via LTM
 curl -s  http://10.1.10.112/transfer          # DC1 transfer via LTM
-dig +short @10.1.10.4 login.bank.lab         # expect the DC1 login VIP
-dig +short @10.1.10.5 login.bank.lab         # same answer from the second DNS
+dig +short @10.1.10.4 login.f9f.com         # expect the DC1 login VIP
+dig +short @10.1.10.5 login.f9f.com         # same answer from the second DNS
 
 # chaos, from the client
 curl -s http://10.1.1.8:9000/chaos/dc1-login-b/hung    # gray failure
@@ -120,7 +120,7 @@ curl -s http://10.1.1.8:9000/chaos/dc1-transfer/down   # whole DC1 transfer pool
 curl -s http://10.1.1.8:9000/reset                      # everything healthy
 ```
 
-Expected after `chaos/dc1-login/down`: `dig` for `login.bank.lab` should return the DC2 VIP within about a monitor interval plus the TTL.
+Expected after `chaos/dc1-login/down`: `dig` for `login.f9f.com` should return the DC2 VIP within about a monitor interval plus the TTL.
 
 ## Chaos API (app host, port 9000)
 
@@ -155,7 +155,7 @@ Run from the client VM. Each scenario folder (`scenarios/s1`, `scenarios/s2`) ha
 - **S1 (login gray failure):** `break.sh` swaps the login pool's monitor to plain TCP and hangs `dc1-login-b`. `check.sh` hangs `dc1-login-c` mid-stream (so removing member b by hand does not pass) and requires zero failures after the monitor timeout plus 5 seconds.
 - **S2 (transfer backup never activates):** `break.sh` sets `minActiveMembers` to 0 and takes down transfer members a and b. `check.sh` takes a and b down mid-stream and requires that, after detection, every successful request is served by standby member c.
 
-- **S4 (wide IP has no DC2 pool):** `break.sh` removes the DC2 pool from the `login.bank.lab` wide IP and takes DC1 login down. `check.sh` takes DC1 login down mid-stream and requires DNS to answer with the DC2 login VIP after the detection window. The check queries DNS directly with no resolver cache, so it isolates "does DNS know about DC2" from the TTL scenario.
+- **S4 (wide IP has no DC2 pool):** `break.sh` removes the DC2 pool from the `login.f9f.com` wide IP and takes DC1 login down. `check.sh` takes DC1 login down mid-stream and requires DNS to answer with the DC2 login VIP after the detection window. The check queries DNS directly with no resolver cache, so it isolates "does DNS know about DC2" from the TTL scenario.
 - **S5 (failover takes minutes):** `break.sh` sets a TTL of 3600 on the two login GSLB pools and takes DC1 login down. `check.sh` models a customer's resolver that caches the DC1 answer for its TTL, takes DC1 login down, and requires the answer to become the DC2 VIP within detection (about 21 s) plus a 30 s TTL plus margin (62 s after the event).
 
 The DNS checks use a small built-in DNS client (`scenarios/dnsclient.py`), so the client VM does not need `dig` and the TTL caching is modelled in the harness, not by an installed resolver.
@@ -171,7 +171,7 @@ They change the LTM through iControl REST (`PATCH /mgmt/tm/ltm/pool/~Common~<poo
 Additional things to verify on a real VE:
 - That `PATCH` with `monitor` and `minActiveMembers` is accepted by iControl REST for these pools.
 - That the real monitor timing (interval 5, timeout 16) detects within the check window (27 seconds after the event for S1 and S2, 32 seconds for S4).
-- For S4 and S5: that iControl REST accepts `PATCH /mgmt/tm/gtm/wideip/a/~Common~login.bank.lab` with a `pools` array (name, partition, order) and `PATCH /mgmt/tm/gtm/pool/a/~Common~<pool>` with `ttl`, and how long GTM takes to mark a pool unavailable after the LTM pool goes down (iQuery included). S5 allows 62 seconds after the event, which assumes about 21 s detection plus a 30 s TTL.
+- For S4 and S5: that iControl REST accepts `PATCH /mgmt/tm/gtm/wideip/a/~Common~login.f9f.com` with a `pools` array (name, partition, order) and `PATCH /mgmt/tm/gtm/pool/a/~Common~<pool>` with `ttl`, and how long GTM takes to mark a pool unavailable after the LTM pool goes down (iQuery included). S5 allows 62 seconds after the event, which assumes about 21 s detection plus a 30 s TTL.
 
 ## The `game` CLI (participant experience)
 

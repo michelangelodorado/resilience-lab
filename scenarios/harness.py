@@ -10,7 +10,7 @@ HTTP example:
       --event 5:dc1-login-c:hung --duration 50 --clean-after 27
 
 DNS example (models a customer's resolver, which keeps answers for their TTL):
-  harness.py --dns-name login.bank.lab --dns-server 10.1.10.4 --expect-ip 10.1.10.121 \
+  harness.py --dns-name login.f9f.com --dns-server 10.1.10.4 --expect-ip 10.1.10.121 \
       --dns-cache on --rate 5 --prepare dc1-login:ok --settle 10 \
       --event 5:dc1-login:down --duration 80 --clean-after 62
 

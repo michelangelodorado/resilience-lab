@@ -42,7 +42,7 @@ LOGIN_URL = os.environ.get("DC1_LOGIN_URL", "https://10.1.10.111/login")
 TRANSFER_URL = os.environ.get("DC1_TRANSFER_URL", "http://10.1.10.112/transfer")
 DNS_SERVER = os.environ.get("DNS_SERVER", "10.1.10.4")
 DNS_PORT = int(os.environ.get("DNS_PORT", "53"))
-WIDEIP_NAME = os.environ.get("WIDEIP_NAME", "login.bank.lab")
+WIDEIP_NAME = os.environ.get("WIDEIP_NAME", "login.f9f.com")
 
 SCENARIOS = {
     1: {
@@ -93,12 +93,12 @@ SCENARIOS = {
         "dir": "s4",
         "title": "Wide IP has no DC2 pool",
         "alert": ("DC1 login is down, but DC2 is healthy and has been waiting by the phone. Customers using "
-                  "login.bank.lab are still sent to DC1, or get no answer at all. Make DNS send them to DC2 "
+                  "login.f9f.com are still sent to DC1, or get no answer at all. Make DNS send them to DC2 "
                   "automatically."),
         "hints": [
             "DC2 is healthy, but DNS has never heard of it, as far as this name is concerned. What does DNS know about DC2?",
-            "On the DNS device, open the wide IP login.bank.lab and look at which pools it contains and in "
-            "what order. Compare with the wide IP transfer.bank.lab.",
+            "On the DNS device, open the wide IP login.f9f.com and look at which pools it contains and in "
+            "what order. Compare with the wide IP transfer.f9f.com.",
             "Add the DC2 login pool to the wide IP, after the DC1 pool, so DC2 is used when DC1 is unavailable.",
         ],
         "dns": True,

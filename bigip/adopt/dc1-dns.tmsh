@@ -32,7 +32,7 @@ gtm pool a dc2_transfer_gpool {
     }
 }
 
-gtm wideip a login.bank.lab {
+gtm wideip a login.f9f.com {
     pool-lb-mode global-availability
     pools {
         dc1_login_gpool {
@@ -44,7 +44,7 @@ gtm wideip a login.bank.lab {
     }
 }
 
-gtm wideip a transfer.bank.lab {
+gtm wideip a transfer.f9f.com {
     pool-lb-mode global-availability
     pools {
         dc1_transfer_gpool {

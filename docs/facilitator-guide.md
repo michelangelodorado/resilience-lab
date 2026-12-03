@@ -65,10 +65,10 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 
 ### S4: Wide IP has no DC2 pool
 - **Story:** "DC1 login is down, DC2 is fine, but DNS keeps pointing customers at DC1."
-- **What is broken:** wide IP `login.bank.lab` has only the DC1 pool.
+- **What is broken:** wide IP `login.f9f.com` has only the DC1 pool.
 - **Expected fix:** add `dc2_login_gpool` to the wide IP after `dc1_login_gpool`.
-  - tmsh: `modify gtm wideip a login.bank.lab pools replace-all-with { dc1_login_gpool { order 0 } dc2_login_gpool { order 1 } }` [VERIFY]
-- **Hint to give on the floor:** compare with `transfer.bank.lab`, which is correct.
+  - tmsh: `modify gtm wideip a login.f9f.com pools replace-all-with { dc1_login_gpool { order 0 } dc2_login_gpool { order 1 } }` [VERIFY]
+- **Hint to give on the floor:** compare with `transfer.f9f.com`, which is correct.
 - **Common mistakes:** adding DC2 with the wrong order so DC2 is preferred (the check only needs the answer to become the DC2 VIP when DC1 is down, so it still passes, but ask what it would mean in production); changing the load-balancing mode away from global availability.
 - **Debrief hook:** GSLB topology and ordering; active/active versus active/standby.
 

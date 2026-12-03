@@ -73,7 +73,7 @@ ltm monitor http bank_http_health {
     defaults-from http
     interval 5
     timeout 16
-    send "GET /health HTTP/1.1\\r\\nHost: bank.lab\\r\\nConnection: close\\r\\n\\r\\n"
+    send "GET /health HTTP/1.1\\r\\nHost: f9f.com\\r\\nConnection: close\\r\\n\\r\\n"
     recv "200 OK"
 }
 """
@@ -129,8 +129,8 @@ ltm profile client-ssl bank_clientssl {
     defaults-from clientssl
     cert-key-chain {
         login {
-            cert login.bank.lab.crt
-            key login.bank.lab.key
+            cert login.f9f.com.crt
+            key login.f9f.com.key
         }
     }
     cipher-group bank_pqc_group
@@ -223,7 +223,7 @@ gtm server dc1_dns {{
     product bigip
     addresses {{
         {DEVICES['dc1-dns']} {{
-            device-name dc1-dns.bank.lab
+            device-name dc1-dns.f9f.com
         }}
     }}
 }}
@@ -232,7 +232,7 @@ gtm server dc2_dns {{
     product bigip
     addresses {{
         {DEVICES['dc2-dns']} {{
-            device-name dc2-dns.bank.lab
+            device-name dc2-dns.f9f.com
         }}
     }}
 }}
@@ -249,7 +249,7 @@ gtm server dc2_dns {{
     virtual-server-discovery disabled
     addresses {{
         {DEVICES[d + '-ltm']} {{
-            device-name {d}-ltm.bank.lab
+            device-name {d}-ltm.f9f.com
         }}
     }}
     virtual-servers {{
@@ -277,7 +277,7 @@ gtm server dc2_dns {{
             )
     for svc in ("login", "transfer"):
         out.append(
-            f"""gtm wideip a {svc}.bank.lab {{
+            f"""gtm wideip a {svc}.f9f.com {{
     pool-lb-mode global-availability
     pools {{
         dc1_{svc}_gpool {{
@@ -330,7 +330,7 @@ def dns_adopt():
             )
     for svc in ("login", "transfer"):
         out.append(
-            f"""gtm wideip a {svc}.bank.lab {{
+            f"""gtm wideip a {svc}.f9f.com {{
     pool-lb-mode global-availability
     pools {{
         dc1_{svc}_gpool {{
