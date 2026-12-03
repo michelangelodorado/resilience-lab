@@ -46,7 +46,7 @@
 <rect x="48" y="492" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M48 506H76" stroke="#8f2a25"/>
 <line x1="130" y1="526" x2="130" y2="556" stroke="#51627a" stroke-width="2"/>
 <rect x="30" y="546" width="430" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="42" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; VLAN internal &#183; 10.1.20.0/24 (SNAT automap)</text>
+<text x="42" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; VLAN internal &#183; 10.1.20.0/24</text>
 <rect x="40" y="574" width="410" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
 <rect x="50" y="582" width="26" height="11" rx="3" fill="#6f58b8"/><rect x="50" y="596" width="26" height="11" rx="3" fill="#6f58b8"/><circle cx="56" cy="587" r="1.7" fill="#fff"/><circle cx="56" cy="601" r="1.7" fill="#fff"/><path d="M62 587H71 M62 601H71" stroke="#fff" stroke-width="1.3"/>
 <text x="245" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1 app servers (container)</text>
@@ -110,7 +110,7 @@
 <rect x="558" y="492" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M558 506H586" stroke="#8f2a25"/>
 <line x1="870" y1="526" x2="870" y2="556" stroke="#51627a" stroke-width="2"/>
 <rect x="540" y="546" width="430" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="552" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; VLAN internal &#183; 10.1.20.0/24 (SNAT automap)</text>
+<text x="552" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; VLAN internal &#183; 10.1.20.0/24</text>
 <rect x="550" y="574" width="410" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
 <rect x="560" y="582" width="26" height="11" rx="3" fill="#6f58b8"/><rect x="560" y="596" width="26" height="11" rx="3" fill="#6f58b8"/><circle cx="566" cy="587" r="1.7" fill="#fff"/><circle cx="566" cy="601" r="1.7" fill="#fff"/><path d="M572 587H581 M572 601H581" stroke="#fff" stroke-width="1.3"/>
 <text x="755" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2 app servers (container)</text>
