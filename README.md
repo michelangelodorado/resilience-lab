@@ -12,7 +12,7 @@ These come from the local test setup (mock BIG-IP), so they show what participan
 
 ![Game page](docs/images/game-page.png)
 
-The **Network map** button in the header opens a diagram of the lab (client, external network, both DCs with their BIG-IP DNS and LTM, internal network, app-host members), so participants can picture what they are fixing. The source is `game/web/architecture.svg`.
+The **Network diagram** is a lab asset on the game page (the "Lab assets" panel and the header link) that shows of the lab (client, external network, both DCs with their BIG-IP DNS and LTM, internal network, app-host members), so participants can picture what they are fixing. The source is `game/web/architecture.svg`.
 
 ![Network map](docs/images/network-architecture.png)
 

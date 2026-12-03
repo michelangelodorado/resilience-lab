@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import game as g  # noqa: E402
 
 PAGE = (Path(__file__).resolve().parent / "web" / "index.html")
+ARCH = (Path(__file__).resolve().parent / "web" / "architecture.svg")
 lock = threading.Lock()          # one game command at a time
 job = {"running": False, "output": "", "passed": None, "scenario": None}
 
@@ -107,6 +108,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
             return self.send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+        if self.path == "/architecture.svg":
+            return self.send(200, ARCH.read_bytes(), "image/svg+xml")
         if self.path == "/api/state":
             return self.send(200, snapshot())
         if self.path == "/api/health":

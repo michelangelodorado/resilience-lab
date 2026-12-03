@@ -29,15 +29,17 @@ button:disabled{opacity:.5;cursor:default}
 .bar{height:6px;background:#e9eef4;border-radius:3px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:30%;background:var(--blue);animation:m 1.4s ease-in-out infinite}
 @keyframes m{0%{margin-left:-30%}100%{margin-left:100%}}
 .msg{color:var(--mute);font-size:13px;margin-top:8px;white-space:pre-wrap}.empty{color:var(--mute);padding:30px 10px;text-align:center}
-.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center}.modal .card{width:380px}.modal.map{align-items:flex-start;overflow:auto;padding:24px 0}.modal.map .card{width:min(1100px,94vw);position:relative}.modal.map .x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:#51627a}.maphint{color:var(--mute);font-size:13px;margin:0 0 10px}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center}.modal .card{width:380px}.modal.map{align-items:flex-start;overflow:auto;padding:24px 0}.modal.map .card{width:min(1100px,94vw);position:relative}.modal.map .x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:#51627a}.asset{cursor:pointer;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.asset:hover{border-color:var(--blue)}.asset img{width:100%;display:block;border-bottom:1px solid var(--line)}.asset .al{padding:8px 10px}.asset small{display:block;color:var(--mute);font-size:12px}.maphint a{color:var(--blue)}.maphint{color:var(--mute);font-size:13px;margin:0 0 10px}
 input{font:inherit;padding:8px 10px;border:1px solid #c5ccd6;border-radius:8px;width:100%;margin:8px 0 12px}
 @media(max-width:800px){.wrap{grid-template-columns:1fr}}
 </style></head><body>
-<header><h1>Resilience lab: keep Five Nines Financial online (please)</h1><span class="who" id="who"></span><a id="net" href="#" onclick="showMap(true);return false">Network map</a><a id="lb" href="#" target="_blank" style="display:none">Leaderboard</a></header>
+<header><h1>Resilience lab: keep Five Nines Financial online (please)</h1><span class="who" id="who"></span><a id="net" href="#" onclick="showMap(true);return false">Network diagram</a><a id="lb" href="#" target="_blank" style="display:none">Leaderboard</a></header>
 <div class="wrap">
  <div>
   <div class="card"><h2>Scenarios</h2><div id="list"></div>
    <div class="total"><span>Your score</span><b id="total">0</b></div></div>
+  <div class="card"><h2>Lab assets</h2>
+   <div class="asset" onclick="showMap(true)" title="Click to enlarge"><img src="/architecture.svg" alt="Network diagram"><div class="al"><b>Network diagram</b><small>Click to enlarge. Use it to trace the path from customer to server.</small></div></div></div>
  </div>
  <div id="main"></div>
 </div>
@@ -45,157 +47,8 @@ input{font:inherit;padding:8px 10px;border:1px solid #c5ccd6;border-radius:8px;w
  <div style="color:var(--mute);font-size:14px">Enter the name that will appear on the leaderboard. Choose wisely, your colleagues will read it.</div>
  <input id="nin" maxlength="40" placeholder="Your name"><div class="bad" id="nerr" style="font-size:13px;margin:-6px 0 8px"></div>
  <button class="primary" id="nok">Start</button></div></div>
-<div class="modal map" id="map" style="display:none" onclick="if(event.target===this)showMap(false)"><div class="card"><button class="x" onclick="showMap(false)" aria-label="Close">&times;</button><h2>Network map: Five Nines Financial</h2><p class="maphint">This is your lab. Customers (the client) reach either data centre through its perimeter firewall, find the service through DNS in the DMZ, then connect to the service on a BIG-IP LTM, which load balances to that data centre's app servers. The two firewalls are drawn for context only: they are not part of the lab. Press Esc to close.</p>
-<svg style="width:100%;height:auto;display:block" viewBox="0 0 1000 764" font-family="Inter,Segoe UI,system-ui,sans-serif" role="img" aria-label="Five Nines Financial network diagram">
-<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#51627a"/></marker><pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#fde8e4"/><path d="M0 0H24M0 6H24M0 12H24M6 0V6M18 6V12" stroke="#f1b9b2" stroke-width="1" fill="none"/></pattern></defs>
-<rect width="1000" height="764" fill="#ffffff"/>
-<rect x="20" y="8" width="960" height="112" rx="14" fill="#f5f8fc" stroke="#c5ccd6" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="40" y="28" font-size="11" font-weight="700" fill="#6b7d96" text-anchor="start">INTERNET</text>
-<circle cx="360" cy="70" r="32" fill="#e6edf7"/>
-<circle cx="420" cy="54" r="38" fill="#e6edf7"/>
-<circle cx="490" cy="48" r="42" fill="#e6edf7"/>
-<circle cx="560" cy="54" r="38" fill="#e6edf7"/>
-<circle cx="625" cy="68" r="32" fill="#e6edf7"/>
-<circle cx="500" cy="82" r="38" fill="#e6edf7"/>
-<circle cx="430" cy="84" r="30" fill="#e6edf7"/>
-<circle cx="570" cy="86" r="30" fill="#e6edf7"/>
-<rect x="380" y="42" width="240" height="60" rx="10" fill="#fff4ed" stroke="#f08a5d" stroke-width="2.5"/>
-<text x="500" y="78" font-size="14.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">External users / customers</text>
-<path d="M500 102V132H245 V160" fill="none" stroke="#51627a" stroke-width="2" marker-end="url(#ar)"/>
-<path d="M500 102V132H755 V160" fill="none" stroke="#51627a" stroke-width="2" marker-end="url(#ar)"/>
-<rect x="20" y="146" width="450" height="606" rx="16" fill="#ffffff" stroke="#9aa7ba" stroke-width="1.8"/>
-<text x="245.0" y="166" font-size="14" font-weight="700" fill="#0b2a4a" text-anchor="middle">Data centre 1 (DC1)</text>
-<rect x="40" y="176" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
-<rect x="84" y="183" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
-<text x="245.0" y="201" font-size="12.5" font-weight="700" fill="#8f2a25" text-anchor="middle">Perimeter firewall</text>
-<rect x="48" y="182" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M48 196H76" stroke="#8f2a25"/>
-<rect x="30" y="232" width="430" height="232" rx="12" fill="#f2faf7" stroke="#2f9e87" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="42" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; VLAN external &#183; 10.1.10.0/24</text>
-<rect x="40" y="258" width="410" height="20" rx="6" fill="#e0f3ee" stroke="#0f6f78" stroke-width="1.5"/>
-<text x="270" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">DC1 VLAN external</text>
-<rect x="50" y="260" width="40" height="16" rx="3" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M56 265H70 M67 262l3 2.5-3 2.5"/><path d="M84 271H70 M73 268l-3 2.5 3 2.5"/></g>
-<line x1="245.0" y1="216" x2="245.0" y2="258" stroke="#51627a" stroke-width="2"/>
-<rect x="270" y="292" width="180" height="80" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
-<text x="360" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-dns</text>
-<text x="360" y="327" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
-<text x="360" y="346" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN external 10.1.10.4</text>
-<rect x="40" y="292" width="180" height="80" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
-<text x="130" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-ltm</text>
-<text x="130" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
-<text x="130" y="346" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN external 10.1.10.6</text>
-<text x="130" y="361" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN internal 10.1.20.6</text>
-<line x1="360" y1="278" x2="360" y2="292" stroke="#51627a" stroke-width="2"/>
-<line x1="130" y1="278" x2="130" y2="292" stroke="#51627a" stroke-width="2"/>
-<line x1="220" y1="335" x2="270" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<line x1="130" y1="372" x2="130" y2="486" stroke="#51627a" stroke-width="2"/>
-<rect x="40" y="486" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
-<rect x="84" y="493" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
-<text x="245.0" y="511" font-size="12.5" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
-<rect x="48" y="492" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M48 506H76" stroke="#8f2a25"/>
-<line x1="130" y1="526" x2="130" y2="556" stroke="#51627a" stroke-width="2"/>
-<rect x="30" y="546" width="430" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="42" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; VLAN internal &#183; 10.1.20.0/24</text>
-<rect x="40" y="574" width="410" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
-<rect x="50" y="582" width="26" height="11" rx="3" fill="#6f58b8"/><rect x="50" y="596" width="26" height="11" rx="3" fill="#6f58b8"/><circle cx="56" cy="587" r="1.7" fill="#fff"/><circle cx="56" cy="601" r="1.7" fill="#fff"/><path d="M62 587H71 M62 601H71" stroke="#fff" stroke-width="1.3"/>
-<text x="245" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1 app servers (container)</text>
-<text x="245" y="611" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">VLAN internal 10.1.20.8</text>
-<rect x="50" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="145" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 login members</text>
-<rect x="58" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="85" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="85" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
-<text x="85" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8101</text>
-<rect x="118" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="145" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="145" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
-<text x="145" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8102</text>
-<rect x="178" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="205" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="205" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
-<text x="205" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8103</text>
-<rect x="250" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="345" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 transfer members</text>
-<rect x="258" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="285" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="285" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
-<text x="285" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8111</text>
-<rect x="318" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="345" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="345" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
-<text x="345" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8112</text>
-<rect x="378" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="405" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="405" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
-<text x="405" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8113</text>
-<rect x="530" y="146" width="450" height="606" rx="16" fill="#ffffff" stroke="#9aa7ba" stroke-width="1.8"/>
-<text x="755.0" y="166" font-size="14" font-weight="700" fill="#0b2a4a" text-anchor="middle">Data centre 2 (DC2)</text>
-<rect x="550" y="176" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
-<rect x="594" y="183" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
-<text x="755.0" y="201" font-size="12.5" font-weight="700" fill="#8f2a25" text-anchor="middle">Perimeter firewall</text>
-<rect x="558" y="182" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M558 196H586" stroke="#8f2a25"/>
-<rect x="540" y="232" width="430" height="232" rx="12" fill="#f2faf7" stroke="#2f9e87" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="552" y="250" font-size="10.5" font-weight="700" fill="#1f7a68" text-anchor="start">DMZ &#183; VLAN external &#183; 10.1.10.0/24</text>
-<rect x="550" y="258" width="410" height="20" rx="6" fill="#e0f3ee" stroke="#0f6f78" stroke-width="1.5"/>
-<text x="780" y="272" font-size="10.5" font-weight="600" fill="#0f6f78" text-anchor="middle">DC2 VLAN external</text>
-<rect x="560" y="260" width="40" height="16" rx="3" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M566 265H580 M577 262l3 2.5-3 2.5"/><path d="M594 271H580 M583 268l-3 2.5 3 2.5"/></g>
-<line x1="755.0" y1="216" x2="755.0" y2="258" stroke="#51627a" stroke-width="2"/>
-<rect x="550" y="292" width="180" height="80" rx="10" fill="#eaf1fb" stroke="#2f6fb5" stroke-width="1.5"/>
-<text x="640" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-dns</text>
-<text x="640" y="327" font-size="11" font-weight="500" fill="#2f6fb5" text-anchor="middle">BIG-IP DNS (GTM)</text>
-<text x="640" y="346" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN external 10.1.10.5</text>
-<rect x="780" y="292" width="180" height="80" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
-<text x="870" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-ltm</text>
-<text x="870" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
-<text x="870" y="346" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN external 10.1.10.7</text>
-<text x="870" y="361" font-size="10.5" font-weight="600" fill="#1c2a3d" text-anchor="middle">VLAN internal 10.1.20.7</text>
-<line x1="640" y1="278" x2="640" y2="292" stroke="#51627a" stroke-width="2"/>
-<line x1="870" y1="278" x2="870" y2="292" stroke="#51627a" stroke-width="2"/>
-<line x1="730" y1="335" x2="780" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<line x1="870" y1="372" x2="870" y2="486" stroke="#51627a" stroke-width="2"/>
-<rect x="550" y="486" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
-<rect x="594" y="493" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
-<text x="755.0" y="511" font-size="12.5" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
-<rect x="558" y="492" width="28" height="28" rx="3" fill="url(#brick)" stroke="#8f2a25" stroke-width="2"/><path d="M558 506H586" stroke="#8f2a25"/>
-<line x1="870" y1="526" x2="870" y2="556" stroke="#51627a" stroke-width="2"/>
-<rect x="540" y="546" width="430" height="196" rx="12" fill="#faf8fe" stroke="#6f58b8" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="552" y="564" font-size="10" font-weight="700" fill="#5a4799" text-anchor="start">INTERNAL ZONE &#183; VLAN internal &#183; 10.1.20.0/24</text>
-<rect x="550" y="574" width="410" height="160" rx="12" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1.5"/>
-<rect x="560" y="582" width="26" height="11" rx="3" fill="#6f58b8"/><rect x="560" y="596" width="26" height="11" rx="3" fill="#6f58b8"/><circle cx="566" cy="587" r="1.7" fill="#fff"/><circle cx="566" cy="601" r="1.7" fill="#fff"/><path d="M572 587H581 M572 601H581" stroke="#fff" stroke-width="1.3"/>
-<text x="755" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2 app servers (container)</text>
-<text x="755" y="611" font-size="10.5" font-weight="500" fill="#51627a" text-anchor="middle">VLAN internal 10.1.20.8</text>
-<rect x="560" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="655" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 login members</text>
-<rect x="568" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="595" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="595" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
-<text x="595" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8201</text>
-<rect x="628" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="655" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="655" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
-<text x="655" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8202</text>
-<rect x="688" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="715" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="715" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
-<text x="715" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8203</text>
-<rect x="760" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="855" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 transfer members</text>
-<rect x="768" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="795" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="795" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
-<text x="795" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8211</text>
-<rect x="828" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="855" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="855" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">b</text>
-<text x="855" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8212</text>
-<rect x="888" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
-<text x="915" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
-<text x="915" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
-<text x="915" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8213</text>
-<line x1="450" y1="350" x2="550" y2="350" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<rect x="466" y="318" width="68" height="64" rx="10" fill="#ffffff" stroke="#2f6fb5" stroke-width="1.5"/>
-<circle cx="500" cy="336" r="15" fill="#0f6f78"/><g stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M491 333H509 M509 333l3-2.5 M509 333l3 2.5"/><path d="M509 340H491 M491 340l-3-2.5 M491 340l-3 2.5"/></g>
-<text x="500" y="368" font-size="8.5" font-weight="700" fill="#2f6fb5" text-anchor="middle">routed WAN</text>
-</svg>
+<div class="modal map" id="map" style="display:none" onclick="if(event.target===this)showMap(false)"><div class="card"><button class="x" onclick="showMap(false)" aria-label="Close">&times;</button><h2>Network diagram: Five Nines Financial</h2><p class="maphint">This is your lab. Customers (the client) reach either data centre through its perimeter firewall, find the service through DNS in the DMZ, then connect to the service on a BIG-IP LTM, which load balances to that data centre's app servers. The two firewalls are drawn for context only: they are not part of the lab. Press Esc to close, or <a href="/architecture.svg" target="_blank">open it in its own tab</a> to zoom.</p>
+<img src="/architecture.svg" alt="Five Nines Financial network diagram" style="width:100%;height:auto;display:block">
 </div></div>
 <script>
 var S=null,H=null,msg="",picked=null,busy=false;
