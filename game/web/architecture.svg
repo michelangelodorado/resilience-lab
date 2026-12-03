@@ -36,16 +36,15 @@
 <text x="360" y="344" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.4</text>
 <text x="360" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
 <text x="360" y="371" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
-<rect x="40" y="292" width="180" height="90" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
+<rect x="40" y="292" width="180" height="86" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
 <text x="130" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1-ltm</text>
 <text x="130" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
-<text x="130" y="347" font-size="10" font-weight="600" fill="#51627a" text-anchor="middle">pools:</text>
-<text x="130" y="361" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">dc1_login_pool</text>
-<text x="130" y="374" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">dc1_transfer_pool</text>
+<text x="130" y="348" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">load balances customer</text>
+<text x="130" y="361" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">traffic to the app servers</text>
 <line x1="360" y1="278" x2="360" y2="292" stroke="#51627a" stroke-width="2"/>
 <line x1="130" y1="278" x2="130" y2="292" stroke="#51627a" stroke-width="2"/>
 <line x1="220" y1="335" x2="270" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<line x1="130" y1="382" x2="130" y2="486" stroke="#51627a" stroke-width="2"/>
+<line x1="130" y1="378" x2="130" y2="486" stroke="#51627a" stroke-width="2"/>
 <rect x="40" y="486" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
 <rect x="84" y="493" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
 <text x="245.0" y="505" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
@@ -59,7 +58,7 @@
 <text x="245" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc1 app servers (container)</text>
 <text x="245" y="611" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">10.1.20.8 &#183; /health on every member</text>
 <rect x="50" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="145" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 login pool</text>
+<text x="145" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 login members</text>
 <rect x="58" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
 <text x="85" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
 <text x="85" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
@@ -73,7 +72,7 @@
 <text x="205" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
 <text x="205" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8103</text>
 <rect x="250" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="345" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 transfer pool</text>
+<text x="345" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC1 transfer members</text>
 <rect x="258" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
 <text x="285" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
 <text x="285" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
@@ -105,16 +104,15 @@
 <text x="640" y="344" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">DNS listener 10.1.10.5</text>
 <text x="640" y="359" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">wide IPs: login.bank.lab</text>
 <text x="640" y="371" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">transfer.bank.lab</text>
-<rect x="780" y="292" width="180" height="90" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
+<rect x="780" y="292" width="180" height="86" rx="10" fill="#ecf7f0" stroke="#2d8a5a" stroke-width="1.5"/>
 <text x="870" y="312" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2-ltm</text>
 <text x="870" y="327" font-size="11" font-weight="500" fill="#2d8a5a" text-anchor="middle">BIG-IP LTM</text>
-<text x="870" y="347" font-size="10" font-weight="600" fill="#51627a" text-anchor="middle">pools:</text>
-<text x="870" y="361" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">dc2_login_pool</text>
-<text x="870" y="374" font-size="10.5" font-weight="500" fill="#1c2a3d" text-anchor="middle">dc2_transfer_pool</text>
+<text x="870" y="348" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">load balances customer</text>
+<text x="870" y="361" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">traffic to the app servers</text>
 <line x1="640" y1="278" x2="640" y2="292" stroke="#51627a" stroke-width="2"/>
 <line x1="870" y1="278" x2="870" y2="292" stroke="#51627a" stroke-width="2"/>
 <line x1="730" y1="335" x2="780" y2="335" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
-<line x1="870" y1="382" x2="870" y2="486" stroke="#51627a" stroke-width="2"/>
+<line x1="870" y1="378" x2="870" y2="486" stroke="#51627a" stroke-width="2"/>
 <rect x="550" y="486" width="410" height="40" rx="6" fill="url(#brick)" stroke="#c8453f" stroke-width="2"/>
 <rect x="594" y="493" width="322" height="26" rx="5" fill="#ffffff" fill-opacity=".92"/>
 <text x="755.0" y="505" font-size="12" font-weight="700" fill="#8f2a25" text-anchor="middle">Internal firewall</text>
@@ -128,7 +126,7 @@
 <text x="755" y="596" font-size="12.5" font-weight="700" fill="#0b2a4a" text-anchor="middle">dc2 app servers (container)</text>
 <text x="755" y="611" font-size="10" font-weight="400" fill="#51627a" text-anchor="middle">10.1.20.8 &#183; /health on every member</text>
 <rect x="560" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="655" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 login pool</text>
+<text x="655" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 login members</text>
 <rect x="568" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
 <text x="595" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
 <text x="595" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
@@ -142,7 +140,7 @@
 <text x="715" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">c</text>
 <text x="715" y="701" font-size="9.5" font-weight="500" fill="#51627a" text-anchor="middle">:8203</text>
 <rect x="760" y="622" width="190" height="104" rx="10" fill="#ffffff" stroke="#b9acdf" stroke-width="1"/>
-<text x="855" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 transfer pool</text>
+<text x="855" y="640" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">DC2 transfer members</text>
 <rect x="768" y="652" width="54" height="56" rx="8" fill="#f3f0fa" stroke="#6f58b8" stroke-width="1"/>
 <text x="795" y="672" font-size="9" font-weight="500" fill="#51627a" text-anchor="middle">member</text>
 <text x="795" y="686" font-size="13" font-weight="700" fill="#0b2a4a" text-anchor="middle">a</text>
