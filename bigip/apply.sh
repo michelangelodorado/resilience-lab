@@ -26,7 +26,7 @@ if [[ "$ROLE" == *-ltm ]]; then
         tmsh create sys crypto key login.f9f.com.key key-size 2048
     fi
     if ! tmsh list sys file ssl-cert login.f9f.com.crt >/dev/null 2>&1; then
-        tmsh create sys crypto cert login.f9f.com.crt common-name login.f9f.com key login.f9f.com.key lifetime 365
+        tmsh create sys crypto cert login.f9f.com.crt common-name login.f9f.com subject-alternative-name DNS:login.f9f.com key login.f9f.com.key lifetime 365
     fi
 fi
 
