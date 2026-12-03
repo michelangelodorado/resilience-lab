@@ -135,6 +135,7 @@ ltm profile client-ssl bank_clientssl {
     }
     cipher-group bank_pqc_group
     ciphers none
+    options { dont-insert-empty-fragments }
 }
 """
     )
