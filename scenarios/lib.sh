@@ -34,4 +34,12 @@ rest_patch() {
         "$BIGIP_SCHEME://$1/mgmt/tm/$2" >/dev/null
 }
 
+# refresh_ssl_profile: a real BIG-IP keeps the old cipher list in a client SSL profile until the profile
+# itself is touched, so after changing a cipher rule or group the scripts nudge the profile.
+refresh_ssl_profile() {
+    rest_patch "$DC1_LTM" ltm/profile/client-ssl/~Common~bank_clientssl '{"cipherGroup":"none","ciphers":"DEFAULT"}' || return 1
+    rest_patch "$DC1_LTM" ltm/profile/client-ssl/~Common~bank_clientssl '{"cipherGroup":"/Common/bank_pqc_group","ciphers":"none"}' || return 1
+    sleep 2
+}
+
 harness() { python3 "$SCEN_DIR/harness.py" "$@"; }

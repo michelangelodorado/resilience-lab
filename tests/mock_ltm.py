@@ -146,6 +146,7 @@ class RestHandler(BaseHTTPRequestHandler):
         "/mgmt/tm/ltm/pool/~Common~": ("ltm", pools),
         "/mgmt/tm/ltm/cipher/rule/~Common~": ("cipher", ciphers),
         "/mgmt/tm/ltm/cipher/group/~Common~": ("cgroup", cgroups),
+        "/mgmt/tm/ltm/profile/client-ssl/~Common~": ("sslprofile", {"bank_clientssl": {}}),
         "/mgmt/tm/gtm/pool/a/~Common~": ("gpool", gpools),
         "/mgmt/tm/gtm/wideip/a/~Common~": ("wideip", wideips),
     }
@@ -178,6 +179,8 @@ class RestHandler(BaseHTTPRequestHandler):
         kind, name = self.target()
         if not kind:
             return self.reply(404, {"message": "not found"})
+        if kind == "sslprofile":
+            return self.reply(200, {"name": name})
         if kind == "ltm":
             p = pools[name]
             return self.reply(200, {"name": name, "monitor": p["monitor"], "minActiveMembers": p["minActiveMembers"]})
@@ -194,6 +197,8 @@ class RestHandler(BaseHTTPRequestHandler):
         if not kind:
             return self.reply(404, {"message": "not found"})
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if kind == "sslprofile":
+            return self.reply(200, {"name": name})
         if kind == "member":
             port = int(name.rsplit(":", 1)[1])
             (disabled.add if body.get("session") == "user-disabled" else disabled.discard)(port)
