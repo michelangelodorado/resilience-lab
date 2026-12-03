@@ -2,7 +2,7 @@
 """S3 probe: three kinds of TLS client against the login VIP.
 
   pqc        openssl s_client offering only X25519MLKEM768 (needs OpenSSL >= 3.5): the mobile app
-  browser    openssl s_client offering X25519MLKEM768 and X25519: a current browser
+  browser    openssl s_client sending key shares for X25519MLKEM768 and X25519 (like Chrome): a current browser
   classical  Python ssl, TLS 1.3 only, no PQC groups offered: an older browser
   legacy     Python ssl, TLS 1.2 only: an older client
 
@@ -34,7 +34,7 @@ def pqc_handshake(openssl, host, port, timeout, groups="X25519MLKEM768"):
     except Exception as e:
         return False, "", type(e).__name__
     out = (p.stdout + p.stderr).decode("utf-8", "replace")
-    m = re.search(r"(?:Negotiated TLS1\.3 group|Server Temp Key):\s*([A-Za-z0-9_\-]+)", out)
+    m = re.search(r"(?:Negotiated TLS1\.3 group|Server Temp Key|Peer Temp Key):\s*([A-Za-z0-9_\-]+)", out)
     group = m.group(1) if m else ""
     return ("MLKEM" in group.upper()), group, ("" if group else "no_group")
 
@@ -60,7 +60,7 @@ def main():
         res["pqc"] += ok
         if g: groups.add(g)
         if not ok: errors.add("pqc:" + (err or "no_mlkem"))
-        ok, g, err = pqc_handshake(a.openssl, a.host, a.port, a.timeout, "X25519MLKEM768:X25519")
+        ok, g, err = pqc_handshake(a.openssl, a.host, a.port, a.timeout, "*X25519MLKEM768:*X25519")
         res["browser"] += ok
         if g: groups.add(g)
         if not ok: errors.add("browser:" + (err or ("negotiated_" + g if g else "no_group")))

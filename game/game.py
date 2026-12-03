@@ -85,8 +85,7 @@ SCENARIOS = {
             "current browsers are fine. Different TLS versions can need different settings.",
             "Open the client SSL profile on the DC1 login VIP and follow it to its cipher group. It holds two cipher rules, "
             "one per TLS version. Look at the key exchange (DH) groups each rule offers.",
-            "TLS 1.3 rule: add classical groups, and list a classical group before the hybrid one (X25519:X25519MLKEM768:P256:P384). "
-            "Clients that support the hybrid group still choose it. A hybrid group listed first makes TLS 1.2 clients fail on this BIG-IP version (known bug 2064505). "
+            "TLS 1.3 rule: keep X25519MLKEM768 first and add classical groups after it (X25519MLKEM768:X25519:P256:P384). "
             "TLS 1.2 rule: classical groups only (X25519:P256:P384), because a hybrid post-quantum group cannot be used with TLS 1.2.",
         ],
         "static": True,

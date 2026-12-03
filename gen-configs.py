@@ -118,7 +118,7 @@ ltm pool {dc}_transfer_pool {{
 # TLS 1.3 suites: hybrid ML-KEM first for post-quantum clients, classical groups as fallback.
 ltm cipher rule bank_pqc_tls13_rule {
     cipher TLS13-AES128-GCM-SHA256:TLS13-AES256-GCM-SHA384
-    dh-groups X25519:X25519MLKEM768:P256:P384
+    dh-groups X25519MLKEM768:X25519:P256:P384
     signature-algorithms DEFAULT
 }
 # TLS 1.2 suites: classical groups only (a hybrid group cannot be used with TLS 1.2).

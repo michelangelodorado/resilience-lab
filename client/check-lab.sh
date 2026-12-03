@@ -112,6 +112,7 @@ except Exception:
 ")"
     if [ -z "$ver" ]; then fail "$1: no version from REST (HTTP $CODE)"; continue; fi
     if verok "$ver" "$MIN_VERSION"; then pass "$1: BIG-IP $ver"; else warn "$1: BIG-IP $ver is older than $MIN_VERSION" "Post-quantum (scenario 3) needs $MIN_VERSION or later."; fi
+    case "$1" in *-ltm) verok "$ver" "21.0.0" || warn "$1: BIG-IP $ver has bug 2064505 (fixed in 21.0.0)" "With the hybrid group first, TLS 1.2 clients fail with wrong curve, so scenario 3 cannot be fully healthy here. Use BIG-IP 21.0 or later for the LTMs.";; esac
 done
 
 # ---------------------------------------------------------------- 4. LTM config
