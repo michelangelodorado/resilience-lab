@@ -1,7 +1,7 @@
 #!/bin/bash
 # Facilitator debug tool for S3: after the break, restore the config by REST and watch whether TLS 1.2 recovers,
 # then try different ways of making the BIG-IP reload the client SSL profile. Always ends healthy.
-#   usage: s3_debug.sh        (needs BIGIP_PASS, OPENSSL)
+#   usage: s3_debug.sh [fixsh]    (needs BIGIP_PASS, OPENSSL). With "fixsh" the restore step is the real s3/fix.sh.
 . "$(dirname "$0")/lib.sh"
 : "${OPENSSL:=/opt/ossl35/bin/openssl}"
 HOST="${DC1_LOGIN_HOST:-10.1.10.111}"
@@ -15,10 +15,16 @@ watch_() {  # label seconds
 echo "healthy before:  $(legacy)"
 bash "$SCEN_DIR/s3/break.sh"; sleep 3
 echo "after break:     $(legacy)   (expect FAIL)"
+if [ "$1" = fixsh ]; then
+    echo "== running the real s3/fix.sh (REST changes, then an immediate nudge)"
+    bash "$SCEN_DIR/s3/fix.sh"
+    watch_ "after fix.sh" 15
+else
 rest_patch "$DC1_LTM" ltm/cipher/rule/~Common~bank_pqc_tls13_rule '{"dhGroups":"X25519MLKEM768:X25519:P256:P384"}'
 rest_patch "$DC1_LTM" ltm/cipher/group/~Common~bank_pqc_group '{"allow":[{"name":"bank_pqc_tls13_rule","partition":"Common"},{"name":"bank_pqc_tls12_rule","partition":"Common"}]}'
 echo "== config restored by REST, no nudge"
 watch_ "no nudge" 15
+fi
 echo "== A: re-assign the same cipher group"
 rest_patch "$DC1_LTM" $P '{"cipherGroup":"/Common/bank_pqc_group","ciphers":"none"}'; watch_ "A" 9
 echo "== B: change the profile description"
