@@ -117,7 +117,7 @@ ltm pool {dc}_transfer_pool {{
         """# --- PQC-ready TLS: hybrid ML-KEM first, classical groups kept as fallback ---
 ltm cipher rule bank_pqc_rule {
     cipher DEFAULT
-    dh-groups X25519MLKEM768:X25519KYBER768:DEFAULT
+    dh-groups X25519:X25519MLKEM768:P256:P384
     signature-algorithms DEFAULT
 }
 ltm cipher group bank_pqc_group {

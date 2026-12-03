@@ -84,8 +84,9 @@ SCENARIOS = {
             "Not every customer's client speaks post-quantum key exchange yet, and the future is not very patient. What does the server offer them instead?",
             "Open the client SSL profile on the DC1 login VIP and follow it to its cipher group and cipher rule. "
             "Look at the key exchange (DH) groups the rule allows.",
-            "Keep X25519MLKEM768 first, and add the classical groups back as fallback, for example "
-            "X25519MLKEM768:X25519KYBER768:DEFAULT.",
+            "The order of the groups matters: older clients only ever use the first group in the list. "
+            "Put a classical group first and keep X25519MLKEM768 in the list for the mobile app, "
+            "for example X25519:X25519MLKEM768:P256:P384.",
         ],
         "static": True,
         "intro": "Connecting as a mobile app, a modern browser and an older client.",

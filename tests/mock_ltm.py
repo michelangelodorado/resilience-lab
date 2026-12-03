@@ -49,7 +49,7 @@ gpools = {
 wideips = {
     "login.f9f.com": [{"name": "dc1_login_gpool", "order": 0}, {"name": "dc2_login_gpool", "order": 1}],
 }
-ciphers = {"bank_pqc_rule": {"dhGroups": "X25519MLKEM768:X25519KYBER768:DEFAULT"}}
+ciphers = {"bank_pqc_rule": {"dhGroups": "X25519:X25519MLKEM768:P256:P384"}}
 up, fail_since = {}, {}
 rr = {name: itertools.count() for name in pools}
 for p in pools.values():
@@ -235,7 +235,7 @@ def tls_listener():
 
     def handle(conn):
         try:
-            if "DEFAULT" not in ciphers["bank_pqc_rule"]["dhGroups"]:
+            if ciphers["bank_pqc_rule"]["dhGroups"].split(":")[0].upper().startswith("X25519MLKEM"):  # real BIG-IP: first group is used for TLS 1.2
                 conn.close()
                 return
             conn.settimeout(5)
