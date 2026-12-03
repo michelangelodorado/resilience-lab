@@ -62,8 +62,8 @@ ltm cipher rule bank_pqc_tls12_rule {
 }
 ltm cipher group bank_pqc_group {
     allow {
-        bank_pqc_tls13_rule { }
         bank_pqc_tls12_rule { }
+        bank_pqc_tls13_rule { }
     }
 }
 ltm profile client-ssl bank_clientssl {

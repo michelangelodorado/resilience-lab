@@ -120,3 +120,8 @@ Finish with the revenue-lost figures shown by `game check` to make the business 
 - The designed "red herrings" (an unrelated log warning, a connection limit on another member, and so on) are **not implemented** in the scripts. Add them after the dry run if the scenarios turn out too easy.
 - Timing assumes monitor interval 5 / timeout 16 and a 30 second TTL. If a real BIG-IP behaves differently, retune each `check.sh`.
 - The Ubuntu 20.04 client is past standard support; confirm it is acceptable.
+
+
+### Cipher group order (S3)
+
+If a cipher group is ever recreated, add `bank_pqc_tls12_rule` before `bank_pqc_tls13_rule`: `tmsh create ltm cipher group bank_pqc_group allow add { bank_pqc_tls12_rule bank_pqc_tls13_rule }`. The BIG-IP takes the TLS 1.2 key-exchange group from the first rule in the group; with the TLS 1.3 rule first, TLS 1.2 clients fail with `wrong curve` (hybrid group) even on a healthy config. `tmsh list` prints the rules alphabetically, so the order is not visible there.

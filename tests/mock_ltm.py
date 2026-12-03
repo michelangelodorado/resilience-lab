@@ -51,7 +51,7 @@ wideips = {
 }
 ciphers = {"bank_pqc_tls13_rule": {"dhGroups": "X25519MLKEM768:X25519:P256:P384"},
            "bank_pqc_tls12_rule": {"dhGroups": "X25519:P256:P384"}}
-cgroups = {"bank_pqc_group": {"allow": ["bank_pqc_tls13_rule", "bank_pqc_tls12_rule"]}}
+cgroups = {"bank_pqc_group": {"allow": ["bank_pqc_tls12_rule", "bank_pqc_tls13_rule"]}}
 up, fail_since = {}, {}
 disabled = set()   # members set to session user-disabled (ports)
 rr = {name: itertools.count() for name in pools}
