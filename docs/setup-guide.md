@@ -100,7 +100,7 @@ game name "tester"
 game start 1 ; game check ; game reset             # check should fail on the broken lab
 /opt/resilience-lab/scenarios/s1/fix.sh ; game check   # passes
 ```
-Also open the game page (`game web`), start a scenario and press Check once, to confirm the page and the proof test work together. Repeat the start / check / fix / check cycle for S2 to S5 (`scenarios/sN/fix.sh` is the reference fix). Then `game skip` or reset, and confirm the score appears on the scoreboard page. Open the VIP URL in the browser and confirm the HTML bank page.
+Also open the game page (`game web`), pick up a ticket and press Verify fix and resolve once, to confirm the page and the proof test work together. Repeat the start / check / fix / check cycle for S2 to S5 (`scenarios/sN/fix.sh` is the reference fix). Then `game skip` or reset, and confirm the score appears on the scoreboard page. Open the VIP URL in the browser and confirm the HTML bank page.
 
 Any failure here is the dry run doing its job: the most likely causes are in the [VERIFY] list in section 6.
 

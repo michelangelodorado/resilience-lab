@@ -8,11 +8,13 @@ A hands-on, ~90-minute workshop game for the NTT / F5 banking resilience worksho
 
 These come from the local test setup (mock BIG-IP), so they show what participants see, not a real lab run.
 
-**The game page** (runs on the client, `game web`): scenario list, alert, live service health, hints, and Check / Hint / Reset / Skip.
+**The game page** is a Service Desk ticket UI (runs on the client, `game web`). Each scenario is an incident ticket (INC-0101 to INC-0105) with priority, business impact, a live service status panel and an activity log. Hints are work notes from a "senior engineer" (with their point cost), and the buttons are Verify fix and resolve, Ask a senior engineer, Roll back my changes and Put on hold. The network diagram is an attachment.
 
-![Game page](docs/images/game-page.png)
+![Ticket in progress](docs/images/game-page.png)
 
-The **Network diagram** is a lab asset on the game page (the "Lab assets" panel and the header link). It shows the lab: external users, both data centres with their firewalls, DMZ and internal zone, the BIG-IP devices and the backend members, so participants can trace the path from customer to server while they investigate. The source is `game/web/architecture.svg`.
+![Ticket resolved](docs/images/game-page-resolved.png)
+
+The **Network diagram** is an attachment on the game page (the "Attachments" panel and the header link). It shows the lab: external users, both data centres with their firewalls, DMZ and internal zone, the BIG-IP devices and the backend members, so participants can trace the path from customer to server while they investigate. The source is `game/web/architecture.svg`.
 
 ![Network diagram](docs/images/network-architecture.png)
 
@@ -179,7 +181,7 @@ Run on the client VM: `python3 game/game.py <command>` (alias it to `game`).
 |---------|--------------|
 | `game name "Alice"` | Sets the name shown on the leaderboard. |
 | `game list` | Lists the scenarios and your status. |
-The participant interface is the **web page** (`game web`, opened automatically at login on the client): scenario list, alert, live service health, hints, and buttons for Check, Hint, Reset and Skip. The CLI below does the same and the two share one state file, so they can be mixed.
+The participant interface is the **web page** (`game web`, opened automatically at login on the client): ticket queue, ticket details, live service status, work notes (hints) and buttons for Verify fix and resolve, Hint, Reset and Skip. The CLI below does the same and the two share one state file, so they can be mixed.
 
 | `game start N` | Resets the lab, puts scenario N into its broken state, shows the alert. |
 | `game status` | The alert, your hints used and failed checks, and live DC1 login/transfer health (OK, DEGRADED, DOWN). |

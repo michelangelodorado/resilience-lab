@@ -29,7 +29,13 @@ def ok(label, cond, extra=""):
     print(("PASS  " if cond else "FAIL  ") + label + ("" if cond else "  " + str(extra)))
     fails += 0 if cond else 1
 html = urllib.request.urlopen(base + "/").read().decode()
-ok("page is served", "Resilience lab" in html and "Network diagram" in html)
+ok("page is served", "Service Desk" in html and "Network diagram" in html)
+import re, shutil, subprocess, tempfile
+if shutil.which("node"):
+    js = re.search(r"<script>(.*)</script>", html, re.S).group(1)
+    tf = tempfile.NamedTemporaryFile("w", suffix=".js", delete=False); tf.write(js); tf.close()
+    chk = subprocess.run(["node", "--check", tf.name], capture_output=True, text=True)
+    ok("page script has no syntax errors", chk.returncode == 0, chk.stderr[:300])
 r = urllib.request.urlopen(base + "/architecture.svg"); svg = r.read().decode()
 ok("network diagram is served", "svg" in r.headers.get("Content-Type", "") and "<svg" in svg and "dc1-ltm" in svg)
 s = call("/api/state"); ok("needs a name first", s["needs_name"] and len(s["scenarios"]) == 5, s)

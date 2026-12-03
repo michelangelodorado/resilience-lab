@@ -20,11 +20,11 @@ Roles: one presenter, one or two floor helpers (about 1 per 8 participants), one
 | Time | Segment | Notes |
 |------|---------|-------|
 | 0 to 10 | Welcome and story | You are the platform team of a bank. The business wants customers never to notice an outage. Show the architecture: two data centres, an LTM and a DNS BIG-IP in each. Explain scoring and hints. |
-| 10 to 20 | Warm-up | Participants open the **Resilience lab** page on the client (it opens at login; or run `game web`), enter their name, and open the bank page and the BIG-IP web interface in other tabs. Make sure everyone has a unique name. |
+| 10 to 20 | Warm-up | Participants open the **Service Desk** page on the client (it opens at login; or run `game web`), enter their name, and open the bank page and the BIG-IP web interface in other tabs. Make sure everyone has a unique name. |
 | 20 to 70 | S1 to S5 | About 10 minutes each (the game does not time anyone, so the facilitator keeps the pace). Floor helpers walk the room. Suggest `game skip` after about 12 minutes on one scenario. Most people will finish four. |
 | 70 to 90 | Leaderboard and debrief | Announce the winners. Walk through the fixes (section 3). Map each to what F5 and NTT offer. Q&A. |
 
-**Network diagram:** tell participants about the **Lab assets** panel (and the Network diagram link in the header) on the game page during the lab tour (10 to 20 minutes). It shows the client, both data centres, the networks and the backend members, with the network zones, BIG-IP devices and backend members.
+**Network diagram:** tell participants about the **Attachments** panel (and the Network diagram link in the header) on the game page during the lab tour (10 to 20 minutes). It shows the client, both data centres, the networks and the backend members, with the network zones, BIG-IP devices and backend members.
 
 **Workshop countdown:** the room screen shows a countdown. Open the board as `http://<scoreboard>:8088/?admin=<token>` on your own laptop (or the projector machine) to get the Start, Pause, Resume, +5, -5 and Reset buttons, set the minutes (for example 90, or the time left for the scenarios) and press Start. The clock is stored on the scoreboard server, so a page reload or a second screen shows the same time. It turns amber at 10 minutes and red at 2 minutes. It is only a clock for the room and never changes scores. The board also shows the current leader (names, if tied).
 
@@ -91,7 +91,7 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 | Situation | Action |
 |-----------|--------|
 | Participant stuck or lab in a strange state | `game reset` (restores the scenario's start state) |
-| Participant wants to move on | The **Skip** button on the game page (or `game skip`): 0 points, healthy lab. The scenario can be retried at any time (hints already used still count), and the page and the terminal both say so |
+| Participant wants to move on | **Put on hold** on the ticket (or `game skip`): 0 points, healthy lab. The scenario can be retried at any time (hints already used still count), and the page and the terminal both say so |
 | Backend members misbehaving | On the app-host: `curl http://localhost:9000/reset` |
 | Backend container died | `docker restart bankapp` (or `systemctl restart bankapp`) |
 | Config on a BIG-IP is damaged | Run that scenario's `reset.sh` from the client: `/opt/resilience-lab/scenarios/sN/reset.sh`. If it is still wrong, reload the base config: `bigip/apply.sh` |

@@ -1,106 +1,133 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Resilience lab</title>
+<title>Service Desk | Five Nines Financial</title>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--ink:#1a2433;--mute:#667385;--line:#dfe4ea;--blue:#1f6feb;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--navy:#0b2a4a}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
-header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px}
-header h1{font-size:18px;font-weight:600;margin:0;flex:1}header .who{font-size:14px;opacity:.9}header a{color:#9ec1ff;text-decoration:none;font-size:14px}
-.wrap{display:grid;grid-template-columns:300px 1fr;gap:20px;max-width:1100px;margin:20px auto;padding:0 20px}
+:root{--bg:#f3f5f8;--card:#fff;--ink:#1a2433;--mute:#667385;--line:#dfe4ea;--blue:#1f6feb;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--navy:#0b2a4a;--teal:#0f6f78}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:var(--navy);color:#fff;padding:10px 24px;display:flex;align-items:center;gap:14px}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--teal);display:flex;align-items:center;justify-content:center;font:700 21px Georgia,serif;position:relative}
+.logo:after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:2px;border-radius:1px;background:#f08a5d}
+header h1{font-size:16px;font-weight:600;margin:0;flex:1}header h1 small{display:block;font-weight:400;font-size:12px;opacity:.7}
+header .who{font-size:14px;opacity:.9}header a{color:#9ec1ff;text-decoration:none;font-size:14px}header a:hover{text-decoration:underline}
+.wrap{display:grid;grid-template-columns:310px 1fr;gap:20px;max-width:1220px;margin:20px auto;padding:0 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-.card+.card{margin-top:16px}h2{font-size:15px;margin:0 0 10px;font-weight:600}
-.sc{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;background:#fff}
-.sc:hover{border-color:#b5c0cd}.sc.act{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
-.sc .n{width:24px;height:24px;border-radius:50%;background:#e9eef4;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
-.sc .t{flex:1;font-size:14px}.chip{font-size:12px;padding:2px 8px;border-radius:10px;background:#e9eef4;color:var(--mute)}
-.chip.passed{background:#dafbe1;color:var(--green)}.chip.active{background:#ddf4ff;color:var(--blue)}.chip.skipped{background:#fff8c5;color:var(--amber)}
+.card+.card{margin-top:16px}h2{font-size:12px;margin:0 0 12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.tk{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid #c5ccd6;border-radius:8px;margin-bottom:8px;cursor:pointer;background:#fff}
+.tk:hover{border-color:#b5c0cd;background:#fafbfd}.tk.act{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.tk.p1{border-left-color:#cf222e}.tk.p2{border-left-color:#d4a72c}
+.tk .id{font:600 12px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}.tk .t{flex:1;font-size:14px;line-height:1.35}
+.pill{font-size:11.5px;padding:2px 9px;border-radius:10px;background:#e9eef4;color:var(--mute);white-space:nowrap;font-weight:600}
+.pill.progress{background:#ddf4ff;color:var(--blue)}.pill.resolved{background:#dafbe1;color:var(--green)}.pill.hold{background:#fff8c5;color:var(--amber)}.pill.p1{background:#ffebe9;color:var(--red)}.pill.p2{background:#fff4e5;color:#a04100}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.total b{font-size:22px}
-.alert{background:#fff4e5;border:1px solid #ffd8a8;border-radius:8px;padding:12px 14px}.alert b{display:block;color:#a04100;margin-bottom:4px;font-size:13px;letter-spacing:.03em}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.asset{cursor:pointer;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.asset:hover{border-color:var(--blue)}.asset img{width:100%;display:block;border-bottom:1px solid var(--line)}.asset .al{padding:8px 10px}.asset small{display:block;color:var(--mute);font-size:12px}
+.th{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.th .id{font:700 14px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}
+h3{margin:0 0 14px;font-size:21px;font-weight:650;line-height:1.25}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:14px}
+.fields small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.07em}.fields div div{font-weight:600;font-size:14px}
+.desc{white-space:pre-wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.tile small{color:var(--mute);display:block;font-size:12px}
 .tile .v{font-weight:600;margin-top:2px}.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.tl{margin:0;padding:0;list-style:none;position:relative}.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:0 0 14px 28px}.tl li:last-child{padding-bottom:0}
+.tl li:before{content:"";position:absolute;left:1px;top:5px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #c5ccd6}
+.tl li.note:before{border-color:var(--blue)}.tl li.ok2:before{border-color:var(--green)}.tl li.bad2:before{border-color:var(--red)}
+.tl .who{font-size:12px;color:var(--mute);font-weight:600}.tl .cost{color:var(--amber)}
+.note-box{background:#f1f7ff;border-left:3px solid var(--blue);border-radius:0 6px 6px 0;padding:8px 12px;margin-top:4px}
+.res{border-radius:8px;padding:10px 14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;margin-top:4px}
+.res.pass{background:#dafbe1;border:1px solid #9be9a8}.res.fail{background:#ffebe9;border:1px solid #ffcecb}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
 button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #c5ccd6;background:#fff;color:var(--ink);cursor:pointer}
 button:hover{background:#f1f4f8}button.primary{background:var(--navy);border-color:var(--navy);color:#fff}button.primary:hover{background:#12406f}
 button:disabled{opacity:.5;cursor:default}
-.hint{border-left:3px solid var(--blue);background:#f1f7ff;padding:8px 12px;margin:8px 0;border-radius:0 6px 6px 0}.hint small{color:var(--mute)}
-.res{border-radius:8px;padding:12px 14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
-.res.pass{background:#dafbe1;border:1px solid #9be9a8}.res.fail{background:#ffebe9;border:1px solid #ffcecb}
 .bar{height:6px;background:#e9eef4;border-radius:3px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:30%;background:var(--blue);animation:m 1.4s ease-in-out infinite}
 @keyframes m{0%{margin-left:-30%}100%{margin-left:100%}}
-.msg{color:var(--mute);font-size:13px;margin-top:8px;white-space:pre-wrap}.empty{color:var(--mute);padding:30px 10px;text-align:center}
-.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center}.modal .card{width:380px}.modal.map{align-items:flex-start;overflow:auto;padding:24px 0}.modal.map .card{width:min(1100px,94vw);position:relative}.modal.map .x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:#51627a}.asset{cursor:pointer;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.asset:hover{border-color:var(--blue)}.asset img{width:100%;display:block;border-bottom:1px solid var(--line)}.asset .al{padding:8px 10px}.asset small{display:block;color:var(--mute);font-size:12px}.maphint a{color:var(--blue)}.maphint{color:var(--mute);font-size:13px;margin:0 0 10px}
+.msg{color:var(--mute);font-size:13px;margin-top:10px;white-space:pre-wrap}.empty{color:var(--mute);padding:30px 10px;text-align:center}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center}.modal .card{width:380px}.modal.map{align-items:flex-start;overflow:auto;padding:24px 0}.modal.map .card{width:min(1100px,94vw);position:relative}.modal.map .x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:#51627a}.maphint{color:var(--mute);font-size:13px;margin:0 0 10px}.maphint a{color:var(--blue)}
 input{font:inherit;padding:8px 10px;border:1px solid #c5ccd6;border-radius:8px;width:100%;margin:8px 0 12px}
 @media(max-width:800px){.wrap{grid-template-columns:1fr}}
 </style></head><body>
-<header><h1>Resilience lab: keep Five Nines Financial online (please)</h1><span class="who" id="who"></span><a id="net" href="#" onclick="showMap(true);return false">Network diagram</a><a id="lb" href="#" target="_blank" style="display:none">Leaderboard</a></header>
+<header><div class="logo">9</div><h1>Five Nines Financial<small>Service Desk &middot; Incident management</small></h1><span class="who" id="who"></span><a id="net" href="#" onclick="showMap(true);return false">Network diagram</a><a id="lb" href="#" target="_blank" style="display:none">Leaderboard</a></header>
 <div class="wrap">
  <div>
-  <div class="card"><h2>Scenarios</h2><div id="list"></div>
-   <div class="total"><span>Your score</span><b id="total">0</b></div></div>
-  <div class="card"><h2>Lab assets</h2>
-   <div class="asset" onclick="showMap(true)" title="Click to enlarge"><img src="/architecture.svg" alt="Network diagram"><div class="al"><b>Network diagram</b><small>Click to enlarge. Use it to trace the path from customer to server.</small></div></div></div>
+  <div class="card"><h2>My queue</h2><div id="list"></div>
+   <div class="total"><span>Points earned</span><b id="total">0</b></div></div>
+  <div class="card"><h2>Attachments</h2>
+   <div class="asset" onclick="showMap(true)" title="Click to enlarge"><img src="/architecture.svg" alt="Network diagram"><div class="al"><b>Network diagram</b><small>Click to enlarge. Trace the path from customer to server.</small></div></div></div>
  </div>
  <div id="main"></div>
 </div>
-<div class="modal" id="nm" style="display:none"><div class="card"><h2>Welcome, brave engineer</h2>
- <div style="color:var(--mute);font-size:14px">Enter the name that will appear on the leaderboard. Choose wisely, your colleagues will read it.</div>
+<div class="modal" id="nm" style="display:none"><div class="card"><h2>Service Desk sign-in</h2>
+ <div style="color:var(--mute);font-size:14px">Welcome to the on-call rota. Enter the name that will appear on the leaderboard. Choose wisely, your colleagues will read it.</div>
  <input id="nin" maxlength="40" placeholder="Your name"><div class="bad" id="nerr" style="font-size:13px;margin:-6px 0 8px"></div>
- <button class="primary" id="nok">Start</button></div></div>
-<div class="modal map" id="map" style="display:none" onclick="if(event.target===this)showMap(false)"><div class="card"><button class="x" onclick="showMap(false)" aria-label="Close">&times;</button><h2>Network diagram: Five Nines Financial</h2><p class="maphint">This is your lab. Customers (the client) reach either data centre through its perimeter firewall, find the service through DNS in the DMZ, then connect to the service on a BIG-IP LTM, which load balances to that data centre's app servers. The two firewalls are drawn for context only: they are not part of the lab. Press Esc to close, or <a href="/architecture.svg" target="_blank">open it in its own tab</a> to zoom.</p>
+ <button class="primary" id="nok">Start my shift</button></div></div>
+<div class="modal map" id="map" style="display:none" onclick="if(event.target===this)showMap(false)"><div class="card"><button class="x" onclick="showMap(false)" aria-label="Close">&times;</button><h2>Network diagram</h2><p class="maphint">Five Nines Financial: customers reach either data centre through its perimeter firewall, find the service through DNS in the DMZ, then connect to a BIG-IP LTM in front of that data centre's app servers. Press Esc to close, or <a href="/architecture.svg" target="_blank">open it in its own tab</a> to zoom.</p>
 <img src="/architecture.svg" alt="Five Nines Financial network diagram" style="width:100%;height:auto;display:block">
 </div></div>
 <script>
 var S=null,H=null,msg="",picked=null,busy=false;
+var TK={1:{pri:1,svc:"Customer login (DC1)",from:"Customer Care, and one very loud tweet",impact:"About a third of customers cannot log in"},
+ 2:{pri:0,svc:"Fund transfers (DC1)",from:"Payments Operations",impact:"Customers cannot move money. Money is not amused"},
+ 3:{pri:1,svc:"Customer login (DC1, TLS)",from:"Information Security",impact:"Browsers and older clients cannot connect. The mobile app is fine and smug about it"},
+ 4:{pri:0,svc:"Customer login (DNS)",from:"Network Operations",impact:"DC1 login is down and customers are not being sent to DC2"},
+ 5:{pri:1,svc:"Customer login (DNS)",from:"Customer Care",impact:"Failover happens, eventually. Customers have noticed the eventually"}};
 function $(i){return document.getElementById(i)}
 function showMap(on){$("map").style.display=on?"flex":"none"}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")showMap(false)});
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function api(path,body){return fetch(path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){return r.json()})}
-function act(name,body){if(busy)return;busy=true;msg="";api("/api/"+name,body||{}).then(function(r){if(r.message&&name!=="check")msg=r.message;if(name==="start")picked=null;busy=false;return load()}).catch(function(){busy=false;msg="Could not reach the game."})}
+function act(name,body){if(busy)return;busy=true;msg="";api("/api/"+name,body||{}).then(function(r){if(r.ok===false&&r.message&&name!=="check")msg=r.message;if(name==="start")picked=null;busy=false;return load()}).catch(function(){busy=false;msg="Could not reach the service desk."})}
 function load(){return api("/api/state").then(function(s){S=s;render()})}
 function loadHealth(){api("/api/health").then(function(h){if(!h.paused){H=h;render()}}).catch(function(){})}
 function lbl(h){if(!h)return"...";var c=h.ok===h.total?"ok":(h.ok===0?"bad":"warn");return'<span class="'+c+'">'+esc(h.label)+"</span>"}
+function tid(n){return"INC-0"+(100+n)}
+function stat(st){return st==="passed"?["resolved","Resolved"]:(st==="active"?["progress","In progress"]:(st==="skipped"?["hold","On hold"]:["","New"]))}
+function pri(n){var p=TK[n]||{pri:1};return p.pri===0?["p1","P1 Critical"]:["p2","P2 High"]}
+function clean(t){return String(t||"").split("\n").filter(function(l){return!/\bgame (start|status|hint|check|skip|reset|score|list|web|name)\b/i.test(l)&&!/^=== /.test(l)&&!/Running the proof test|This takes about a minute/.test(l)}).join("\n").trim()}
+function nextTicket(){var l=S.scenarios.filter(function(x){return x.status!=="passed"});return l.length?l[0].n:null}
+function head(n,title,status){var s=stat(status),p=pri(n);return'<div class="th"><span class="id">'+tid(n)+'</span><span class="pill '+s[0]+'">'+s[1]+'</span><span class="pill '+p[0]+'">'+p[1]+"</span></div><h3>"+esc(title)+"</h3>"}
+function fields(n){var t=TK[n]||{};return'<div class="fields"><div><small>Affected service</small><div>'+esc(t.svc||"")+'</div></div><div><small>Reported by</small><div>'+esc(t.from||"")+'</div></div><div><small>Assigned to</small><div>'+esc(S.name)+'</div></div><div style="grid-column:1/-1"><small>Business impact</small><div>'+esc(t.impact||"")+"</div></div></div>"}
 function render(){
  if(!S)return;
  $("who").textContent=S.name;$("total").textContent=S.total;
  if(S.leaderboard_url){$("lb").style.display="";$("lb").href=S.leaderboard_url}
  $("nm").style.display=S.needs_name?"flex":"none";
  var sel=picked||S.active;
- $("list").innerHTML=S.scenarios.map(function(s){
-  var chip=s.status==="new"?"":'<span class="chip '+s.status+'">'+(s.status==="passed"?"+"+s.points:s.status)+"</span>";
-  return'<div class="sc'+(sel===s.n?" act":"")+'" onclick="pick('+s.n+')"><span class="n">'+s.n+'</span><span class="t">'+esc(s.title)+"</span>"+chip+"</div>"}).join("");
+ $("list").innerHTML=S.scenarios.map(function(s){var st=stat(s.status),p=pri(s.n);
+  var chip='<span class="pill '+st[0]+'">'+(s.status==="passed"?"+"+s.points:st[1])+"</span>";
+  return'<div class="tk '+p[0].replace("p","p")+(sel===s.n?" act":"")+'" onclick="pick('+s.n+')"><div class="t"><div class="id">'+tid(s.n)+"</div>"+esc(s.title)+"</div>"+chip+"</div>"}).join("");
  var m="",job=S.job||{};
  if(S.active&&(sel===S.active||!picked)){
-  m+='<div class="card"><h2>Scenario '+S.active+": "+esc(S.title)+'</h2><div class="alert"><b>ALERT</b>'+esc(S.alert)+"</div></div>";
-  m+='<div class="card"><h2>Live service health (DC1)</h2><div class="tiles">'
+  var n=S.active,run=job.running;
+  m+='<div class="card">'+head(n,S.title,"active")+fields(n)+'<h2>Description</h2><div class="desc">'+esc(S.alert)+"</div></div>";
+  m+='<div class="card"><h2>Affected service status</h2><div class="tiles">'
    +'<div class="tile"><small>Login</small><div class="v">'+lbl(H&&H.login)+"</div></div>"
    +'<div class="tile"><small>Transfer</small><div class="v">'+lbl(H&&H.transfer)+"</div></div>";
   if(S.dns){var d=H&&H.dns;m+='<div class="tile"><small>DNS answer for '+esc(d?d.name:"")+'</small><div class="v">'+(d?esc(d.answer)+(d.ttl!=null?" (TTL "+d.ttl+"s)":""):"...")+"</div></div>"}
   m+="</div></div>";
-  m+='<div class="card"><h2>Hints</h2>';
-  if(!S.hints_used.length)m+='<div class="msg">No hints used. The first one costs '+S.hint_costs[0]+" points.</div>";
-  S.hints_used.forEach(function(h,i){m+='<div class="hint"><small>Hint '+(i+1)+" of "+S.hints_total+" (cost "+S.hint_costs[i]+")</small><br>"+esc(h)+"</div>"});
-  m+="</div>";
-  var run=job.running;
+  m+='<div class="card"><h2>Activity</h2><ul class="tl"><li><div class="who">Customer Care</div>Ticket opened and assigned to you. Good luck.</li>';
+  S.hints_used.forEach(function(h,i){m+='<li class="note"><div class="who">Senior engineer &middot; work note <span class="cost">(advice cost '+S.hint_costs[i]+' points)</span></div><div class="note-box">'+esc(h)+'</div></li>';});
+  if(S.attempts)m+='<li class="bad2"><div class="who">Verification</div>'+S.attempts+" failed verification"+(S.attempts>1?"s":"")+" so far. The ticket is still open.</li>";
+  if(!run&&job.output&&job.scenario===n){var o=clean(job.output);if(o)m+='<li class="bad2"><div class="who">Latest verification result</div><div class="res fail">'+esc(o)+"</div></li>"}
+  if(run)m+='<li class="note"><div class="who">Verification in progress</div>Sending customer traffic and breaking a server mid-stream. This takes about a minute.<div class="bar"><i></i></div></li>';
+  m+="</ul></div>";
   m+='<div class="card"><div class="btns">'
-   +'<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Check my fix</button>"
-   +'<button onclick="act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Get a hint"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>"
-   +'<button onclick="if(confirm(\'Reset the lab to how this scenario began?\'))act(\'reset\')"'+(run?" disabled":"")+">Reset scenario</button>"
-   +'<button onclick="if(confirm(\'Skip this scenario for 0 points? You can come back to it later.\'))act(\'skip\')"'+(run?" disabled":"")+">Skip</button></div>";
-  if(run)m+='<div class="msg">Running the proof test: sending customer traffic and breaking a server mid-stream. This takes about a minute.</div><div class="bar"><i></i></div>';
-  if(!run&&job.output&&job.scenario===S.active)m+='<div class="res fail" style="margin-top:12px">'+esc(job.output)+"</div>";
-  if(msg)m+='<div class="msg">'+esc(msg)+"</div>";
-  m+='<div class="msg">Failed checks so far: '+S.attempts+". Fix it in the BIG-IP web interface or tmsh, then press Check. Stuck? Skip it and come back to it later.</div></div>";
- }else if(picked||!S.active){
-  var n=picked,sc=S.scenarios.filter(function(x){return x.n===n})[0];
-  if(!sc){m+='<div class="card"><div class="empty">Pick a scenario on the left. The bank is, regrettably, already on fire.</div></div>';
-   if(job.output&&job.passed)m='<div class="card"><h2>Result</h2><div class="res pass">'+esc(job.output)+"</div></div>"+m}
-  else{m+='<div class="card"><h2>Scenario '+sc.n+": "+esc(sc.title)+"</h2>"
-   +(sc.status==="passed"?'<div class="res pass">Passed for '+sc.points+" points.</div>":'<div class="msg">'+(sc.status==="skipped"?"Skipped earlier. You can try it again.":"Not started.")+"</div>")
-   +'<div class="btns" style="margin-top:12px"><button class="primary" onclick="act(\'start\',{n:'+sc.n+'})"'+(sc.status==="passed"?" disabled":"")+">Start scenario "+sc.n+"</button></div>"
+   +'<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Verify fix and resolve</button>"
+   +'<button onclick="act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Ask a senior engineer"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>"
+   +'<button onclick="if(confirm(\'Roll back the environment to how it was when this ticket was opened?\'))act(\'reset\')"'+(run?" disabled":"")+">Roll back my changes</button>"
+   +'<button onclick="if(confirm(\'Put this ticket on hold? It scores 0 for now, and you can reopen it later.\'))act(\'skip\')"'+(run?" disabled":"")+">Put on hold</button></div>"
    +(msg?'<div class="msg">'+esc(msg)+"</div>":"")+"</div>";
-   if(job.output&&job.passed&&job.scenario!==undefined)m='<div class="card"><h2>Last result</h2><div class="res pass">'+esc(job.output)+"</div></div>"+m}
+ }else{
+  var sc=picked&&S.scenarios.filter(function(x){return x.n===picked})[0];
+  if(!sc){
+   if(job.output&&job.passed){var nx=nextTicket();
+    m+='<div class="card"><h2>Ticket resolved</h2><div class="res pass">'+esc(clean(job.output)||"Resolved.")+"</div>"+(nx?'<div class="btns" style="margin-top:12px"><button class="primary" onclick="pick('+nx+')">Open next ticket: '+tid(nx)+"</button></div>":'<div class="msg">The queue is empty. Go and see how the others are doing on the leaderboard.</div>')+"</div>"}
+   else m+='<div class="card"><div class="empty">No ticket selected. Pick one from your queue. The bank is, regrettably, already on fire.</div></div>'}
+  else{
+   m+='<div class="card">'+head(sc.n,sc.title,sc.status)+fields(sc.n)
+   +(sc.status==="passed"?'<div class="res pass">Resolved for '+sc.points+" points.</div>":'<div class="msg" style="margin-top:0">'+(sc.status==="skipped"?"This ticket is on hold. You can pick it up again, your earlier advice and attempts carry over.":"Nobody has picked this ticket up yet.")+"</div>")
+   +'<div class="btns" style="margin-top:12px"><button class="primary" onclick="act(\'start\',{n:'+sc.n+'})"'+(sc.status==="passed"?" disabled":"")+">"+(sc.status==="skipped"?"Reopen ticket":"Pick up ticket")+"</button></div>"
+   +(msg?'<div class="msg">'+esc(msg)+"</div>":"")+"</div>"}
  }
  $("main").innerHTML=m;
 }

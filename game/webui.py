@@ -146,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
             elif action == "check":
                 state = g.load_state()
                 if not state.get("active"):
-                    return self.send(200, {"ok": False, "message": "No scenario is running. Pick one on the left."})
+                    return self.send(200, {"ok": False, "message": "No ticket is open. Pick one from your queue."})
                 start_check()
                 return self.send(200, {"ok": True, "message": "Proof test started."})
             else:
