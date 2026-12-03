@@ -22,8 +22,9 @@ fi
 
 if [[ "$ROLE" == *-ltm ]]; then
     echo "== self-signed certificate for login.bank.lab"
-    if ! tmsh list sys file ssl-cert login.bank.lab.crt >/dev/null 2>&1; then
-        tmsh create sys crypto key login.bank.lab gen-certificate \
+    if ! tmsh list sys file ssl-key login.bank.lab.key >/dev/null 2>&1; then
+        tmsh delete sys file ssl-cert login.bank.lab.crt >/dev/null 2>&1 || true
+        tmsh create sys crypto key login.bank.lab.key gen-certificate \
             common-name login.bank.lab lifetime 365 key-size 2048
     fi
 fi

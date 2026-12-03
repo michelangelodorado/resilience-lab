@@ -19,9 +19,12 @@ OLD_POOLS="${OLD_POOLS:-pool_ob_login pool_ob_transfer}"
 
 if [[ "$ROLE" == *-ltm ]]; then
     echo "== certificate for login.bank.lab"
-    if ! tmsh list sys file ssl-cert login.bank.lab.crt >/dev/null 2>&1; then
-        tmsh create sys crypto key login.bank.lab gen-certificate common-name login.bank.lab lifetime 365 key-size 2048
+    if ! tmsh list sys file ssl-key login.bank.lab.key >/dev/null 2>&1; then
+        tmsh delete sys file ssl-cert login.bank.lab.crt >/dev/null 2>&1 || true
+        tmsh create sys crypto key login.bank.lab.key gen-certificate common-name login.bank.lab lifetime 365 key-size 2048
     fi
+    tmsh list sys file ssl-key login.bank.lab.key >/dev/null || { echo "key login.bank.lab.key was not created"; exit 1; }
+    tmsh list sys file ssl-cert login.bank.lab.crt >/dev/null || { echo "cert login.bank.lab.crt was not created"; exit 1; }
     echo "== loading $CONF"
     tmsh load sys config merge file "$CONF"
     echo "== pointing $LOGIN_VS and $TRANSFER_VS at the new pools"
