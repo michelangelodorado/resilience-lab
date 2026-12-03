@@ -277,6 +277,7 @@ gtm server dc2_dns {{
             out.append(
                 f"""gtm pool a {d}_{svc}_gpool {{
     load-balancing-mode round-robin
+    fallback-mode none
     ttl 30
     members {{
         {d}_ltm:{d}_{svc}_vs {{ }}
@@ -330,6 +331,7 @@ def dns_adopt():
             out.append(
                 f"""gtm pool a {d}_{svc}_gpool {{
     load-balancing-mode round-robin
+    fallback-mode none
     ttl 30
     members {{
         /Common/{a['gtm_server']}:/Common/{a[svc + '_vs']} {{ }}

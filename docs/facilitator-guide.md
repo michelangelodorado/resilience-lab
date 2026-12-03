@@ -73,6 +73,7 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 - **Hint to give on the floor:** compare with `transfer.f9f.com`, which is correct.
 - **Common mistakes:** adding DC2 with the wrong order so DC2 is preferred (the check only needs the answer to become the DC2 VIP when DC1 is down, so it still passes, but ask what it would mean in production); changing the load-balancing mode away from global availability.
 - **Timing:** the check takes about 1.5 to 2.5 minutes. It first brings DC1 login back and waits until DNS answers with the DC1 VIP again (GTM needs up to about a minute to see a pool return), then takes DC1 down mid-stream and gives GTM 40 to 55 seconds to notice. Do not stack checks: rapid retries each pay that wait.
+- **Lab detail:** the GTM pools use `fallback-mode none`. With the default (`return-to-dns`) an offline first pool hands the query to BIND instead of moving on to the DC2 pool, which looks like a failed fix (two A records, TTL 0). If you rebuild the DNS devices, keep that setting.
 - **Debrief hook:** GSLB topology and ordering; active/active versus active/standby.
 
 ### S5: Failover works but takes minutes

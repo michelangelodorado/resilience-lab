@@ -113,6 +113,7 @@ gtm server dc2_ltm {
 
 gtm pool a dc1_login_gpool {
     load-balancing-mode round-robin
+    fallback-mode none
     ttl 30
     members {
         dc1_ltm:dc1_login_vs { }
@@ -121,6 +122,7 @@ gtm pool a dc1_login_gpool {
 
 gtm pool a dc1_transfer_gpool {
     load-balancing-mode round-robin
+    fallback-mode none
     ttl 30
     members {
         dc1_ltm:dc1_transfer_vs { }
@@ -129,6 +131,7 @@ gtm pool a dc1_transfer_gpool {
 
 gtm pool a dc2_login_gpool {
     load-balancing-mode round-robin
+    fallback-mode none
     ttl 30
     members {
         dc2_ltm:dc2_login_vs { }
@@ -137,6 +140,7 @@ gtm pool a dc2_login_gpool {
 
 gtm pool a dc2_transfer_gpool {
     load-balancing-mode round-robin
+    fallback-mode none
     ttl 30
     members {
         dc2_ltm:dc2_transfer_vs { }
