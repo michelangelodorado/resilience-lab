@@ -23,9 +23,10 @@ fi
 if [[ "$ROLE" == *-ltm ]]; then
     echo "== self-signed certificate for login.f9f.com"
     if ! tmsh list sys file ssl-key login.f9f.com.key >/dev/null 2>&1; then
-        tmsh delete sys file ssl-cert login.f9f.com.crt >/dev/null 2>&1 || true
-        tmsh create sys crypto key login.f9f.com.key gen-certificate \
-            common-name login.f9f.com lifetime 365 key-size 2048
+        tmsh create sys crypto key login.f9f.com.key key-size 2048
+    fi
+    if ! tmsh list sys file ssl-cert login.f9f.com.crt >/dev/null 2>&1; then
+        tmsh create sys crypto cert login.f9f.com.crt common-name login.f9f.com key login.f9f.com.key lifetime 365
     fi
 fi
 
