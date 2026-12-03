@@ -12,9 +12,9 @@ These come from the local test setup (mock BIG-IP), so they show what participan
 
 ![Game page](docs/images/game-page.png)
 
-The **Network diagram** is a lab asset on the game page (the "Lab assets" panel and the header link) that shows of the lab (client, external network, both DCs with their BIG-IP DNS and LTM, internal network, app-host members), so participants can picture what they are fixing. The source is `game/web/architecture.svg`.
+The **Network diagram** is a lab asset on the game page (the "Lab assets" panel and the header link). It shows the lab: external users, both data centres with their firewalls, DMZ and internal zone, the BIG-IP devices and the backend members, so participants can trace the path from customer to server while they investigate. The source is `game/web/architecture.svg`.
 
-![Network map](docs/images/network-architecture.png)
+![Network diagram](docs/images/network-architecture.png)
 
 **The leaderboard ("Hall of Uptime")**: a workshop countdown (facilitator controls at `/?admin=<token>`), the current leader, a column per scenario, a "live" pill for "working on it", `skipped`, and a live progress feed for the room screen.
 
