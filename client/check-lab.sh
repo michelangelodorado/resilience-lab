@@ -194,7 +194,7 @@ import os, sys
 sys.path.insert(0, '$ROOT/scenarios')
 import dnsclient
 try:
-    ips, ttl = dnsclient.query_a(sys.argv[2], sys.argv[1], int(os.environ.get("DNS_PORT", "53")))
+    ips, ttl = dnsclient.query_a(sys.argv[2], sys.argv[1], int(os.environ.get('DNS_PORT', '53')))
     print(','.join(ips) + ' (TTL %s)' % ttl if ips else 'no answer')
 except Exception as e:
     print('error: %s' % type(e).__name__)
