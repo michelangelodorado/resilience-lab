@@ -4,7 +4,7 @@
 #   check-lab.sh            read-only checks (about 1 minute): reachability, backend, BIG-IP versions,
 #                           LTM and DNS configuration, the customer data path, DNS answers, TLS clients
 #   check-lab.sh --full     the above, plus every scenario cycle: break, check (must fail), fix,
-#                           check (must pass). Changes BIG-IP config for a while (about 12 minutes) and
+#                           check (must pass). Changes BIG-IP config for a while (about 20 minutes) and
 #                           leaves everything healthy at the end
 #   check-lab.sh --only N   the cycle for scenario N only (1 to 5), after the read-only checks
 #
@@ -243,7 +243,7 @@ cycle() {  # n
     local n=$1 d="$ROOT/scenarios/s$1" rc
     echo "  ... S$n: break"; bash "$d/break.sh" >>"$LOG" 2>&1 || { fail "S$n: break.sh failed" "See $LOG. Usually a REST property or object name that differs on this version."; bash "$d/reset.sh" >>"$LOG" 2>&1; return; }
     sleep 3
-    echo "  ... S$n: check on the broken environment (takes up to about 90 seconds)"
+    echo "  ... S$n: check on the broken environment (takes one to two minutes)"
     out="$(bash "$d/check.sh" 2>>"$LOG")"; rc=$?; log "S$n check (broken): rc=$rc"; echo "$out" >> "$LOG"
     [ $rc -ne 0 ] && pass "S$n: the check fails while it is broken (as it should)" || fail "S$n: the check PASSED on the broken environment" "The break did not take effect, or the check is too weak. $(echo "$out" | tail -2 | tr '\n' ' ')"
     echo "  ... S$n: apply the reference fix"; bash "$d/fix.sh" >>"$LOG" 2>&1 || { fail "S$n: fix.sh failed" "See $LOG."; }
@@ -253,7 +253,7 @@ cycle() {  # n
     [ $rc -eq 0 ] && pass "S$n: the check passes after the reference fix" || fail "S$n: the check FAILS after the reference fix" "$(echo "$out" | tail -3 | tr '\n' ' ')"
 }
 if [ $MODE = full ]; then
-    head_ "10. Scenario cycles S1 to S5 (about 12 minutes)"
+    head_ "10. Scenario cycles S1 to S5 (about 20 minutes)"
     for n in 1 2 3 4 5; do cycle $n; done
 elif [ $MODE = only ]; then
     head_ "10. Scenario cycle S$ONLY"; cycle "$ONLY"

@@ -1,9 +1,9 @@
 #!/bin/bash
 # S5 check: a customer's resolver caches the DC1 answer; DC1 login then goes down.
 # The resolver keeps the answer for its TTL, so a long TTL keeps customers on the dead site.
-# Pass needs: monitor detection (about 21s) + TTL (30s) + margin before the answer is DC2.
+# Pass needs: DNS detection (up to about 55s on a real pair) + TTL (30s) + margin before the answer is DC2.
 . "$(dirname "$0")/../lib.sh"
-: "${SETTLE:=10}" "${EVENT_AT:=5}" "${DURATION:=80}" "${CLEAN_AFTER:=62}"
+: "${SETTLE:=10}" "${EVENT_AT:=5}" "${DURATION:=130}" "${CLEAN_AFTER:=110}"
 harness --dns-name "$WIDEIP_NAME" --dns-server "$DNS_SERVER" --dns-port "$DNS_PORT" \
     --dns-cache on --expect-ip "$DC2_LOGIN_IP" --rate 5 \
     --chaos-api "$CHAOS_API" --tx-value "$TX_VALUE" \

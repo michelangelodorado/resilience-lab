@@ -6,7 +6,7 @@
   game start N        start scenario N (puts the lab into its broken state)
   game status         the alert, your hints used, and live service health
   game hint           next hint (costs points)
-  game check          run the proof test (takes about a minute)
+  game check          run the proof test (takes one to two minutes)
   game reset          put the lab back to how the scenario began
   game skip           give up on the scenario (0 points) and move on
   game score          your results
@@ -66,11 +66,11 @@ SCENARIOS = {
                   "are down, but the third is healthy, well rested and completely ignored. "
                   "Make the BIG-IP put it to work automatically."),
         "hints": [
-            "The standby member is healthy but never receives traffic. It is basically on a paid holiday. What decides when a lower-priority member joins?",
-            "Open the DC1 transfer pool. Check each member's priority group and the pool setting that "
-            "controls when lower priority groups are activated.",
-            "Set Priority Group Activation to 'Less than 1 available members' so the standby takes traffic "
-            "when no primary member is up.",
+            "The standby member is healthy but never receives traffic. It is basically on a paid holiday. Is it healthy, or is it also allowed to work?",
+            "Open the DC1 transfer pool and look at the state of each member, not only its health. "
+            "One member is not enabled.",
+            "Enable the standby member (10.1.20.8:8113). The pool's priority group activation already "
+            "brings it in when no primary member is up.",
         ],
     },
     3: {

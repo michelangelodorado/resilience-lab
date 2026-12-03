@@ -21,7 +21,7 @@ Roles: one presenter, one or two floor helpers (about 1 per 8 participants), one
 |------|---------|-------|
 | 0 to 10 | Welcome and story | You are the platform team of a bank. The business wants customers never to notice an outage. Show the architecture: two data centres, an LTM and a DNS BIG-IP in each. Explain scoring and hints. |
 | 10 to 20 | Warm-up | Participants open the **Service Desk** page on the client (it opens at login; or run `game web`), enter their name, and open the bank page and the BIG-IP web interface in other tabs. Make sure everyone has a unique name. |
-| 20 to 70 | S1 to S5 | About 10 minutes each (the game does not time anyone, so the facilitator keeps the pace). Floor helpers walk the room. Suggest `game skip` after about 12 minutes on one scenario. Most people will finish four. |
+| 20 to 70 | S1 to S5 | About 10 minutes each (the game does not time anyone, so the facilitator keeps the pace). Floor helpers walk the room. Suggest `game skip` after about 20 minutes on one scenario. Most people will finish four. |
 | 70 to 90 | Leaderboard and debrief | Announce the winners. Walk through the fixes (section 3). Map each to what F5 and NTT offer. Q&A. |
 
 **Network diagram:** tell participants about the **Attachments** panel (and the Network diagram link in the header) on the game page during the lab tour (10 to 20 minutes). It shows the client, both data centres, the networks and the backend members, with the network zones, BIG-IP devices and backend members.
@@ -46,11 +46,11 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 
 ### S2: Transfer backup never activates
 - **Story:** "Two transfer servers are down. The third is healthy and idle."
-- **What is broken:** `dc1_transfer_pool` has priority groups (a, b at 10, c at 5) but `min-active-members` is 0, so priority group activation is off.
-- **Expected fix:** set Priority Group Activation to "Less than 1 available members".
-  - tmsh: `modify ltm pool dc1_transfer_pool min-active-members 1`
-- **Other passes:** giving all members the same priority also passes, as the standby then joins normal load balancing (the check only needs requests to succeed from c). [VERIFY] against the check's wording in the dry run.
-- **Common mistakes:** raising or lowering priorities without changing activation; setting min-active-members to 2 or 3 (the standby activates too early, which is harmless for the check but worth discussing).
+- **What is broken:** the warm standby member (`10.1.20.8:8113`) in `dc1_transfer_pool` is disabled (session user-disabled), so when the two primaries (priority 10) go down there is nothing left to serve. The pool keeps `min-active-members 1`, which is correct.
+- **Expected fix:** enable the standby member.
+  - tmsh: `modify ltm pool dc1_transfer_pool members modify { 10.1.20.8:8113 { session user-enabled } }`
+- **Other passes:** none needed. Changing priorities or `min-active-members` does not help while the member is disabled. A participant who sets `min-active-members` to 0 will see the standby join normal load balancing once it is enabled, because on BIG-IP a value of 0 turns priority groups off (found on a real VE).
+- **Common mistakes:** changing priority groups or activation first; checking only the green health status and not the enabled or disabled state.
 - **Debrief hook:** warm standby capacity and what "available" means; how it maps to DR design.
 
 ### S3: PQC rollout breaks some clients

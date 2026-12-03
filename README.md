@@ -88,7 +88,7 @@ The two "DCs" share the same networks to keep the UDF networking simple. They ar
 
 ## What the healthy baseline does
 
-- **LTM:** HTTP `/health` monitor on every pool. Login pool is three active members. Transfer pool has a, b as primary (priority 10) and c as warm standby (priority 5) with `min-active-members 1`. The login VIP is HTTPS with a client SSL profile using a PQC-ready cipher group (hybrid ML-KEM first, classical groups kept as fallback).
+- **LTM:** HTTP `/health` monitor on every pool. Login pool is three active members. Transfer pool has a, b as primary (priority 10) and c as warm standby (priority 5) with `min-active-members 1`. The login VIP is HTTPS with a client SSL profile using a PQC-ready cipher group (one cipher rule per TLS version: hybrid ML-KEM first for TLS 1.3, classical groups only for TLS 1.2).
 - **DNS:** a sync group between the two DNS devices. Wide IPs `login.f9f.com` and `transfer.f9f.com` use Global Availability: DC1 pool first, DC2 pool as backup, TTL 30.
 - **App host:** healthy members answer 200 on `/health` and on any other path.
 
@@ -153,7 +153,7 @@ Run from the client VM. Each scenario folder (`scenarios/s1`, `scenarios/s2`) ha
 | `reset.sh` | Known-good config and all backend members healthy. |
 
 - **S1 (login gray failure):** `break.sh` swaps the login pool's monitor to plain TCP and hangs `dc1-login-b`. `check.sh` hangs `dc1-login-c` mid-stream (so removing member b by hand does not pass) and requires zero failures after the monitor timeout plus 5 seconds.
-- **S2 (transfer backup never activates):** `break.sh` sets `minActiveMembers` to 0 and takes down transfer members a and b. `check.sh` takes a and b down mid-stream and requires that, after detection, every successful request is served by standby member c.
+- **S2 (transfer backup never activates):** `break.sh` disables the standby member c (session user-disabled) and takes down transfer members a and b. Fix: enable member c. (On a real BIG-IP, `min-active-members 0` turns priority groups off, so it is not a way to break the failover.) `check.sh` takes a and b down mid-stream and requires that, after detection, every successful request is served by standby member c.
 
 - **S4 (wide IP has no DC2 pool):** `break.sh` removes the DC2 pool from the `login.f9f.com` wide IP and takes DC1 login down. `check.sh` takes DC1 login down mid-stream and requires DNS to answer with the DC2 login VIP after the detection window. The check queries DNS directly with no resolver cache, so it isolates "does DNS know about DC2" from the TTL scenario.
 - **S5 (failover takes minutes):** `break.sh` sets a TTL of 3600 on the two login GSLB pools and takes DC1 login down. `check.sh` models a customer's resolver that caches the DC1 answer for its TTL, takes DC1 login down, and requires the answer to become the DC2 VIP within detection (about 21 s) plus a 30 s TTL plus margin (62 s after the event).
@@ -216,4 +216,4 @@ The client VM setup and the facilitator guide.
 
 ## Checking a freshly built environment
 
-On the client VM, `check-lab` verifies the build (read-only, about a minute): reachability, the 12 backend members, BIG-IP versions, LTM and DNS objects, the customer data path, DNS answers, and the TLS clients. `check-lab --full` also runs every scenario cycle (break, check fails, fix, check passes) and leaves the environment healthy (about 12 minutes). `check-lab --only 3` runs one scenario. The report is saved to `/tmp/check-lab-report.txt`; the full detail is in `/tmp/check-lab.log`.
+On the client VM, `check-lab` verifies the build (read-only, about a minute): reachability, the 12 backend members, BIG-IP versions, LTM and DNS objects, the customer data path, DNS answers, and the TLS clients. `check-lab --full` also runs every scenario cycle (break, check fails, fix, check passes) and leaves the environment healthy (about 20 minutes). `check-lab --only 3` runs one scenario. The report is saved to `/tmp/check-lab-report.txt`; the full detail is in `/tmp/check-lab.log`.

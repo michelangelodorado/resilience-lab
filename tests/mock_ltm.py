@@ -53,6 +53,7 @@ ciphers = {"bank_pqc_tls13_rule": {"dhGroups": "X25519MLKEM768:X25519:P256:P384"
            "bank_pqc_tls12_rule": {"dhGroups": "X25519:P256:P384"}}
 cgroups = {"bank_pqc_group": {"allow": ["bank_pqc_tls13_rule", "bank_pqc_tls12_rule"]}}
 up, fail_since = {}, {}
+disabled = set()   # members set to session user-disabled (ports)
 rr = {name: itertools.count() for name in pools}
 for p in pools.values():
     for port, _ in p["members"]:
@@ -94,7 +95,7 @@ def choose(name):
         groups.setdefault(prio, []).append(port)
     candidates, minimum = [], pool["minActiveMembers"]
     for prio in sorted(groups, reverse=True):
-        candidates += [p for p in groups[prio] if up[p]]
+        candidates += [p for p in groups[prio] if up[p] and p not in disabled]
         if minimum == 0 or len(candidates) >= minimum:
             break
     if not candidates:
@@ -161,6 +162,11 @@ class RestHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def target(self):
+        base = "/mgmt/tm/ltm/pool/~Common~"
+        if self.path.startswith(base) and "/members/~Common~" in self.path:
+            pool, member = self.path[len(base):].split("/members/~Common~", 1)
+            if pool in pools:
+                return "member", member.split("?")[0]
         for prefix, (kind, store) in self.PREFIXES.items():
             if self.path.startswith(prefix):
                 name = self.path[len(prefix):].split("?")[0]
@@ -188,6 +194,10 @@ class RestHandler(BaseHTTPRequestHandler):
         if not kind:
             return self.reply(404, {"message": "not found"})
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if kind == "member":
+            port = int(name.rsplit(":", 1)[1])
+            (disabled.add if body.get("session") == "user-disabled" else disabled.discard)(port)
+            return self.reply(200, {"name": name, "session": body.get("session", "monitor-enabled")})
         if kind == "ltm":
             for key in ("monitor", "minActiveMembers"):
                 if key in body:
