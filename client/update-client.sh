@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Refresh the installed copy of the lab on the client after a `git pull`:
+#   sudo ./client/update-client.sh
+# Copies game/, scenarios/ and check-lab into /opt/resilience-lab (what the `game` and `check-lab`
+# commands run). Does not touch the scoreboard settings or reinstall anything.
+set -e
+LAB_DIR=/opt/resilience-lab
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+[ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
+[ -d "$LAB_DIR" ] || { echo "$LAB_DIR not found: run client/setup-client.sh first"; exit 1; }
+rm -rf "$LAB_DIR/game" "$LAB_DIR/scenarios"
+cp -r "$HERE/game" "$HERE/scenarios" "$LAB_DIR/"
+cp "$HERE/client/check-lab.sh" "$LAB_DIR/check-lab.sh"; chmod +x "$LAB_DIR/check-lab.sh"
+ln -sf "$LAB_DIR/check-lab.sh" /usr/local/bin/check-lab
+ln -sf "$LAB_DIR/game/game.py" /usr/local/bin/game
+echo "updated $LAB_DIR from $HERE ($(cd "$HERE" && git log --oneline 2>/dev/null | head -1))"

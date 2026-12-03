@@ -217,3 +217,5 @@ The client VM setup and the facilitator guide.
 ## Checking a freshly built environment
 
 On the client VM, `check-lab` verifies the build (read-only, about a minute): reachability, the 12 backend members, BIG-IP versions, LTM and DNS objects, the customer data path, DNS answers, and the TLS clients. `check-lab --full` also runs every scenario cycle (break, check fails, fix, check passes) and leaves the environment healthy (about 20 minutes). `check-lab --only 3` runs one scenario. The report is saved to `/tmp/check-lab-report.txt`; the full detail is in `/tmp/check-lab.log`.
+
+After a `git pull` on the client, run `sudo ./client/update-client.sh` so the `game` and `check-lab` commands use the new scripts (they run from a copy in `/opt/resilience-lab`, which `git pull` does not change).
