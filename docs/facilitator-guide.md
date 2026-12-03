@@ -57,12 +57,12 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 - **Story:** "Security enabled quantum-safe TLS on login. The mobile app is happy, but browsers and older clients can no longer log in."
 - **What is broken:** both cipher rules in `bank_pqc_group` offer only `X25519MLKEM768`: the TLS 1.3 rule `bank_pqc_tls13_rule` (classical TLS 1.3 clients cannot connect) and the TLS 1.2 rule `bank_pqc_tls12_rule` (a hybrid group cannot be used with TLS 1.2, so TLS 1.2 clients fail with `wrong curve`).
 - **Expected fix (two edits):**
-  - tmsh: `modify ltm cipher rule bank_pqc_tls13_rule dh-groups X25519MLKEM768:X25519:P256:P384` (ML-KEM stays first)
+  - tmsh: `modify ltm cipher rule bank_pqc_tls13_rule dh-groups X25519:X25519MLKEM768:P256:P384` (classical first: see the known bug below; browsers and the mobile app still negotiate ML-KEM)
   - tmsh: `modify ltm cipher rule bank_pqc_tls12_rule dh-groups X25519:P256:P384`
 - **Do not edit the group's membership while testing:** changing which rules a cipher group contains, in place, proved unreliable on BIG-IP 17.5.1.3 (a group got stuck serving a stale cipher list and only a brand-new group recovered it). The scenario only edits the rules' `dh-groups`, which applies live. If a participant removes or re-adds a rule in the group and the check misbehaves, create a fresh group with both rules and point the client SSL profile at it.
 - **Check:** four client types, all must connect: the mobile app (ML-KEM only, must negotiate `X25519MLKEM768`), a current browser (offers ML-KEM and X25519, must also negotiate `X25519MLKEM768`), an older browser (TLS 1.3, classical) and an older client (TLS 1.2). Removing PQC fixes the old clients but fails the check, which is the point.
 - **How participants test:** in the browser on the client VM, not with `curl`. The stock `curl` there cannot do post-quantum key exchange, so it would show a working login over classical TLS and mislead. They open the login page (`https://10.1.10.111/login`) in a current Chrome (131 or later) and read the key exchange in DevTools, Security tab, Connection (it should say X25519MLKEM768). The ticket's Check does the full proof with OpenSSL 3.5.
-- **Say in the room:** hybrid PQC key exchange only exists in TLS 1.3. TLS 1.2 clients can never use it, so they need a rule of their own. This was found on a real BIG-IP 17.5.1.3: the first group in a cipher rule's `dh-groups` list is the one used, so one rule with `X25519MLKEM768` first breaks TLS 1.2 clients (they see `wrong curve`), and a classical group first stops browsers from getting ML-KEM. Splitting the cipher group into one rule per TLS version gives both. `DEFAULT` alone fixes old clients but loses PQC (it does not include ML-KEM).
+- **Say in the room:** hybrid PQC key exchange only exists in TLS 1.3. TLS 1.2 clients can never use it, so they need a rule of their own. This is BIG-IP bug 2064505 (17.5.1.x, fixed in 21.0.0): if a cipher rule lists a hybrid group before the classical ones, TLS 1.2 handshakes fail with `wrong curve`. Listing `X25519` first avoids it, and clients that offer ML-KEM still negotiate it (measured on 17.5.1.3: the server honours the client's preferred group). A participant who fixes the TLS 1.3 rule but leaves `X25519MLKEM768` first will still see TLS 1.2 fail: that is the lesson. `DEFAULT` alone fixes old clients but loses PQC (it does not include ML-KEM).
 - **Debrief hook:** PQC migration as a phased rollout; crypto agility; the F5 PQC story for FSI regulators.
 
 ### S4: Wide IP has no DC2 pool
@@ -122,6 +122,6 @@ Finish with the revenue-lost figures shown by `game check` to make the business 
 - The Ubuntu 20.04 client is past standard support; confirm it is acceptable.
 
 
-### Cipher group order (S3)
+### Cipher group notes (S3)
 
-If a cipher group is ever recreated, add `bank_pqc_tls12_rule` before `bank_pqc_tls13_rule`: `tmsh create ltm cipher group bank_pqc_group allow add { bank_pqc_tls12_rule bank_pqc_tls13_rule }`. The BIG-IP takes the TLS 1.2 key-exchange group from the first rule in the group; with the TLS 1.3 rule first, TLS 1.2 clients fail with `wrong curve` (hybrid group) even on a healthy config. `tmsh list` prints the rules alphabetically, so the order is not visible there.
+If a cipher group is ever recreated, add `bank_pqc_tls12_rule` before `bank_pqc_tls13_rule`: `tmsh create ltm cipher group bank_pqc_group allow add { bank_pqc_tls12_rule bank_pqc_tls13_rule }`. Rule order in the group is harmless but kept consistent. The decisive setting is the order of groups inside each rule (classical before hybrid).

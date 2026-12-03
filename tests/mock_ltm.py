@@ -49,7 +49,7 @@ gpools = {
 wideips = {
     "login.f9f.com": [{"name": "dc1_login_gpool", "order": 0}, {"name": "dc2_login_gpool", "order": 1}],
 }
-ciphers = {"bank_pqc_tls13_rule": {"dhGroups": "X25519MLKEM768:X25519:P256:P384"},
+ciphers = {"bank_pqc_tls13_rule": {"dhGroups": "X25519:X25519MLKEM768:P256:P384"},
            "bank_pqc_tls12_rule": {"dhGroups": "X25519:P256:P384"}}
 cgroups = {"bank_pqc_group": {"allow": ["bank_pqc_tls12_rule", "bank_pqc_tls13_rule"]}}
 up, fail_since = {}, {}
@@ -265,8 +265,8 @@ def tls_listener():
                 return not ciphers[rule]["dhGroups"].split(":")[0].upper().startswith("X25519MLKEM")
             if tls13:   # a classical TLS 1.3 client needs a classical group in the TLS 1.3 rule
                 ok = any(not g.upper().startswith("X25519MLKEM") for g in ciphers["bank_pqc_tls13_rule"]["dhGroups"].split(":"))
-            else:       # TLS 1.2 cannot use a hybrid group: the first group of the TLS 1.2 rule must be classical
-                ok = classical_first("bank_pqc_tls12_rule")
+            else:       # BIG-IP bug 2064505 (17.5.1.x): TLS 1.2 fails if a hybrid group is listed first in a rule
+                ok = classical_first("bank_pqc_tls12_rule") and classical_first("bank_pqc_tls13_rule")
             if not ok:
                 conn.close()
                 return

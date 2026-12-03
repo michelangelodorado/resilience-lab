@@ -113,7 +113,7 @@ Any failure here is the dry run doing its job: the most likely causes are in the
 ## 6. Things most likely to need changes on the first run
 - `net vlan` / `net self` syntax and the data interface name.
 - `tmsh create sys crypto key ... gen-certificate` flags and the `.crt` / `.key` names the client SSL profile uses.
-- `ltm cipher rule` properties (`cipher`, `dh-groups`, `signature-algorithms`) and the string `X25519MLKEM768:X25519:P256:P384`.
+- `ltm cipher rule` properties (`cipher`, `dh-groups`, `signature-algorithms`) and the string `X25519:X25519MLKEM768:P256:P384`.
 - `ltm cipher group` rule syntax and the `cipher-group` plus `ciphers none` combination.
 - `min-active-members` as the priority group activation setting.
 - GTM server / virtual server syntax, pool member naming `server:vs`, `pool-lb-mode global-availability` with `order`, and pool `ttl`.
