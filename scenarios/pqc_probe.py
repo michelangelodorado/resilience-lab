@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """S3 probe: three kinds of TLS client against the login VIP.
 
-  pqc        openssl s_client offering only X25519MLKEM768 (needs OpenSSL >= 3.5)
-  classical  Python ssl, TLS 1.3 only, no PQC groups offered
-  legacy     Python ssl, TLS 1.2 only
+  pqc        openssl s_client offering only X25519MLKEM768 (needs OpenSSL >= 3.5): the mobile app
+  browser    openssl s_client offering X25519MLKEM768 and X25519: a current browser
+  classical  Python ssl, TLS 1.3 only, no PQC groups offered: an older browser
+  legacy     Python ssl, TLS 1.2 only: an older client
 
-Pass = every client type completes a handshake in every round, and the pqc
-client really negotiated an ML-KEM group (not a silent classical fallback).
+Pass = every client type completes a handshake in every round, and the pqc and
+browser clients really negotiated an ML-KEM group (not a silent classical fallback).
 Prints one JSON line. Exit 0 pass, 1 fail.
 """
 import argparse, json, os, re, shutil, socket, ssl, subprocess, sys, time
@@ -25,9 +26,9 @@ def py_handshake(host, port, version, timeout):
         return False, type(e).__name__
 
 
-def pqc_handshake(openssl, host, port, timeout):
+def pqc_handshake(openssl, host, port, timeout, groups="X25519MLKEM768"):
     cmd = [openssl, "s_client", "-connect", f"{host}:{port}", "-tls1_3",
-           "-groups", "X25519MLKEM768", "-servername", "login.f9f.com", "-brief"]
+           "-groups", groups, "-servername", "login.f9f.com", "-brief"]
     try:
         p = subprocess.run(cmd, input=b"", capture_output=True, timeout=timeout)
     except Exception as e:
@@ -52,13 +53,17 @@ def main():
         print(json.dumps({"pass": False, "total": 0, "failed": 0, "reason": "openssl 3.5+ not found on this client: set OPENSSL"}))
         return 1
 
-    res = {"pqc": 0, "classical": 0, "legacy": 0}
+    res = {"pqc": 0, "browser": 0, "classical": 0, "legacy": 0}
     groups, errors = set(), set()
     for i in range(a.rounds):
         ok, g, err = pqc_handshake(a.openssl, a.host, a.port, a.timeout)
         res["pqc"] += ok
         if g: groups.add(g)
         if not ok: errors.add("pqc:" + (err or "no_mlkem"))
+        ok, g, err = pqc_handshake(a.openssl, a.host, a.port, a.timeout, "X25519MLKEM768:X25519")
+        res["browser"] += ok
+        if g: groups.add(g)
+        if not ok: errors.add("browser:" + (err or ("negotiated_" + g if g else "no_group")))
         ok, v = py_handshake(a.host, a.port, ssl.TLSVersion.TLSv1_3, a.timeout)
         res["classical"] += ok
         if not ok: errors.add("classical:" + v)
@@ -69,10 +74,10 @@ def main():
             time.sleep(a.interval)
 
     passed = all(n == a.rounds for n in res.values())
-    names = {"pqc": "mobile app (post-quantum)", "classical": "modern browsers (TLS 1.3)",
-             "legacy": "older clients (TLS 1.2)"}
+    names = {"pqc": "mobile app (post-quantum)", "browser": "current browsers (post-quantum)",
+             "classical": "older browsers (TLS 1.3)", "legacy": "older clients (TLS 1.2)"}
     bad = [names[k] for k, n in res.items() if n != a.rounds]
-    total = 3 * a.rounds
+    total = 4 * a.rounds
     out = {"pass": passed, "total": total, "failed": total - sum(res.values()),
            "revenue_lost": 0, "ok": res, "pqc_groups": sorted(groups), "errors": sorted(errors)}
     if not passed:

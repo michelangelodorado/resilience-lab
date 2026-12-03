@@ -141,11 +141,18 @@ for v in (j or {}).get('items', []):
     print(v.get('name'), v.get('destination', '').split('/')[-1], v.get('pool', '').split('/')[-1])
 ")"
     echo "$vs" | grep -q ":443" && echo "$vs" | grep -q ":80" && pass "dc$n-ltm: virtual servers: $(echo "$vs" | tr '\n' ';')" || fail "dc$n-ltm: expected a :443 and a :80 virtual server" "$(echo "$vs" | tr '\n' ';')"
-    rest_get "$H" "ltm/cipher/rule/~Common~bank_pqc_rule"
+    for rule in bank_pqc_tls13_rule bank_pqc_tls12_rule; do
+        rest_get "$H" "ltm/cipher/rule/~Common~$rule"
+        if [ "$CODE" = "200" ]; then
+            dh="$(py "print(j.get('dhGroups', 'MISSING'))")"
+            if [ "$dh" = "MISSING" ]; then fail "dc$n-ltm: cipher rule $rule has no dhGroups property" "The S3 scripts patch dhGroups. Property names seen: $(py "print(','.join(sorted(j)))")"; else pass "dc$n-ltm: cipher rule $rule dhGroups = $dh"; fi
+        else warn "dc$n-ltm: cipher rule $rule not found (HTTP $CODE)" "Needed for scenario 3. Re-apply the BIG-IP config (see the setup guide)."; fi
+    done
+    rest_get "$H" "ltm/cipher/group/~Common~bank_pqc_group"
     if [ "$CODE" = "200" ]; then
-        dh="$(py "print(j.get('dhGroups', 'MISSING'))")"
-        if [ "$dh" = "MISSING" ]; then fail "dc$n-ltm: cipher rule bank_pqc_rule has no dhGroups property" "The S3 scripts patch dhGroups. Property names seen: $(py "print(','.join(sorted(j)))")"; else pass "dc$n-ltm: cipher rule bank_pqc_rule dhGroups = $dh"; fi
-    else warn "dc$n-ltm: cipher rule bank_pqc_rule not found (HTTP $CODE)" "Needed on dc1-ltm for scenario 3."; fi
+        al="$(py "print(','.join(sorted(a.get('name', '') for a in (j or {}).get('allow', []))))")"
+        [ "$al" = "bank_pqc_tls12_rule,bank_pqc_tls13_rule" ] && pass "dc$n-ltm: cipher group bank_pqc_group allows both rules" || warn "dc$n-ltm: cipher group bank_pqc_group allows: ${al:-nothing}" "Healthy state has bank_pqc_tls13_rule and bank_pqc_tls12_rule."
+    else warn "dc$n-ltm: cipher group bank_pqc_group not found (HTTP $CODE)"; fi
 done
 
 # ---------------------------------------------------------------- 5. DNS config
@@ -216,7 +223,7 @@ head_ "8. TLS clients (scenario 3 probe on the healthy environment)"
 if [ -x "$OPENSSL" ] && "$OPENSSL" list -kem-algorithms 2>/dev/null | grep -qi mlkem; then
     out="$(OPENSSL="$OPENSSL" ROUNDS=2 python3 "$ROOT/scenarios/pqc_probe.py" --host "${DC1_LOGIN_HOST:-10.1.10.111}" --port "${DC1_LOGIN_PORT:-443}" 2>>"$LOG")"; rc=$?
     log "pqc probe: $out"
-    if [ $rc = 0 ]; then pass "post-quantum, TLS 1.3 and TLS 1.2 clients all connect: $(echo "$out" | head -c 160)"; else fail "TLS probe failed on the healthy environment" "$(echo "$out" | head -c 300)"; fi
+    if [ $rc = 0 ]; then pass "mobile app and current browsers get post-quantum; older TLS 1.3 and TLS 1.2 clients connect: $(echo "$out" | head -c 160)"; else fail "TLS probe failed on the healthy environment" "$(echo "$out" | head -c 300)"; fi
 else
     warn "OpenSSL 3.5 with ML-KEM not found at $OPENSSL" "Run client/setup-client.sh, or set OPENSSL=/path/to/openssl."
 fi

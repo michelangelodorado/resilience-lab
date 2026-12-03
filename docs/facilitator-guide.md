@@ -55,14 +55,14 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 
 ### S3: PQC rollout breaks some clients
 - **Story:** "Security enabled quantum-safe TLS on login. The mobile app is happy, but browsers and older clients can no longer log in."
-- **What is broken:** the cipher rule `bank_pqc_rule` lists only the `X25519MLKEM768` group.
-- **Expected fix:** classical group first, PQC group still in the list, other classical groups as fallback: `X25519:X25519MLKEM768:P256:P384`.
-  - tmsh: `modify ltm cipher rule bank_pqc_rule dh-groups X25519:X25519MLKEM768:P256:P384` [VERIFY]
-- **Check:** a PQC client (OpenSSL 3.5) must negotiate ML-KEM, and a classical TLS 1.3 client and a TLS 1.2 client must connect. Removing PQC fixes the old clients but fails the check, which is the point.
+- **What is broken:** the TLS 1.3 rule `bank_pqc_tls13_rule` offers only `X25519MLKEM768`, and the cipher group `bank_pqc_group` no longer contains the TLS 1.2 rule `bank_pqc_tls12_rule`.
+- **Expected fix (two steps):**
+  - tmsh: `modify ltm cipher rule bank_pqc_tls13_rule dh-groups X25519MLKEM768:X25519:P256:P384` (ML-KEM stays first)
+  - tmsh: `modify ltm cipher group bank_pqc_group allow add { bank_pqc_tls12_rule }`
+- **Check:** four client types, all must connect: the mobile app (ML-KEM only, must negotiate `X25519MLKEM768`), a current browser (offers ML-KEM and X25519, must also negotiate `X25519MLKEM768`), an older browser (TLS 1.3, classical) and an older client (TLS 1.2). Removing PQC fixes the old clients but fails the check, which is the point.
 - **How participants test:** in the browser on the client VM, not with `curl`. The stock `curl` there cannot do post-quantum key exchange, so it would show a working login over classical TLS and mislead. They open the login page (`https://10.1.10.111/login`) in a current Chrome (131 or later) and read the key exchange in DevTools, Security tab, Connection (it should say X25519MLKEM768). The ticket's Check does the full proof with OpenSSL 3.5.
-- **Say in the room:** hybrid PQC key exchange only exists in TLS 1.3. TLS 1.2 clients can never use it, so a fallback is not optional during the transition. On BIG-IP 17.5.1.3 the order of the `dh-groups` list matters: TLS 1.2 uses the first entry, so putting `X25519MLKEM768` first breaks old clients even with classical groups after it (the client sees `wrong curve`). `DEFAULT` alone fixes old clients but loses PQC (it does not include ML-KEM). Tested on a real VE with `scenarios/tune_pqc.sh`.
-- **Known limit:** with a classical group first, a client that offers both X25519 and X25519MLKEM768 (a normal browser) may negotiate classical, because the server's order is used. The check models the mobile app, which offers ML-KEM only.
-- **Caveat:** S3 was tested only with a stand-in client. The first real-BIG-IP run may need changes to the REST property name, the group string, or the client output parsing.
+- **Say in the room:** hybrid PQC key exchange only exists in TLS 1.3. TLS 1.2 clients can never use it, so they need a rule of their own. This was found on a real BIG-IP 17.5.1.3: the first group in a cipher rule's `dh-groups` list is the one used, so one rule with `X25519MLKEM768` first breaks TLS 1.2 clients (they see `wrong curve`), and a classical group first stops browsers from getting ML-KEM. Splitting the cipher group into one rule per TLS version gives both. `DEFAULT` alone fixes old clients but loses PQC (it does not include ML-KEM).
+- **Caveat:** the REST body for the cipher group (`allow` with name and partition) was written from the documentation. It is checked the first time `check-lab --full` runs.
 - **Debrief hook:** PQC migration as a phased rollout; crypto agility; the F5 PQC story for FSI regulators.
 
 ### S4: Wide IP has no DC2 pool

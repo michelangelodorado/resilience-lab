@@ -81,15 +81,15 @@ SCENARIOS = {
                   "at all. Keep the mobile app quantum-safe and bring every other customer back. "
                   "Open the login page in your browser to see what customers see."),
         "hints": [
-            "Not every customer's client speaks post-quantum key exchange yet, and the future is not very patient. What does the server offer them instead?",
-            "Open the client SSL profile on the DC1 login VIP and follow it to its cipher group and cipher rule. "
-            "Look at the key exchange (DH) groups the rule allows.",
-            "The order of the groups matters: older clients only ever use the first group in the list. "
-            "Put a classical group first and keep X25519MLKEM768 in the list for the mobile app, "
-            "for example X25519:X25519MLKEM768:P256:P384.",
+            "Look at who cannot connect: older browsers on TLS 1.3 and older clients on TLS 1.2, while the mobile app and "
+            "current browsers are fine. Different TLS versions can need different settings.",
+            "Open the client SSL profile on the DC1 login VIP and follow it to its cipher group. "
+            "Which cipher rules does the group allow, and which key exchange (DH) groups does the TLS 1.3 rule offer?",
+            "Keep X25519MLKEM768 first in the TLS 1.3 rule and add classical groups after it (for example "
+            "X25519MLKEM768:X25519:P256:P384). Then add the TLS 1.2 rule, bank_pqc_tls12_rule, back to the cipher group.",
         ],
         "static": True,
-        "intro": "Connecting as a mobile app, a modern browser and an older client.",
+        "intro": "Connecting as the mobile app, a current browser, an older browser and an older client.",
     },
     4: {
         "dir": "s4",

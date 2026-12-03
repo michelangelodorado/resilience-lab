@@ -49,7 +49,9 @@ gpools = {
 wideips = {
     "login.f9f.com": [{"name": "dc1_login_gpool", "order": 0}, {"name": "dc2_login_gpool", "order": 1}],
 }
-ciphers = {"bank_pqc_rule": {"dhGroups": "X25519:X25519MLKEM768:P256:P384"}}
+ciphers = {"bank_pqc_tls13_rule": {"dhGroups": "X25519MLKEM768:X25519:P256:P384"},
+           "bank_pqc_tls12_rule": {"dhGroups": "X25519:P256:P384"}}
+cgroups = {"bank_pqc_group": {"allow": ["bank_pqc_tls13_rule", "bank_pqc_tls12_rule"]}}
 up, fail_since = {}, {}
 rr = {name: itertools.count() for name in pools}
 for p in pools.values():
@@ -142,6 +144,7 @@ class RestHandler(BaseHTTPRequestHandler):
     PREFIXES = {
         "/mgmt/tm/ltm/pool/~Common~": ("ltm", pools),
         "/mgmt/tm/ltm/cipher/rule/~Common~": ("cipher", ciphers),
+        "/mgmt/tm/ltm/cipher/group/~Common~": ("cgroup", cgroups),
         "/mgmt/tm/gtm/pool/a/~Common~": ("gpool", gpools),
         "/mgmt/tm/gtm/wideip/a/~Common~": ("wideip", wideips),
     }
@@ -174,6 +177,8 @@ class RestHandler(BaseHTTPRequestHandler):
             return self.reply(200, {"name": name, "monitor": p["monitor"], "minActiveMembers": p["minActiveMembers"]})
         if kind == "cipher":
             return self.reply(200, {"name": name, "dhGroups": ciphers[name]["dhGroups"]})
+        if kind == "cgroup":
+            return self.reply(200, {"name": name, "allow": [{"name": n, "partition": "Common"} for n in cgroups[name]["allow"]]})
         if kind == "gpool":
             return self.reply(200, {"name": name, "ttl": gpools[name]["ttl"]})
         return self.reply(200, {"name": name, "pools": wideips[name]})
@@ -189,6 +194,8 @@ class RestHandler(BaseHTTPRequestHandler):
                     pools[name][key] = body[key]
         elif kind == "cipher" and "dhGroups" in body:
             ciphers[name]["dhGroups"] = body["dhGroups"]
+        elif kind == "cgroup" and "allow" in body:
+            cgroups[name]["allow"] = [a["name"] for a in body["allow"]]
         elif kind == "gpool" and "ttl" in body:
             gpools[name]["ttl"] = int(body["ttl"])
         elif kind == "wideip" and "pools" in body:
@@ -220,8 +227,9 @@ def dns_loop(sock):
 
 
 def tls_listener():
-    """Models the DC1 login VIP's key exchange: classical clients are refused unless the
-    rule still lists DEFAULT (classical) groups. Logic stand-in, not real TLS group negotiation."""
+    """Models the DC1 login VIP's cipher group: a TLS 1.2 client needs the TLS 1.2 rule in the group,
+    a TLS 1.3 client without ML-KEM needs a classical group in the TLS 1.3 rule. The client's TLS version
+    is read from its ClientHello. Logic stand-in, not real TLS group negotiation."""
     d = tempfile.mkdtemp()
     subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
                     "-subj", "/CN=login.f9f.com", "-keyout", d + "/k", "-out", d + "/c"],
@@ -235,10 +243,18 @@ def tls_listener():
 
     def handle(conn):
         try:
-            if ciphers["bank_pqc_rule"]["dhGroups"].split(":")[0].upper().startswith("X25519MLKEM"):  # real BIG-IP: first group is used for TLS 1.2
+            conn.settimeout(5)
+            hello = conn.recv(4096, socket.MSG_PEEK)
+            tls13 = b"\x00\x2b" in hello and b"\x03\x04" in hello  # supported_versions offers TLS 1.3
+            allow = cgroups["bank_pqc_group"]["allow"]
+            groups = ciphers["bank_pqc_tls13_rule"]["dhGroups"].split(":")
+            if tls13:
+                ok = "bank_pqc_tls13_rule" in allow and any(not g.upper().startswith("X25519MLKEM") for g in groups)
+            else:
+                ok = "bank_pqc_tls12_rule" in allow
+            if not ok:
                 conn.close()
                 return
-            conn.settimeout(5)
             ctx.wrap_socket(conn, server_side=True).close()
         except Exception:
             pass

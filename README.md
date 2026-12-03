@@ -133,7 +133,7 @@ These are the details I'm least sure of. Fix them once, here, and re-run the gen
 
 - `net vlan` / `net self` syntax and the data interface name for the UDF VE image.
 - `tmsh create sys crypto key ... gen-certificate` flags, and the resulting `.crt` / `.key` file names used by the client SSL profile.
-- `ltm cipher rule` properties (`cipher`, `dh-groups`, `signature-algorithms`) and the `X25519:X25519MLKEM768:P256:P384` string. The hybrid group needs 17.5.1+.
+- `ltm cipher rule` properties (`cipher`, `dh-groups`, `signature-algorithms`) and the `X25519MLKEM768:X25519:P256:P384` string. The hybrid group needs 17.5.1+.
 - `ltm cipher group ... allow { rule { } }` and the combination `cipher-group` with `ciphers none`.
 - Pool `min-active-members` as the "priority group activation" setting.
 - GTM: server/virtual-server syntax with `virtual-server-discovery disabled`, pool member naming `server:vs`, `pool-lb-mode global-availability` with `order`, and `ttl` on the pool.
@@ -210,8 +210,8 @@ Player progress is stored in `~/.game/state.json` (override with `GAME_STATE`).
 The client VM setup and the facilitator guide.
 
 ## S3 (PQC) notes
-- Break: the `bank_pqc_rule` cipher rule on dc1-ltm is set to `dh-groups X25519MLKEM768` only, so classical TLS 1.3 and TLS 1.2 clients fail. Fix: `X25519:X25519MLKEM768:P256:P384`.
-- Check (`scenarios/pqc_probe.py`): three client types connect to the login VIP: `openssl s_client -groups X25519MLKEM768` (must negotiate ML-KEM), Python TLS 1.3 and Python TLS 1.2. The client VM needs **OpenSSL 3.5 or newer**; point `OPENSSL` at it.
+- Break: the TLS 1.3 rule `bank_pqc_tls13_rule` on dc1-ltm is set to `dh-groups X25519MLKEM768` only, and the TLS 1.2 rule `bank_pqc_tls12_rule` is taken out of the cipher group `bank_pqc_group`. Older browsers (TLS 1.3 classical) and older clients (TLS 1.2) fail. Fix: `X25519MLKEM768:X25519:P256:P384` in the TLS 1.3 rule, and the TLS 1.2 rule back in the group. Found on a real VE: the first `dh-groups` entry is the one used, so a single rule cannot serve both ML-KEM browsers and TLS 1.2 clients.
+- Check (`scenarios/pqc_probe.py`): four client types connect to the login VIP: `openssl s_client -groups X25519MLKEM768` (the mobile app, must negotiate ML-KEM), `-groups X25519MLKEM768:X25519` (a current browser, must also negotiate ML-KEM), Python TLS 1.3 (older browser) and Python TLS 1.2 (older client). The client VM needs **OpenSSL 3.5 or newer**; point `OPENSSL` at it.
 - **Not verified against a real BIG-IP or real OpenSSL 3.5.** The tests use a mock TLS listener and a stand-in client (`tests/fake_openssl.py`), so they prove the script and scoring logic only. [VERIFY] the cipher rule property name over REST (`dhGroups`), that 17.5.1+ accepts the group string, and the `s_client` output line the probe parses.
 
 ## Checking a freshly built environment

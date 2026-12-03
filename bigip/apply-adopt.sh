@@ -29,6 +29,9 @@ if [[ "$ROLE" == *-ltm ]]; then
     tmsh list sys file ssl-cert login.f9f.com.crt >/dev/null || { echo "cert login.f9f.com.crt was not created"; exit 1; }
     echo "== loading $CONF"
     tmsh load sys config merge file "$CONF"
+    echo "== cipher group: one rule per TLS version"
+    tmsh modify ltm cipher group bank_pqc_group allow replace-all-with { bank_pqc_tls13_rule { } bank_pqc_tls12_rule { } }
+    if tmsh list ltm cipher rule bank_pqc_rule >/dev/null 2>&1; then tmsh delete ltm cipher rule bank_pqc_rule; fi
     if [ "$DC" = dc1 ]; then LIP=10.1.10.111; TIP=10.1.10.112; else LIP=10.1.10.121; TIP=10.1.10.122; fi
     echo "== virtual servers $LOGIN_VS ($LIP:443) and $TRANSFER_VS ($TIP:80)"
     if tmsh list ltm virtual "$LOGIN_VS" >/dev/null 2>&1; then
