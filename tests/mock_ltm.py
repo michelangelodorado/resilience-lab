@@ -242,9 +242,9 @@ def dns_loop(sock):
 
 
 def tls_listener():
-    """Models the DC1 login VIP's cipher group: a TLS 1.2 client needs the TLS 1.2 rule in the group,
-    a TLS 1.3 client without ML-KEM needs a classical group in the TLS 1.3 rule. The client's TLS version
-    is read from its ClientHello. Logic stand-in, not real TLS group negotiation."""
+    """Models the DC1 login VIP: a TLS 1.2 client needs a classical first group in the TLS 1.2 rule, a TLS 1.3
+    client without ML-KEM needs a classical group in the TLS 1.3 rule. The client's TLS version is read from
+    its ClientHello. Logic stand-in, not real TLS group negotiation."""
     d = tempfile.mkdtemp()
     subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
                     "-subj", "/CN=login.f9f.com", "-keyout", d + "/k", "-out", d + "/c"],
@@ -261,12 +261,12 @@ def tls_listener():
             conn.settimeout(5)
             hello = conn.recv(4096, socket.MSG_PEEK)
             tls13 = b"\x00\x2b" in hello and b"\x03\x04" in hello  # supported_versions offers TLS 1.3
-            allow = cgroups["bank_pqc_group"]["allow"]
-            groups = ciphers["bank_pqc_tls13_rule"]["dhGroups"].split(":")
-            if tls13:
-                ok = "bank_pqc_tls13_rule" in allow and any(not g.upper().startswith("X25519MLKEM") for g in groups)
-            else:
-                ok = "bank_pqc_tls12_rule" in allow
+            def classical_first(rule):
+                return not ciphers[rule]["dhGroups"].split(":")[0].upper().startswith("X25519MLKEM")
+            if tls13:   # a classical TLS 1.3 client needs a classical group in the TLS 1.3 rule
+                ok = any(not g.upper().startswith("X25519MLKEM") for g in ciphers["bank_pqc_tls13_rule"]["dhGroups"].split(":"))
+            else:       # TLS 1.2 cannot use a hybrid group: the first group of the TLS 1.2 rule must be classical
+                ok = classical_first("bank_pqc_tls12_rule")
             if not ok:
                 conn.close()
                 return

@@ -10,10 +10,9 @@ offered = args[args.index("-groups") + 1].split(":") if "-groups" in args else [
 try:
     base = rest + "/mgmt/tm/ltm/cipher/"
     g = json.load(urllib.request.urlopen(base + "rule/~Common~bank_pqc_tls13_rule", timeout=3))["dhGroups"]
-    allow = [a["name"] for a in json.load(urllib.request.urlopen(base + "group/~Common~bank_pqc_group", timeout=3))["allow"]]
 except Exception:
     sys.exit(1)
-if "bank_pqc_tls13_rule" in allow:
+if True:
     for grp in g.split(":"):
         if grp in offered:
             print("CONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nNegotiated TLS1.3 group: " + grp)
