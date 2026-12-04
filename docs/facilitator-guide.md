@@ -32,6 +32,8 @@ Scoring in one line for the room: 100 points per scenario, minus 10 / 20 / 30 fo
 
 ## 3. Scenario notes
 
+The tickets are written in the customer's voice, so participants see symptoms, not product terms. The headings below are the facilitator's names for them; the ticket titles are: S1 "Login fails or hangs every third time I try", S2 "I cannot send money, every transfer fails", S3 "Login works on my phone app but not on my laptop", S4 "I cannot reach online banking at all, is the bank closed?", S5 "The bank was down for ages before it came back".
+
 Each entry gives the story to tell, the expected fix, other fixes that also pass, and common mistakes.
 
 ### S1: Login gray failure
