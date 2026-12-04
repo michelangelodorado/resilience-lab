@@ -37,21 +37,21 @@ has() {
 }
 
 has "name accepted"                  "Hello, Tester"                $G name Tester
-has "start 1 shows the alert"        "ALERT: Customers report"      $G start 1
+has "start 1 shows the alert"        "ALERT: .I try to log in"      $G start 1
 has "status shows degraded login"    "Login +DEGRADED"              $G status
 has "hint 1"                         "Hint 1 of 3 \(costs 10"       $G hint
 has "hint 2"                         "Hint 2 of 3 \(costs 20"       $G hint
 has "check fails on broken lab"      "NOT YET"                      $G check
 bash scenarios/s1/fix.sh
 has "s1 check passes: 100 - 30 hints = 70" "Points: 70" $G check
-has "score table shows 70 for s1"   "Login gray failure +passed +70" $G score
-has "start 2"                        "ALERT: Fund transfers"        $G start 2
+has "score table shows 70 for s1"   "Login fails or hangs every third time I try +passed +70" $G score
+has "start 2"                        "ALERT: .I have tried to pay"        $G start 2
 bash scenarios/s2/fix.sh
 has "s2 check passes, no hints"      "Points: 100"                  $G check
 has "score table total"              "Total: 170 points"            $G score
 has "duplicate name refused (other player)" "already taken"     env GAME_STATE="$WORK/other.json" python3 "$ROOT/game/game.py" name Tester
 has "scoreboard rejects a missing token" "bad token"            curl -s -X POST -d '{}' http://127.0.0.1:18900/score
-has "start 4 shows the alert"        "ALERT: DC1 login is down"     $G start 4
+has "start 4 shows the alert"        "ALERT: .The login page for my bank"     $G start 4
 has "status shows the DNS answer"    "DNS answer for login.f9f.com" $G status
 has "skip scores zero"               "skipped \(0 points\)"         $G skip
 has "unavailable scenario refused"   "not available yet"            $G start 9

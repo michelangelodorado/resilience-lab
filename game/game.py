@@ -47,10 +47,12 @@ WIDEIP_NAME = os.environ.get("WIDEIP_NAME", "login.f9f.com")
 SCENARIOS = {
     1: {
         "dir": "s1",
-        "title": "Login gray failure",
-        "alert": ("Customers report that about one in three login attempts fails or hangs. "
-                  "The DC1 login pool shows every member green, which is the most suspicious thing in the building. "
-                  "Find out why, and fix the BIG-IP so failover happens automatically."),
+        "title": "Login fails or hangs every third time I try",
+        "alert": ("\"I try to log in to my account and about one time in three it just spins and never gets there. "
+                  "Press the button again and it works. Is your bank broken, or is it me?\" "
+                  "Customer Care sees the same thing across many customers, yet every monitoring light is green, "
+                  "which is the most suspicious thing in the building. Find out why, and make sure it is fixed "
+                  "for good, without anyone having to step in."),
         "hints": [
             "The pool says every member is up, but customers are failing. Somebody is lying, and it is not the customers. What exactly is the pool checking?",
             "Look at the monitor assigned to the DC1 login pool, then curl each member's /health URL "
@@ -61,10 +63,11 @@ SCENARIOS = {
     },
     2: {
         "dir": "s2",
-        "title": "Transfer backup never activates",
-        "alert": ("Fund transfers are failing completely at DC1. Two of the three transfer servers "
+        "title": "I cannot send money, every transfer fails",
+        "alert": ("\"I have tried to pay my landlord three times and every transfer ends in an error.\" "
+                  "Operations confirms transfers are failing completely. Two of the three transfer servers "
                   "are down, but the third is healthy, well rested and completely ignored. "
-                  "Make the BIG-IP put it to work automatically."),
+                  "Make sure customers are served by it automatically."),
         "hints": [
             "The standby member is healthy but never receives traffic. It is basically on a paid holiday. Is it healthy, or is it also allowed to work?",
             "Open the DC1 transfer pool and look at the state of each member, not only its health. "
@@ -75,11 +78,12 @@ SCENARIOS = {
     },
     3: {
         "dir": "s3",
-        "title": "PQC rollout breaks some clients",
-        "alert": ("Security enabled post-quantum key exchange on the DC1 login VIP, so the mobile app is now safe "
-                  "from computers that do not exist yet. Meanwhile, web browsers and older clients cannot log in "
-                  "at all. Keep the mobile app quantum-safe and bring every other customer back. "
-                  "Open the login page in your browser to see what customers see."),
+        "title": "Login works on my phone app but not on my laptop",
+        "alert": ("\"Since the security upgrade this week my phone app logs in fine, but on my laptop browser "
+                  "and my old tablet I only get a connection error.\" Information Security made the bank's login "
+                  "safe against computers that do not exist yet, and the phone app is delighted. Everybody else is locked out. "
+                  "Keep the phone app protected and bring every other customer back. "
+                  "Tip: open the login page in your browser to see what customers see."),
         "hints": [
             "Look at who cannot connect: older browsers on TLS 1.3 and older clients on TLS 1.2, while the mobile app and "
             "current browsers are fine. Different TLS versions can need different settings.",
@@ -93,10 +97,11 @@ SCENARIOS = {
     },
     4: {
         "dir": "s4",
-        "title": "Wide IP has no DC2 pool",
-        "alert": ("DC1 login is down, but DC2 is healthy and has been waiting by the phone. Customers using "
-                  "login.f9f.com are still sent to DC1, or get no answer at all. Make DNS send them to DC2 "
-                  "automatically."),
+        "title": "I cannot reach online banking at all, is the bank closed?",
+        "alert": ("\"The login page for my bank will not load. It has not loaded all morning.\" "
+                  "The first data centre has a problem, but the second is healthy and has been waiting by the phone. "
+                  "Customers who use login.f9f.com are still sent to the broken one, or get no answer at all. "
+                  "Make sure they are sent to the healthy one automatically."),
         "hints": [
             "DC2 is healthy, but DNS has never heard of it, as far as this name is concerned. What does DNS know about DC2?",
             "On the DNS device, open the wide IP login.f9f.com and look at which pools it contains and in "
@@ -107,8 +112,10 @@ SCENARIOS = {
     },
     5: {
         "dir": "s5",
-        "title": "Failover works but takes minutes",
-        "alert": ("DNS does switch to DC2 when DC1 login fails, but customers keep being sent to the dead DC1 for "
+        "title": "The bank was down for ages before it came back",
+        "alert": ("\"Your login was down for over an hour yesterday, and it still would not load even after "
+                  "your status page said you had switched to the other site.\" "
+                  "The switch to the second data centre does happen, but customers keep being sent to the dead one for "
                   "ages, like a satnav that insists the bridge is still there. Find out why and make the switch fast."),
         "hints": [
             "DNS itself switches to DC2. So why do customers keep going to DC1? Who else remembers the old "

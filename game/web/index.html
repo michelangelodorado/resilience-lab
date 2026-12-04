@@ -66,11 +66,11 @@ input{font:inherit;padding:8px 10px;border:1px solid #c5ccd6;border-radius:8px;w
 </div></div>
 <script>
 var S=null,H=null,msg="",picked=null,busy=false;
-var TK={1:{pri:1,svc:"Customer login (DC1)",from:"Customer Care, and one very loud tweet",impact:"About a third of customers cannot log in"},
- 2:{pri:0,svc:"Fund transfers (DC1)",from:"Payments Operations",impact:"Customers cannot move money. Money is not amused"},
- 3:{pri:1,svc:"Customer login (DC1, TLS)",from:"Information Security",impact:"Browsers and older clients cannot connect. The mobile app is fine and smug about it"},
- 4:{pri:0,svc:"Customer login (DNS)",from:"Network Operations",impact:"DC1 login is down and customers are not being sent to DC2"},
- 5:{pri:1,svc:"Customer login (DNS)",from:"Customer Care",impact:"Failover happens, eventually. Customers have noticed the eventually"}};
+var TK={1:{pri:1,svc:"Customer login (DC1)",from:"A customer, via Customer Care (and one very loud tweet)",impact:"About a third of customers cannot log in"},
+ 2:{pri:0,svc:"Fund transfers (DC1)",from:"A customer, via Payments Operations",impact:"Customers cannot move money. Money is not amused"},
+ 3:{pri:1,svc:"Customer login (DC1, security)",from:"A customer, via Information Security",impact:"Browsers and older clients cannot connect. The mobile app is fine and smug about it"},
+ 4:{pri:0,svc:"Customer login (both data centres)",from:"A customer, via Network Operations",impact:"DC1 login is down and customers are not being sent to DC2"},
+ 5:{pri:1,svc:"Customer login (both data centres)",from:"A customer, via Customer Care",impact:"Failover happens, eventually. Customers have noticed the eventually"}};
 function $(i){return document.getElementById(i)}
 function showMap(on){$("map").style.display=on?"flex":"none"}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")showMap(false)});
