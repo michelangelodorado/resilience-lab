@@ -16,7 +16,7 @@
   POST /reset                 facilitator (token): clears all scores, the progress feed and claimed names;
                               the timer is left alone. The admin page has a "Clear scores" button.
   POST /timer                 facilitator control (token): {"action": start|pause|resume|reset|add,
-                              "minutes": N}. Or open the page as /?admin=<token> for buttons.
+                              "minutes": N}. Or open the page as /?admin for buttons (it asks for the token; it is never put in the URL).
                               The countdown is only a clock for the room: it never affects scores.
 
 Environment:
@@ -186,7 +186,7 @@ tr:last-child td{border-bottom:0}tbody tr:hover td{background:#111}
 <div class=stat><span>Current leader</span><b id=lead class=leadname>&ndash;</b><em id=leadsub>No points yet</em></div>
 <div class=stat><span>Players</span><b id=s1>0</b><em>in the room</em></div>
 <div class=stat><span>Working on it now</span><b id=s3>0</b><em>scenarios in progress</em></div></div>
-<div class=admin id=adm style="display:none"><span>Timer</span><input id=mins type=number min=1 value=90> min
+<div class=admin id=adm style="display:none"><input id=tok type=password placeholder="Admin token" autocomplete=off style="width:140px"><span>Timer</span><input id=mins type=number min=1 value=90> min
 <button onclick="tc('start')">Start</button><button onclick="tc('pause')">Pause</button><button onclick="tc('resume')">Resume</button><button onclick="tc('add',5)">+5</button><button onclick="tc('add',-5)">&minus;5</button><button onclick="tc('reset')">Reset</button><span style="flex:1"></span><button onclick="clr()">Clear scores</button></div>
 <div class=grid>
 <div class=card><h2>Leaderboard</h2><table id=t></table></div>
@@ -222,8 +222,12 @@ function draw(){
   if(top.length){L.textContent=top.length>2?top[0].name+" +"+(top.length-1):top.map(function(p){return p.name}).join(" & ");L.title=L.textContent;LS.textContent=top[0].total+" points"+(top.length>1?" (tied)":"")}else{L.innerHTML="&ndash;";LS.textContent="No points yet"}
   document.getElementById("f").innerHTML=ev.length?ev.slice(0,12).map(feedItem).join(""):'<div class=empty>Nothing yet. The silence is suspicious.</div>'
  }).catch(function(){})}
-var TM={status:"idle",left:0,total:0,at:0},TOKEN=new URLSearchParams(location.search).get("admin");
-if(TOKEN)document.getElementById("adm").style.display="flex";
+var TM={status:"idle",left:0,total:0,at:0},TOKEN=null,ADM=false;
+try{TOKEN=sessionStorage.getItem("sbtoken");ADM=sessionStorage.getItem("sbadmin")==="1"}catch(e){}
+var Q=new URLSearchParams(location.search);
+if(Q.has("admin")){ADM=true;var qt=Q.get("admin");if(qt)TOKEN=qt;try{sessionStorage.setItem("sbadmin","1");if(qt)sessionStorage.setItem("sbtoken",qt)}catch(e){}history.replaceState(null,"",location.pathname)}
+function gt(){var f=document.getElementById("tok");if(f.value){TOKEN=f.value;try{sessionStorage.setItem("sbtoken",TOKEN)}catch(e){}f.value=""}return TOKEN||""}
+if(ADM){document.getElementById("adm").style.display="flex";if(TOKEN)document.getElementById("tok").style.display="none"}
 function fmt(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60,p=function(x){return(x<10?"0":"")+x};return(h?h+":"+p(m):p(m))+":"+p(s)}
 function tick(){var el=document.getElementById("tm"),c=document.getElementById("clock"),sub=document.getElementById("tsub"),left=TM.left;
  if(TM.status==="running")left=Math.max(0,TM.left-Math.floor((Date.now()-TM.at)/1000));
@@ -234,9 +238,9 @@ function tick(){var el=document.getElementById("tm"),c=document.getElementById("
  else{c.textContent=fmt(left);sub.textContent=st==="paused"?"Paused":(left<=120?"Final minutes":"of "+Math.round(TM.total/60)+" minutes")}}
 function loadTimer(){fetch("/timer.json").then(function(r){return r.json()}).then(function(t){TM=t;TM.at=Date.now();tick()}).catch(function(){})}
 function tc(a,m){var b={action:a,minutes:m===undefined?document.getElementById("mins").value:m};
- fetch("/timer",{method:"POST",headers:{"Content-Type":"application/json","X-Game-Token":TOKEN},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(t){if(t.status){TM=t;TM.at=Date.now();tick()}else alert("Timer: bad token or request")})}
+ fetch("/timer",{method:"POST",headers:{"Content-Type":"application/json","X-Game-Token":gt()},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(t){if(t.status){TM=t;TM.at=Date.now();tick()}else{TOKEN=null;try{sessionStorage.removeItem("sbtoken")}catch(e){}document.getElementById("tok").style.display="";alert("Timer: bad token or request")}})}
 function clr(){if(!confirm("Clear ALL scores, the progress feed and player names?"))return;
- fetch("/reset",{method:"POST",headers:{"X-Game-Token":TOKEN}}).then(function(r){if(r.ok)draw();else alert("Reset: bad token")})}
+ fetch("/reset",{method:"POST",headers:{"X-Game-Token":gt()}}).then(function(r){if(r.ok)draw();else{TOKEN=null;try{sessionStorage.removeItem("sbtoken")}catch(e){}document.getElementById("tok").style.display="";alert("Reset: bad token")}})}
 draw();setInterval(draw,3000);loadTimer();setInterval(loadTimer,5000);setInterval(tick,500);
 </script></body></html>"""
 
