@@ -50,7 +50,7 @@ On a server every client can reach (for example a cloud VM), with Docker:
 cd game
 SCOREBOARD_TOKEN=<choose-a-token> docker compose up -d --build
 ```
-Scores, the progress feed and the countdown live in a Docker volume, so a restart keeps them. Open `http://<scoreboard-host>:8088/` on the room screen and `http://<scoreboard-host>:8088/?admin=<token>` for the countdown buttons. Without Docker: `SCOREBOARD_TOKEN=<token> nohup python3 game/scoreboard.py 8088 &`. Keep the token for step 5.
+Scores, the progress feed and the countdown live in a Docker volume, so a restart keeps them. Our scoreboard runs at `http://47.131.75.120:8088/` (the client setup uses it by default; override with `SCORE_URL=...`). Open it on the room screen and `http://<scoreboard-host>:8088/?admin=<token>` for the countdown buttons. Without Docker: `SCOREBOARD_TOKEN=<token> nohup python3 game/scoreboard.py 8088 &`. Keep the token for step 5.
 
 Exposure: the board page is public by design and the token travels in plain HTTP. For a cloud server, open port 8088 only to the workshop networks (or put a TLS reverse proxy in front) and use a token you do not reuse anywhere. Check from the client VM: `curl -s http://<scoreboard-host>:8088/leaderboard.json`.
 
@@ -105,7 +105,7 @@ Do the trust steps once on a golden environment and capture it as the UDF bluepr
    If `netplan apply` says "File exists", `networkctl` shows the interface state and `ip addr flush dev ens6` before re-applying clears it.
 2. Run the setup with the scoreboard settings:
    ```
-   sudo SCORE_URL=http://<scoreboard-host>:8088 SCORE_TOKEN=<token> client/setup-client.sh
+   sudo SCORE_TOKEN=<token> client/setup-client.sh
    ```
    It builds OpenSSL 3.5 into `/opt/ossl35` (a few minutes) with an ML-KEM self-test, installs the `game` and `check-lab` commands from a copy in `/opt/resilience-lab`, and writes `/etc/profile.d/resilience-lab.sh`. Edit that file to set `BIGIP_PASS` (the lab password) and any non-default addresses. The Service Desk launcher starts the game through a login shell, so the page sees every variable in that file, including `GAME_SCORE_URL` and `GAME_SCORE_TOKEN` (how scores reach the scoreboard). If you run the scripts with `sudo`, use `sudo -E` so the password variable survives.
 3. **Learned: `git pull` does not update the installed copy.** After any pull, run `sudo ./client/update-client.sh`, or run `./client/check-lab.sh` and `./scenarios/...` straight from the clone. Otherwise `game` and `check-lab` run old scripts.

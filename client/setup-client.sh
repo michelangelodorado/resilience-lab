@@ -1,7 +1,7 @@
 #!/bin/bash
 # Client VM setup (Ubuntu 20.04): OpenSSL 3.5 into /opt/ossl35, the game CLI, and its settings.
 # Run once as root while building the UDF image:
-#   sudo SCORE_URL=http://<scoreboard-host>:8088 SCORE_TOKEN=<token> ./setup-client.sh
+#   sudo SCORE_TOKEN=<token> ./setup-client.sh        (SCORE_URL defaults to our scoreboard; override it with SCORE_URL=http://host:8088)
 # Also installs Google Chrome (needs https://dl.google.com) and makes it the default browser.
 # The system OpenSSL 1.1.1 is left alone (static build into /opt, nothing replaces system libraries).
 set -euo pipefail
@@ -13,7 +13,7 @@ LAB_DIR=/opt/resilience-lab
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
 [ "$(id -u)" -eq 0 ] || { echo "Run as root (sudo)."; exit 1; }
-: "${SCORE_URL:?set SCORE_URL, e.g. http://10.1.1.200:8088}"
+: "${SCORE_URL:=http://47.131.75.120:8088}"
 : "${SCORE_TOKEN:?set SCORE_TOKEN to the scoreboard token}"
 
 echo "== Packages"
