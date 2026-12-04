@@ -92,10 +92,11 @@ cat > /etc/profile.d/resilience-lab.sh <<ENV
 export OPENSSL=$OPENSSL_BIN
 export GAME_SCORE_URL=$SCORE_URL
 export GAME_SCORE_TOKEN=$SCORE_TOKEN
+export BIGIP_PASS=${BIGIP_PASS:-f5@dmin123}
 ENV
 chmod 644 /etc/profile.d/resilience-lab.sh
 
 echo
 echo "Done. The web game starts at login (or run: game web). For the terminal version: game list"
-echo "Edit /etc/profile.d/resilience-lab.sh if the BIG-IP password or addresses differ from the defaults"
+echo "Edit /etc/profile.d/resilience-lab.sh if the BIG-IP password (default f5@dmin123) or addresses differ from the defaults"
 echo "(BIGIP_PASS, APP_HOST, DC1_LTM, ... are read from the environment; see scenarios/lib.sh)."

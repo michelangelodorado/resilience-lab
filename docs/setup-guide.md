@@ -107,7 +107,7 @@ Do the trust steps once on a golden environment and capture it as the UDF bluepr
    ```
    sudo SCORE_TOKEN=<token> client/setup-client.sh
    ```
-   It builds OpenSSL 3.5 into `/opt/ossl35` (a few minutes) with an ML-KEM self-test, installs the `game` and `check-lab` commands from a copy in `/opt/resilience-lab`, and writes `/etc/profile.d/resilience-lab.sh`. Edit that file to set `BIGIP_PASS` (the lab password) and any non-default addresses. The Service Desk launcher starts the game through a login shell, so the page sees every variable in that file, including `GAME_SCORE_URL` and `GAME_SCORE_TOKEN` (how scores reach the scoreboard). If you run the scripts with `sudo`, use `sudo -E` so the password variable survives.
+   It builds OpenSSL 3.5 into `/opt/ossl35` (a few minutes) with an ML-KEM self-test, installs the `game` and `check-lab` commands from a copy in `/opt/resilience-lab`, and writes `/etc/profile.d/resilience-lab.sh`. It also sets `BIGIP_PASS` to the lab password (`f5@dmin123`); edit that file if yours differs, or for any non-default addresses. The Service Desk launcher starts the game through a login shell, so the page sees every variable in that file, including `GAME_SCORE_URL` and `GAME_SCORE_TOKEN` (how scores reach the scoreboard). If you run the scripts with `sudo`, use `sudo -E` so the password variable survives.
 3. **Learned: `git pull` does not update the installed copy.** After any pull, run `sudo ./client/update-client.sh`, or run `./client/check-lab.sh` and `./scenarios/...` straight from the clone. Otherwise `game` and `check-lab` run old scripts.
 4. **Chrome 131 or later** is installed by the setup script (it downloads Google's .deb, so the build needs internet access) and set as the default browser. Check with `google-chrome --version`. Participants use it in scenario 3: open `https://10.1.10.111/login`, accept the certificate warning, then DevTools (F12), Security, Connection, which must say `X25519MLKEM768`. On an already-built client, re-running `setup-client.sh` only adds what is missing (OpenSSL is skipped).
 5. Install `dig` (`apt install dnsutils`) if participants should query by hand: `@10.1.10.4`.
@@ -115,13 +115,13 @@ Do the trust steps once on a golden environment and capture it as the UDF bluepr
 ### Step 6. Snapshot the golden environment
 `setup-client.sh` and the other build steps run **once**, on the golden environment. Participant environments are copies of its snapshot, so nothing is built per participant.
 
-Before the snapshot, on the client: `export BIGIP_PASS='<lab password>'; sudo -E ./client/prepare-snapshot.sh`. It resets the backend and all five scenarios to their healthy state and deletes `~/.game` (the game stores a player id there; clones that share it would be one player to the scoreboard) and shell history. Then run `check-lab` once (read-only), and snapshot without opening the game again. If you ever used `game` on the golden client, run the script first anyway. Capture the six VMs, with trust done and the scoreboard URL and token baked in, as the UDF blueprint. Deploy one environment from it and run the acceptance test below before cloning for the room.
+Before the snapshot, on the client: `export BIGIP_PASS='f5@dmin123'; sudo -E ./client/prepare-snapshot.sh`. It resets the backend and all five scenarios to their healthy state and deletes `~/.game` (the game stores a player id there; clones that share it would be one player to the scoreboard) and shell history. Then run `check-lab` once (read-only), and snapshot without opening the game again. If you ever used `game` on the golden client, run the script first anyway. Capture the six VMs, with trust done and the scoreboard URL and token baked in, as the UDF blueprint. Deploy one environment from it and run the acceptance test below before cloning for the room.
 
 ## 4. Acceptance test (per environment)
 
 Run it from the client, from the clone or after `update-client.sh`:
 ```
-export BIGIP_PASS='<lab password>'
+export BIGIP_PASS='f5@dmin123'
 check-lab                 # read-only, about a minute
 check-lab --full          # all five scenarios: break, check fails, fix, check passes (about 20 minutes)
 check-lab --only 3        # one scenario

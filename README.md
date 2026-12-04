@@ -102,7 +102,7 @@ The two "DCs" share the same networks to keep the UDF networking simple. They ar
    - On `dc2-dns`: `bigip_add 10.1.10.6` and `bigip_add 10.1.10.7`, then `gtm_add 10.1.10.4` (joins the sync group and pulls the GTM config from dc1-dns).
    - Check on a DNS device: `tmsh show gtm iquery` and `tmsh show gtm server`.
 4. **Client.** A caching resolver is not needed (the DNS checks use their own client). Install `dig` if participants should query by hand. See `docs/setup-guide.md` for the full sequence.
-5. **Client VM (Ubuntu 20.04).** `sudo SCORE_TOKEN=<token> client/setup-client.sh` (the scoreboard defaults to `https://leaderboard.f5aseanlab.com`; override with `SCORE_URL=http://<host>:8088`) from the unpacked package. It builds a static OpenSSL 3.5.0 into `/opt/ossl35` (a few minutes, checksum pinned; the system OpenSSL is untouched), proves a real X25519MLKEM768 handshake on loopback, installs `game` into `/usr/local/bin` and writes `/etc/profile.d/resilience-lab.sh` (`OPENSSL`, `GAME_SCORE_URL`, `GAME_SCORE_TOKEN`). Set `BIGIP_PASS` and any other addresses there too. Run it while building the UDF image, not at boot.
+5. **Client VM (Ubuntu 20.04).** `sudo SCORE_TOKEN=<token> client/setup-client.sh` (the scoreboard defaults to `https://leaderboard.f5aseanlab.com`; override with `SCORE_URL=http://<host>:8088`) from the unpacked package. It builds a static OpenSSL 3.5.0 into `/opt/ossl35` (a few minutes, checksum pinned; the system OpenSSL is untouched), proves a real X25519MLKEM768 handshake on loopback, installs `game` into `/usr/local/bin` and writes `/etc/profile.d/resilience-lab.sh` (`OPENSSL`, `GAME_SCORE_URL`, `GAME_SCORE_TOKEN`). `BIGIP_PASS` defaults to the lab password (`f5@dmin123`); change it there if yours differs. Run it while building the UDF image, not at boot.
 
 ## Quick health checks (healthy baseline)
 
@@ -160,7 +160,7 @@ Run from the client VM. Each scenario folder (`scenarios/s1`, `scenarios/s2`) ha
 
 The DNS checks use a small built-in DNS client (`scenarios/dnsclient.py`), so the client VM does not need `dig` and the TTL caching is modelled in the harness, not by an installed resolver.
 
-Configuration for the scripts is by environment variable (see `scenarios/lib.sh`): `APP_HOST`, `DC1_LTM`, `BIGIP_USER`, `BIGIP_PASS`, the VIP URLs, and the check timings (`SETTLE`, `EVENT_AT`, `DURATION`, `CLEAN_AFTER`). The defaults assume the baseline monitor of interval 5 and timeout 16. Set `BIGIP_PASS` to the lab password first.
+Configuration for the scripts is by environment variable (see `scenarios/lib.sh`): `APP_HOST`, `DC1_LTM`, `BIGIP_USER`, `BIGIP_PASS`, the VIP URLs, and the check timings (`SETTLE`, `EVENT_AT`, `DURATION`, `CLEAN_AFTER`). The defaults assume the baseline monitor of interval 5 and timeout 16. The default `BIGIP_PASS` is the lab password, `f5@dmin123`.
 
 They change the LTM through iControl REST (`PATCH /mgmt/tm/ltm/pool/~Common~<pool>`), using the properties `monitor` and `minActiveMembers`.
 
