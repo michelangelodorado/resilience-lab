@@ -50,9 +50,9 @@ On a server every client can reach (for example a cloud VM), with Docker:
 cd game
 SCOREBOARD_TOKEN=<choose-a-token> docker compose up -d --build
 ```
-Scores, the progress feed and the countdown live in a Docker volume, so a restart keeps them. Our scoreboard runs at `http://47.131.75.120:8088/` (the client setup uses it by default; override with `SCORE_URL=...`). Open it on the room screen and `http://<scoreboard-host>:8088/?admin=<token>` for the countdown buttons. Without Docker: `SCOREBOARD_TOKEN=<token> nohup python3 game/scoreboard.py 8088 &`. Keep the token for step 5.
+Scores, the progress feed and the countdown live in a Docker volume, so a restart keeps them. Our scoreboard runs at `https://leaderboard.f5aseanlab.com/` (the client setup uses it by default; override with `SCORE_URL=...`). Open it on the room screen and `http://<scoreboard-host>:8088/?admin=<token>` for the countdown buttons. Without Docker: `SCOREBOARD_TOKEN=<token> nohup python3 game/scoreboard.py 8088 &`. Keep the token for step 5.
 
-Exposure: the board page is public by design and the token travels in plain HTTP. For a cloud server, open port 8088 only to the workshop networks (or put a TLS reverse proxy in front) and use a token you do not reuse anywhere. Check from the client VM: `curl -s http://<scoreboard-host>:8088/leaderboard.json`.
+Exposure: the board page is public by design and the token travels with every score post, so put the scoreboard behind a TLS reverse proxy (ours is `https://leaderboard.f5aseanlab.com`) and close port 8088 to everything except the proxy (publish it as `127.0.0.1:8088:8088` in `docker-compose.yml` when the proxy runs on the same host). The proxy must pass the `X-Game-Token` header and the POST bodies through unchanged and must not cache `/leaderboard.json`, `/events.json` or `/timer.json`. Check from the client VM: `curl -s https://leaderboard.f5aseanlab.com/leaderboard.json`.
 
 ### Step 2. App host (Ubuntu 24.04)
 1. **Network first:** `sudo ./app-host/setup-network.sh` gives the unconfigured interface (normally `ens6`) the address 10.1.20.8/24 through netplan and prints the result. Check: `ping -c2 10.1.20.6` once the BIG-IPs are up.

@@ -13,7 +13,7 @@ LAB_DIR=/opt/resilience-lab
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
 [ "$(id -u)" -eq 0 ] || { echo "Run as root (sudo)."; exit 1; }
-: "${SCORE_URL:=http://47.131.75.120:8088}"
+: "${SCORE_URL:=https://leaderboard.f5aseanlab.com}"
 : "${SCORE_TOKEN:?set SCORE_TOKEN to the scoreboard token}"
 
 echo "== Packages"
