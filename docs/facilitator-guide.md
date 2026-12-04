@@ -36,7 +36,7 @@ The tickets are written in the customer's voice, so participants see symptoms, n
 
 Each entry gives the story to tell, the expected fix, other fixes that also pass, and common mistakes.
 
-### S1: Login gray failure
+### S1: Login grey failure
 - **Story:** "About a third of logins are failing, yet the pool is green."
 - **What is broken:** the DC1 login pool uses a TCP-only monitor; one member's application is hung but its port is open.
 - **Expected fix:** assign an HTTP monitor that requests `/health` and expects 200 to `dc1_login_pool` (the lab already defines `bank_http_health`, so assigning it passes, as does creating an equivalent monitor).

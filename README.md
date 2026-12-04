@@ -1,6 +1,6 @@
 # Resilience lab: keep Five Nines Financial online (v1.6)
 
-A hands-on, ~90-minute workshop game for the NTT / F5 banking resilience workshop. Each participant gets an isolated lab (4 BIG-IP VEs, 1 app host, 1 client), diagnoses a failing banking service for the fictional **Five Nines Financial**, and fixes the BIG-IP configuration so failover is automatic. A proof check verifies real behaviour and the score goes to a live leaderboard. Five scenarios: login gray failure, transfer backup, post-quantum TLS, wide IP missing DC2, high TTL.
+A hands-on, ~90-minute workshop game for the NTT / F5 banking resilience workshop. Each participant gets an isolated lab (4 BIG-IP VEs, 1 app host, 1 client), diagnoses a failing banking service for the fictional **Five Nines Financial**, and fixes the BIG-IP configuration so failover is automatic. A proof check verifies real behaviour and the score goes to a live leaderboard. Five scenarios: login grey failure, transfer backup, post-quantum TLS, wide IP missing DC2, high TTL.
 
 **Status: not yet tested on a real BIG-IP.** The backend, game, web page and leaderboard were tested locally against a mock BIG-IP. The BIG-IP configs have never been loaded on a VE, so expect small syntax fixes on the first run. See "Things to verify" and `docs/`.
 
@@ -115,7 +115,7 @@ dig +short @10.1.10.4 login.f9f.com         # expect the DC1 login VIP
 dig +short @10.1.10.5 login.f9f.com         # same answer from the second DNS
 
 # chaos, from the client
-curl -s http://10.1.1.8:9000/chaos/dc1-login-b/hung    # gray failure
+curl -s http://10.1.1.8:9000/chaos/dc1-login-b/hung    # grey failure
 curl -s http://10.1.1.8:9000/chaos/dc1-transfer/down   # whole DC1 transfer pool down
 curl -s http://10.1.1.8:9000/reset                      # everything healthy
 ```
@@ -152,7 +152,7 @@ Run from the client VM. Each scenario folder (`scenarios/s1`, `scenarios/s2`) ha
 | `fix.sh` | Reference fix, for facilitators and for self-testing. Not given to participants. |
 | `reset.sh` | Known-good config and all backend members healthy. |
 
-- **S1 (login gray failure):** `break.sh` swaps the login pool's monitor to plain TCP and hangs `dc1-login-b`. `check.sh` hangs `dc1-login-c` mid-stream (so removing member b by hand does not pass) and requires zero failures after the monitor timeout plus 5 seconds.
+- **S1 (login grey failure):** `break.sh` swaps the login pool's monitor to plain TCP and hangs `dc1-login-b`. `check.sh` hangs `dc1-login-c` mid-stream (so removing member b by hand does not pass) and requires zero failures after the monitor timeout plus 5 seconds.
 - **S2 (transfer backup never activates):** `break.sh` disables the standby member c (session user-disabled) and takes down transfer members a and b. Fix: enable member c. (On a real BIG-IP, `min-active-members 0` turns priority groups off, so it is not a way to break the failover.) `check.sh` takes a and b down mid-stream and requires that, after detection, every successful request is served by standby member c.
 
 - **S4 (wide IP has no DC2 pool):** `break.sh` removes the DC2 pool from the `login.f9f.com` wide IP and takes DC1 login down. `check.sh` takes DC1 login down mid-stream and requires DNS to answer with the DC2 login VIP after the detection window. The check queries DNS directly with no resolver cache, so it isolates "does DNS know about DC2" from the TTL scenario.
