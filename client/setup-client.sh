@@ -80,13 +80,14 @@ cat > /usr/share/applications/resilience-lab.desktop <<DESK
 Type=Application
 Name=Service Desk
 Comment=Five Nines Financial incident queue
-Exec=/usr/local/bin/game web
+Exec=bash -lc "/usr/local/bin/game web"
 Terminal=false
 Categories=Education;
 DESK
 install -d /etc/xdg/autostart
 cp /usr/share/applications/resilience-lab.desktop /etc/xdg/autostart/resilience-lab.desktop
 
+# The launcher above starts a login shell (bash -l), so the game gets these variables, BIGIP_PASS included.
 cat > /etc/profile.d/resilience-lab.sh <<ENV
 export OPENSSL=$OPENSSL_BIN
 export GAME_SCORE_URL=$SCORE_URL

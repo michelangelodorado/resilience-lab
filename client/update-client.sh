@@ -13,4 +13,9 @@ cp -r "$HERE/game" "$HERE/scenarios" "$LAB_DIR/"
 cp "$HERE/client/check-lab.sh" "$LAB_DIR/check-lab.sh"; chmod +x "$LAB_DIR/check-lab.sh"
 ln -sf "$LAB_DIR/check-lab.sh" /usr/local/bin/check-lab
 ln -sf "$LAB_DIR/game/game.py" /usr/local/bin/game
+# Make the Service Desk launcher start a login shell, so it sees /etc/profile.d/resilience-lab.sh
+# (scoreboard URL and token, BIGIP_PASS). Older installs started it without that.
+for f in /usr/share/applications/resilience-lab.desktop /etc/xdg/autostart/resilience-lab.desktop; do
+    [ -f "$f" ] && sed -i 's|^Exec=/usr/local/bin/game web$|Exec=bash -lc "/usr/local/bin/game web"|' "$f"
+done
 echo "updated $LAB_DIR from $HERE ($(cd "$HERE" && git log --oneline 2>/dev/null | head -1))"
