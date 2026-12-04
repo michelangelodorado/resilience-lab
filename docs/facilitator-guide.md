@@ -1,7 +1,7 @@
-# Facilitator guide: Resilience Lab (v0.2, after the first real run)
+# Facilitator guide: Resilience Lab (v1.0, verified on BIG-IP 21.1.0.4)
 
 For the F5 / NTT facilitators of the 90-minute banking resilience workshop.
-**Status:** S1 and S2 were verified end to end on real BIG-IP 17.5.1.3 devices, and S3's mechanics were too. S3's healthy state needs BIG-IP 21.0 or later (F5 bug 2064505), and S4 and S5 were changed after failing their first real run, so re-run `check-lab --only 4` and `--only 5` before the day. `check-lab --full` (about 20 minutes, run it in `tmux`) is the dry run. Items marked [VERIFY] are the ones most likely to differ.
+**Status:** `check-lab --full` passes all five scenarios on real BIG-IP 21.1.0.4 devices (each fails while broken and passes after the reference fix). It is the dry run: repeat it on each new environment (about 20 minutes, run it in `tmux`), then play each ticket by hand once with a stopwatch. S3 needs BIG-IP 21.0 or later (F5 bug 2064505 on 17.5.1.x). Items marked [VERIFY] are the ones most likely to differ.
 
 ## 1. Before the day
 
@@ -121,7 +121,8 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 Finish with the revenue-lost figures shown by `game check` to make the business point: every minute of slow failover has a cost.
 
 ## 6. Known gaps (as of this draft)
-- BIG-IP 21.x has not been run yet; S3 needs it. S4 and S5 need a real re-run after the wait-for-DNS change.
+- Verified on BIG-IP 21.1.0.4 only. Other versions need a `check-lab --full` run first; 17.5.1.x cannot run S3 healthy.
+- Nobody has played the tickets by hand yet: `check-lab` proves the break and the reference fix, not that the hints and wording work for a participant.
 - The client setup does not install Chrome (131 or later, needed in S3); see the setup guide.
 - The designed "red herrings" (an unrelated log warning, a connection limit on another member, and so on) are **not implemented** in the scripts. Add them after the dry run if the scenarios turn out too easy.
 - Timing assumes monitor interval 5 / timeout 16 and a 30 second TTL. If a real BIG-IP behaves differently, retune each `check.sh`.

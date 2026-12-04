@@ -1,6 +1,6 @@
-# Setup guide: Resilience Lab (v0.2, after the first real run)
+# Setup guide: Resilience Lab (v1.0, verified on BIG-IP 21.1.0.4)
 
-How to take the package from a git clone to a ready lab. The first run on real BIG-IPs (17.5.1.3 VEs, UDF) taught us the points marked **Learned**: read them before you start. The BIG-IP version matters for scenario 3, see section 1.
+How to take the package from a git clone to a ready lab. `check-lab --full` passes all five scenarios on real BIG-IP **21.1.0.4** VEs in UDF (53 checks passed, 0 failed). A first run on 17.5.1.3 taught us the points marked **Learned**: read them before you start. The BIG-IP version matters for scenario 3, see section 1.
 
 ## 1. What you need
 
@@ -130,7 +130,7 @@ The report is saved to `/tmp/check-lab-report.txt` (paste it back if anything fa
 
 The read-only run checks: reachability, the 12 backend members, BIG-IP versions, LTM and GTM objects and sync, the four VIPs, DNS answers from both listeners, the four TLS client types, the game CLI, a browser, and the leaderboard.
 
-First real run (17.5.1.3): S1 and S2 pass end to end, and the S3 break/fix mechanics work (S3's healthy state needs BIG-IP 21.0 or later). S4 and S5 failed the first time because GTM state left over from the previous check bled into the next one; the checks now wait for DNS to answer with the DC1 VIP again before they start. That change is confirmed only against the mock so far: re-run `check-lab --only 4` and `--only 5` on a real pair.
+**Verified:** `check-lab --full` on BIG-IP 21.1.0.4: S1 to S5 all fail while broken and pass after the reference fix, and the four TLS client types (mobile app, current browser, older TLS 1.3, TLS 1.2) all connect on the healthy config. On 17.5.1.3 the same run passed S1, S2 and S3's mechanics, but S3's healthy state fails there (bug 2064505) and S4 and S5 needed the two fixes described above: the checks wait for DNS to return to DC1, and the GTM pools use `fallback-mode none`. The only remaining warning is the leaderboard, which just needs the scoreboard running.
 
 Also open the game page (`game web`), take one ticket and press Verify fix and resolve, and open a VIP URL in the browser to see the bank page.
 
@@ -145,4 +145,4 @@ Also open the game page (`game web`), take one ticket and press Verify fix and r
 - Names of existing objects in a pre-built environment (devices, VLANs, GTM servers, virtual servers): use the adopt path and the `LOGIN_VS` / `TRANSFER_VS` overrides.
 - Whether `bigip_add` and `gtm_add` are the right trust steps for the chosen version.
 - Scenario timings assume monitor interval 5 / timeout 16, a 30 second TTL and GTM detection of 40 to 55 seconds.
-- BIG-IP 21.x has not been run yet: start with `check-lab --only 3` and then `--full`.
+- Other BIG-IP versions: 21.1.0.4 is the verified one. On 17.5.1.x scenario 3 cannot be fully healthy (bug 2064505). Run `check-lab --full` after any image change.
