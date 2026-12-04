@@ -1,0 +1,156 @@
+# Answer key: Resilience Lab (facilitators only)
+
+Do not share this with participants. For each ticket: what is really wrong, how a participant finds it, the fix, what else passes, what does not, and what to say afterwards. Everything here was verified with `check-lab --full` on BIG-IP 21.1.0.4 (the reference fix for each scenario is applied by `scenarios/sN/fix.sh`). The tmsh forms below are the ones to give a stuck participant; the GUI path is in brackets.
+
+Scoring reminder: 100 points per ticket, minus 10, 20 and 30 for hints one to three. Time is not scored.
+
+| Ticket | Participant sees | Root cause | Fix in one line |
+|--------|------------------|------------|-----------------|
+| S1 Login fails or hangs every third time I try | Every third login hangs; pool all green | Pool monitor is TCP only; one member's application is hung but its port is open | Assign an HTTP monitor for `/health` (expects 200) to `dc1_login_pool` |
+| S2 I cannot send money, every transfer fails | Transfers fail when two servers are down; the third is healthy | Standby member `10.1.20.8:8113` is disabled | Enable that member |
+| S3 Login works on my phone app but not on my laptop | Phone app logs in; browsers and old clients fail | Both cipher rules offer only the hybrid post-quantum group | TLS 1.3 rule `X25519MLKEM768:X25519:P256:P384`, TLS 1.2 rule `X25519:P256:P384` |
+| S4 I cannot reach online banking at all, is the bank closed? | DNS keeps answering with the DC1 address after DC1 fails | Wide IP `login.f9f.com` has only the DC1 pool | Add `dc2_login_gpool` after `dc1_login_gpool` |
+| S5 The bank was down for ages before it came back | DNS switches, but customers keep going to the dead DC1 | GSLB login pools have a 3600 second TTL | Set TTL to 30 or less on both login GSLB pools |
+
+---
+
+## S1: Login fails or hangs every third time I try
+
+**Root cause.** `dc1_login_pool` uses a plain TCP monitor. Member `dc1-login-b` (`10.1.20.8:8102`) has a hung application: the port accepts connections, so the monitor stays green, but `/health` never answers properly. One request in three goes to it.
+
+**How to find it.**
+1. On dc1-ltm: `tmsh show ltm pool dc1_login_pool members` (all members green) and `tmsh list ltm pool dc1_login_pool monitor` (shows `tcp`). [Local Traffic, Pools, `dc1_login_pool`, Properties]
+2. From dc1-ltm, test each member: `curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://10.1.20.8:8101/health` and the same for ports 8102 and 8103. Member b hangs or returns an error; a and c return 200.
+3. Conclusion: the monitor checks the port, not the application.
+
+**Fix.**
+- `tmsh modify ltm pool dc1_login_pool monitor bank_http_health` (the lab already defines this monitor: `GET /health`, expects `200 OK`, interval 5, timeout 16). [Pool, Properties, Health Monitors, move `bank_http_health` to Active]
+- `tmsh save sys config` if they want it kept.
+
+**Also passes.** Creating their own HTTP monitor with a correct send string for `/health` and a receive string of `200 OK`, then assigning it. Any equivalent that makes member b go red while a and c stay green.
+
+**Does not pass.**
+- Disabling or deleting member b: the check hangs member c mid-stream instead, and the pool still serves it.
+- An HTTP monitor with the wrong receive string: every member goes red and logins fail completely.
+- Leaving the TCP monitor and adding more members.
+
+**Expect.** After the fix, `bank_http_health` marks member b down within about 16 seconds, and the check passes. Takes about one minute.
+
+**Debrief.** A health check must test the application, not the port. Mention advanced monitors and application-level health design.
+
+---
+
+## S2: I cannot send money, every transfer fails
+
+**Root cause.** `dc1_transfer_pool` has priority groups: members a and b at priority 10, standby member c (`10.1.20.8:8113`) as the fallback, with `min-active-members 1`. Member c is disabled (`session user-disabled`). When a and b go down there is nothing left to serve.
+
+**How to find it.**
+1. `tmsh show ltm pool dc1_transfer_pool members` shows c as "disabled" even though its monitor is green.
+2. `tmsh list ltm pool dc1_transfer_pool members` shows `session user-disabled` on `10.1.20.8:8113`. [Pool, Members: look at the enabled column, not only the status circle]
+
+**Fix.**
+- `tmsh modify ltm pool dc1_transfer_pool members modify { 10.1.20.8:8113 { session user-enabled } }` [Members, tick the member, Enable]
+
+**Also passes.** Nothing else is needed. Priority group activation already brings c in when no priority 10 member is up.
+
+**Does not pass.** Changing priorities or `min-active-members` while c stays disabled. If a participant sets `min-active-members 0`, that turns priority groups off: once c is enabled it then takes normal load, which should not stop the check passing but is worth a question ("why is the standby now taking traffic all the time?").
+
+**Expect.** The check takes a and b down mid-stream and passes only if every successful request comes from member c. About one minute.
+
+**Debrief.** "Available" means enabled and healthy. Standby capacity that never activates is not capacity. Tie to DR sizing and pool design.
+
+---
+
+## S3: Login works on my phone app but not on my laptop
+
+**Root cause.** The client SSL profile `bank_clientssl` uses cipher group `bank_pqc_group`, which holds two cipher rules, and both offer only `X25519MLKEM768`:
+- `bank_pqc_tls13_rule`: classical TLS 1.3 clients (older browsers) have no common group.
+- `bank_pqc_tls12_rule`: a hybrid group cannot be used with TLS 1.2, so TLS 1.2 clients fail with "wrong curve".
+
+**How to find it.**
+1. In Chrome on the client, open `https://10.1.10.111/login` (accept the certificate warning). The key exchange shows in DevTools, Security, Connection. A current Chrome still works in the broken state (it offers ML-KEM), which is why the fault is easy to miss: older browsers and TLS 1.2 clients are the ones that fail. Do not use the stock `curl`: it cannot do post-quantum exchange.
+2. `tmsh list ltm profile client-ssl bank_clientssl cipher-group`, then `tmsh list ltm cipher group bank_pqc_group`, then `tmsh list ltm cipher rule bank_pqc_tls13_rule bank_pqc_tls12_rule` and read `dh-groups`.
+
+**Fix (two edits).**
+- `tmsh modify ltm cipher rule bank_pqc_tls13_rule dh-groups X25519MLKEM768:X25519:P256:P384`
+- `tmsh modify ltm cipher rule bank_pqc_tls12_rule dh-groups X25519:P256:P384`
+
+ML-KEM must stay first in the TLS 1.3 rule. The BIG-IP picks the group by its own list order, so putting `X25519` first would give browsers classical key exchange and fail the check.
+
+**Also passes (should, not individually tested).** Different classical group orders after the hybrid group, for example `X25519MLKEM768:P256:X25519`. Anything where TLS 1.3 offers the hybrid group first plus a classical group, and TLS 1.2 offers only classical groups.
+
+**Does not pass.**
+- Removing post-quantum support (fixes old clients, fails the mobile app and current browser check). This is the point of the ticket.
+- Classical group first in the TLS 1.3 rule.
+- Putting `X25519MLKEM768` in the TLS 1.2 rule (the "wrong curve" failure).
+- Editing the cipher group's membership in place while testing: unreliable on the lab. If the check misbehaves after that, create a fresh cipher group with both rules and point `bank_clientssl` at it.
+- `P521`: not a valid DH group on BIG-IP.
+
+**Expect.** The check connects as four clients: mobile app (hybrid only), a current browser (must also negotiate `X25519MLKEM768`), an older TLS 1.3 browser, and a TLS 1.2 client. All four must connect. Takes one to two minutes. Needs BIG-IP 21.0 or later (F5 bug 2064505 on 17.5.1.x).
+
+**Debrief.** Hybrid post-quantum key exchange exists only in TLS 1.3; TLS 1.2 clients need their own rule. A cryptography change should be a phased rollout with crypto agility, not a flag day.
+
+---
+
+## S4: I cannot reach online banking at all, is the bank closed?
+
+**Root cause.** Wide IP `login.f9f.com` contains only `dc1_login_gpool`. When DC1 login fails, there is no second pool for DNS to use.
+
+**How to find it.**
+1. On dc1-dns: `tmsh list gtm wideip a login.f9f.com` shows one pool. Compare with `tmsh list gtm wideip a transfer.f9f.com`, which has both. [DNS, GSLB, Wide IPs, `login.f9f.com`, Pools]
+2. From the client: `dig +short @10.1.10.4 login.f9f.com` keeps returning `10.1.10.111` after DC1 login is down.
+
+**Fix.**
+- `tmsh modify gtm wideip a login.f9f.com pools replace-all-with { dc1_login_gpool { order 0 } dc2_login_gpool { order 1 } }` [Wide IP, Pools, add `dc2_login_gpool` after DC1]. The REST form of this change is what the reference fix uses and it passes. Work on dc1-dns; the change syncs to dc2-dns.
+
+**Also passes.** Any order that returns the DC2 address (`10.1.10.121`) when DC1 is down. If DC2 is put first the check still passes, but ask what that means in production (all traffic goes to DC2 in normal running).
+
+**Does not pass.** Changing the load balancing mode away from global availability. Only changing TTLs.
+
+**Expect.** About 1.5 to 2.5 minutes. The check first brings DC1 back and waits for DNS to answer with the DC1 address again, then fails DC1 login mid-stream and allows GTM 40 to 55 seconds to notice. Tell participants not to press Verify repeatedly: each attempt pays that wait.
+
+**Lab detail.** The GTM pools use `fallback-mode none`. With the default `return-to-dns`, an offline first pool hands the query to BIND (which has an old static record, TTL 0) instead of the next pool, so `dig` shows two A records and the fix looks broken. If a participant sees that, the setting is missing on the lab, not their fix.
+
+**Debrief.** Failover between data centres is configuration, not magic. Topology and order decide active/active versus active/standby.
+
+---
+
+## S5: The bank was down for ages before it came back
+
+**Root cause.** Both login GSLB pools (`dc1_login_gpool`, `dc2_login_gpool`) have a 3600 second TTL. DNS does switch to DC2, but resolvers hold the old DC1 answer for up to an hour.
+
+**How to find it.**
+1. `dig @10.1.10.4 login.f9f.com` shows a TTL of 3600 in the answer.
+2. `tmsh list gtm pool a dc1_login_gpool ttl` shows where it is set. [DNS, GSLB, Pools, `dc1_login_gpool`, TTL]
+
+**Fix.**
+- `tmsh modify gtm pool a dc1_login_gpool ttl 30` and `tmsh modify gtm pool a dc2_login_gpool ttl 30`
+
+**Also passes.** Any TTL of 30 seconds or less, including 0 (discuss the DNS query load).
+
+**Does not pass.** Fixing only the DC1 pool (after failover the answer comes from the DC2 pool, still at 3600). Changing the wide IP only: the TTL on the wide IP does not override the pool TTL.
+
+**Expect.** About 2.5 to 3 minutes. The check waits for DNS to return to DC1, fails DC1 login, and a modelled resolver then caches the answer for its TTL. The answer must be the DC2 address by 110 seconds.
+
+**Debrief.** Your real failover time is detection time plus TTL. TTL is a business decision: failover speed against DNS load, and the resolver is not under the bank's control.
+
+---
+
+## Hints (what the game gives, and what each costs)
+
+Hint costs are 10, 20 and 30 points, cumulative.
+
+| Ticket | Hint 1 | Hint 2 | Hint 3 |
+|--------|--------|--------|--------|
+| S1 | The pool says every member is up, yet customers are failing: what exactly is the pool checking? | Look at the monitor, then test each member's `/health` directly and compare | Use an HTTP monitor that requests `/health` and expects 200, and assign it |
+| S2 | The standby is healthy but never gets traffic: is it also allowed to work? | Look at the state of each member, not only its health: one is not enabled | Enable the standby member (`10.1.20.8:8113`) |
+| S3 | Look at who cannot connect: different TLS versions can need different settings | Follow the client SSL profile to its cipher group and read each rule's key exchange groups | TLS 1.3: ML-KEM first plus classical groups. TLS 1.2: classical groups only |
+| S4 | DC2 is healthy but DNS has never heard of it for this name | Open the wide IP and compare with `transfer.f9f.com` | Add the DC2 login pool after the DC1 pool |
+| S5 | DNS switches, so who else remembers the old answer, and for how long? | Query the wide IP and look at the TTL, then find where it is set | Lower the TTL on the login GSLB pools to 30 or less |
+
+## Putting things right if a participant gets stuck
+
+- **Back to the starting broken state:** Roll back my changes on the ticket (`game reset`).
+- **Give up and move on:** Put on hold (`game skip`): 0 points, healthy lab, reversible.
+- **Show them the answer:** run the reference fix from the client, `/opt/resilience-lab/scenarios/sN/fix.sh` (needs `BIGIP_PASS`). Do not let them press Verify afterwards if they should not score: the check would pass and award points. Use Put on hold for that participant instead.
+- **Healthy lab for everything:** `for n in 1 2 3 4 5; do ./scenarios/s$n/reset.sh; done`.
