@@ -16,16 +16,19 @@
   POST /reset                 facilitator (token): clears all scores, the progress feed and claimed names;
                               the timer is left alone. The admin page has a "Clear scores" button.
   POST /timer                 facilitator control (token): {"action": start|pause|resume|reset|add,
-                              "minutes": N}. Or open the page as /?admin for buttons (it asks for the token; it is never put in the URL).
+                              "minutes": N}. Or open /admin for buttons: the browser asks for a login (any user name, password = SCOREBOARD_ADMIN_PASS, default the token).
                               The countdown is only a clock for the room: it never affects scores.
 
 Environment:
   SCOREBOARD_TOKEN   if set, POST /score and /check-name need the header X-Game-Token with this value
+  SCOREBOARD_ADMIN_PASS  password for the /admin page (HTTP Basic, any user name); defaults to SCOREBOARD_TOKEN
   SCOREBOARD_STORE   where scores are kept (default: scores.json next to this file)
 
 The latest result for each (player, scenario) wins, so a re-run replaces the earlier one.
 A name belongs to the first player_id that used it; other players get 409.
 """
+import base64
+import hmac
 import html
 import json
 import os
@@ -38,6 +41,7 @@ from pathlib import Path
 
 STORE = Path(os.environ.get("SCOREBOARD_STORE", str(Path(__file__).resolve().parent / "scores.json")))
 TOKEN = os.environ.get("SCOREBOARD_TOKEN")
+ADMIN_PASS = os.environ.get("SCOREBOARD_ADMIN_PASS") or TOKEN
 lock = threading.Lock()
 scores = json.loads(STORE.read_text()) if STORE.exists() else {}   # "name|scenario" -> record
 EVENTS_STORE = STORE.with_name(STORE.name + ".events")
@@ -186,7 +190,7 @@ tr:last-child td{border-bottom:0}tbody tr:hover td{background:#111}
 <div class=stat><span>Current leader</span><b id=lead class=leadname>&ndash;</b><em id=leadsub>No points yet</em></div>
 <div class=stat><span>Players</span><b id=s1>0</b><em>in the room</em></div>
 <div class=stat><span>Working on it now</span><b id=s3>0</b><em>scenarios in progress</em></div></div>
-<div class=admin id=adm style="display:none"><input id=tok type=password placeholder="Admin token" autocomplete=off style="width:140px"><span>Timer</span><input id=mins type=number min=1 value=90> min
+<div class=admin id=adm style="display:none"><span>Timer</span><input id=mins type=number min=1 value=90> min
 <button onclick="tc('start')">Start</button><button onclick="tc('pause')">Pause</button><button onclick="tc('resume')">Resume</button><button onclick="tc('add',5)">+5</button><button onclick="tc('add',-5)">&minus;5</button><button onclick="tc('reset')">Reset</button><span style="flex:1"></span><button onclick="clr()">Clear scores</button></div>
 <div class=grid>
 <div class=card><h2>Leaderboard</h2><table id=t></table></div>
@@ -222,12 +226,8 @@ function draw(){
   if(top.length){L.textContent=top.length>2?top[0].name+" +"+(top.length-1):top.map(function(p){return p.name}).join(" & ");L.title=L.textContent;LS.textContent=top[0].total+" points"+(top.length>1?" (tied)":"")}else{L.innerHTML="&ndash;";LS.textContent="No points yet"}
   document.getElementById("f").innerHTML=ev.length?ev.slice(0,12).map(feedItem).join(""):'<div class=empty>Nothing yet. The silence is suspicious.</div>'
  }).catch(function(){})}
-var TM={status:"idle",left:0,total:0,at:0},TOKEN=null,ADM=false;
-try{TOKEN=sessionStorage.getItem("sbtoken");ADM=sessionStorage.getItem("sbadmin")==="1"}catch(e){}
-var Q=new URLSearchParams(location.search);
-if(Q.has("admin")){ADM=true;var qt=Q.get("admin");if(qt)TOKEN=qt;try{sessionStorage.setItem("sbadmin","1");if(qt)sessionStorage.setItem("sbtoken",qt)}catch(e){}history.replaceState(null,"",location.pathname)}
-function gt(){var f=document.getElementById("tok");if(f.value){TOKEN=f.value;try{sessionStorage.setItem("sbtoken",TOKEN)}catch(e){}f.value=""}return TOKEN||""}
-if(ADM){document.getElementById("adm").style.display="flex";if(TOKEN)document.getElementById("tok").style.display="none"}
+var TM={status:"idle",left:0,total:0,at:0},ADM=__ADMIN__,BASE="__BASE__";
+if(ADM)document.getElementById("adm").style.display="flex";
 function fmt(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60,p=function(x){return(x<10?"0":"")+x};return(h?h+":"+p(m):p(m))+":"+p(s)}
 function tick(){var el=document.getElementById("tm"),c=document.getElementById("clock"),sub=document.getElementById("tsub"),left=TM.left;
  if(TM.status==="running")left=Math.max(0,TM.left-Math.floor((Date.now()-TM.at)/1000));
@@ -238,16 +238,18 @@ function tick(){var el=document.getElementById("tm"),c=document.getElementById("
  else{c.textContent=fmt(left);sub.textContent=st==="paused"?"Paused":(left<=120?"Final minutes":"of "+Math.round(TM.total/60)+" minutes")}}
 function loadTimer(){fetch("/timer.json").then(function(r){return r.json()}).then(function(t){TM=t;TM.at=Date.now();tick()}).catch(function(){})}
 function tc(a,m){var b={action:a,minutes:m===undefined?document.getElementById("mins").value:m};
- fetch("/timer",{method:"POST",headers:{"Content-Type":"application/json","X-Game-Token":gt()},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(t){if(t.status){TM=t;TM.at=Date.now();tick()}else{TOKEN=null;try{sessionStorage.removeItem("sbtoken")}catch(e){}document.getElementById("tok").style.display="";alert("Timer: bad token or request")}})}
+ fetch(BASE+"/timer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(t){if(t.status){TM=t;TM.at=Date.now();tick()}else alert("Timer: not authorised or bad request")})}
 function clr(){if(!confirm("Clear ALL scores, the progress feed and player names?"))return;
- fetch("/reset",{method:"POST",headers:{"X-Game-Token":gt()}}).then(function(r){if(r.ok)draw();else{TOKEN=null;try{sessionStorage.removeItem("sbtoken")}catch(e){}document.getElementById("tok").style.display="";alert("Reset: bad token")}})}
+ fetch(BASE+"/reset",{method:"POST"}).then(function(r){if(r.ok)draw();else alert("Reset: not authorised")})}
 draw();setInterval(draw,3000);loadTimer();setInterval(loadTimer,5000);setInterval(tick,500);
 </script></body></html>"""
 
 
-def page():
+def page(admin=False):
     return (PAGE_HTML.replace("__SHORT__", json.dumps({str(k): v for k, v in SHORT.items()}))
-            .replace("__N__", str(N_SCEN))).encode()
+            .replace("__N__", str(N_SCEN))
+            .replace("__ADMIN__", "true" if admin else "false")
+            .replace("__BASE__", "/admin" if admin else "")).encode()
 
 
 def name_taken(name, player_id):
@@ -269,6 +271,28 @@ class Handler(BaseHTTPRequestHandler):
     def authorised(self):
         return TOKEN is None or self.headers.get("X-Game-Token") == TOKEN
 
+    def admin_ok(self):
+        """HTTP Basic: any user name, the password is SCOREBOARD_ADMIN_PASS (default: the token)."""
+        if ADMIN_PASS is None:
+            return True
+        try:
+            kind, _, b64 = self.headers.get("Authorization", "").partition(" ")
+            if kind.lower() != "basic":
+                return False
+            pw = base64.b64decode(b64).decode("utf-8", "replace").partition(":")[2]
+            return hmac.compare_digest(pw.encode(), ADMIN_PASS.encode())
+        except Exception:
+            return False
+
+    def admin_challenge(self):
+        body = b"Admin login required"
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="Hall of Uptime admin", charset="UTF-8"')
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         url = urllib.parse.urlparse(self.path)
         with lock:
@@ -289,11 +313,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, json.dumps(timer_view()).encode())
             if url.path == "/events.json":
                 return self.send(200, json.dumps(feed()).encode())
+            if url.path in ("/admin", "/admin/"):
+                if not self.admin_ok():
+                    return self.admin_challenge()
+                return self.send(200, page(admin=True), "text/html; charset=utf-8")
             return self.send(200, page(), "text/html; charset=utf-8")
 
     def do_POST(self):
+        if self.path in ("/admin/timer", "/admin/reset"):
+            if not self.admin_ok():
+                return self.admin_challenge()
+            self.path = self.path[len("/admin"):]
+            self.admin_passed = True
         if self.path == "/reset":
-            if not self.authorised():
+            if not (getattr(self, "admin_passed", False) or self.authorised()):
                 return self.send(403, b'{"error":"bad token"}')
             with lock:
                 scores.clear()
@@ -303,7 +336,7 @@ class Handler(BaseHTTPRequestHandler):
                 EVENTS_STORE.write_text(json.dumps(events))
             return self.send(200, b'{"ok":true}')
         if self.path == "/timer":
-            if not self.authorised():
+            if not (getattr(self, "admin_passed", False) or self.authorised()):
                 return self.send(403, b'{"error":"bad token"}')
             try:
                 raw = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))

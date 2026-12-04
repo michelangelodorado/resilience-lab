@@ -48,9 +48,10 @@ To change anything, edit the PLAN block at the top of `gen-configs.py`, re-run `
 On a server every client can reach (for example a cloud VM), with Docker:
 ```
 cd game
-SCOREBOARD_TOKEN=<choose-a-token> docker compose up -d --build
+SCOREBOARD_TOKEN=<choose-a-token> SCOREBOARD_ADMIN_PASS=<admin-password> docker compose up -d --build
 ```
-Scores, the progress feed and the countdown live in a Docker volume, so a restart keeps them. Our scoreboard runs at `https://leaderboard.f5aseanlab.com/` (the client setup uses it by default; override with `SCORE_URL=...`). Open it on the room screen and `/?admin` on the facilitator's own laptop (it asks for the token; the token never appears in the URL) for the countdown buttons and **Clear scores** (use it after your test runs, instead of recreating the volume). Without Docker: `SCOREBOARD_TOKEN=<token> nohup python3 game/scoreboard.py 8088 &`. Keep the token for step 5.
+`SCOREBOARD_TOKEN` is what the clients post scores with (it is on every client). `SCOREBOARD_ADMIN_PASS` is the facilitator's password for `/admin`; keep it off the clients. If you leave it out, the token is the admin password.
+Scores, the progress feed and the countdown live in a Docker volume, so a restart keeps them. Our scoreboard runs at `https://leaderboard.f5aseanlab.com/` (the client setup uses it by default; override with `SCORE_URL=...`). Open it on the room screen and `/admin` on the facilitator's own laptop (the browser asks for a login: any user name, password = the admin password) for the countdown buttons and **Clear scores** (use it after your test runs, instead of recreating the volume). Without Docker: `SCOREBOARD_TOKEN=<token> nohup python3 game/scoreboard.py 8088 &`. Keep the token for step 5.
 
 Exposure: the board page is public by design and the token travels with every score post, so put the scoreboard behind a TLS reverse proxy (ours is `https://leaderboard.f5aseanlab.com`) and close port 8088 to everything except the proxy (publish it as `127.0.0.1:8088:8088` in `docker-compose.yml` when the proxy runs on the same host). The proxy must pass the `X-Game-Token` header and the POST bodies through unchanged and must not cache `/leaderboard.json`, `/events.json` or `/timer.json`. Check from the client VM: `curl -s https://leaderboard.f5aseanlab.com/leaderboard.json`.
 

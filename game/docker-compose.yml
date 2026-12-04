@@ -7,6 +7,7 @@ services:
     ports: ["8088:8088"]
     environment:
       SCOREBOARD_TOKEN: ${SCOREBOARD_TOKEN:?set SCOREBOARD_TOKEN}
+      SCOREBOARD_ADMIN_PASS: ${SCOREBOARD_ADMIN_PASS:-}   # /admin login password; empty = same as the token
     volumes: ["scoreboard-data:/data"]
 volumes:
   scoreboard-data:

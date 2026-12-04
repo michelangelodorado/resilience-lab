@@ -18,7 +18,7 @@ The **Network diagram** is an attachment on the game page (the "Attachments" pan
 
 ![Network diagram](docs/images/network-architecture.png)
 
-**The leaderboard ("Hall of Uptime")**: a workshop countdown (facilitator controls at `/?admin`, token entered in a password box), the current leader, a column per scenario, a "live" pill for "working on it", `skipped`, and a live progress feed for the room screen.
+**The leaderboard ("Hall of Uptime")**: a workshop countdown (facilitator controls at `/admin`, behind a browser login), the current leader, a column per scenario, a "live" pill for "working on it", `skipped`, and a live progress feed for the room screen.
 
 ![Leaderboard](docs/images/leaderboard.png)
 
