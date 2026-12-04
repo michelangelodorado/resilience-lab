@@ -13,6 +13,8 @@
   GET  /leaderboard.json      players, ranked, with per-scenario status
   GET  /events.json           the progress feed, newest first
   GET  /timer.json            the workshop countdown: status (idle|running|paused|done), left, total
+  POST /reset                 facilitator (token): clears all scores, the progress feed and claimed names;
+                              the timer is left alone. The admin page has a "Clear scores" button.
   POST /timer                 facilitator control (token): {"action": start|pause|resume|reset|add,
                               "minutes": N}. Or open the page as /?admin=<token> for buttons.
                               The countdown is only a clock for the room: it never affects scores.
@@ -185,7 +187,7 @@ tr:last-child td{border-bottom:0}tbody tr:hover td{background:#111}
 <div class=stat><span>Players</span><b id=s1>0</b><em>in the room</em></div>
 <div class=stat><span>Working on it now</span><b id=s3>0</b><em>scenarios in progress</em></div></div>
 <div class=admin id=adm style="display:none"><span>Timer</span><input id=mins type=number min=1 value=90> min
-<button onclick="tc('start')">Start</button><button onclick="tc('pause')">Pause</button><button onclick="tc('resume')">Resume</button><button onclick="tc('add',5)">+5</button><button onclick="tc('add',-5)">&minus;5</button><button onclick="tc('reset')">Reset</button></div>
+<button onclick="tc('start')">Start</button><button onclick="tc('pause')">Pause</button><button onclick="tc('resume')">Resume</button><button onclick="tc('add',5)">+5</button><button onclick="tc('add',-5)">&minus;5</button><button onclick="tc('reset')">Reset</button><span style="flex:1"></span><button onclick="clr()">Clear scores</button></div>
 <div class=grid>
 <div class=card><h2>Leaderboard</h2><table id=t></table></div>
 <div class=card><h2>Progress feed</h2><div class=feed id=f></div></div>
@@ -233,6 +235,8 @@ function tick(){var el=document.getElementById("tm"),c=document.getElementById("
 function loadTimer(){fetch("/timer.json").then(function(r){return r.json()}).then(function(t){TM=t;TM.at=Date.now();tick()}).catch(function(){})}
 function tc(a,m){var b={action:a,minutes:m===undefined?document.getElementById("mins").value:m};
  fetch("/timer",{method:"POST",headers:{"Content-Type":"application/json","X-Game-Token":TOKEN},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(t){if(t.status){TM=t;TM.at=Date.now();tick()}else alert("Timer: bad token or request")})}
+function clr(){if(!confirm("Clear ALL scores, the progress feed and player names?"))return;
+ fetch("/reset",{method:"POST",headers:{"X-Game-Token":TOKEN}}).then(function(r){if(r.ok)draw();else alert("Reset: bad token")})}
 draw();setInterval(draw,3000);loadTimer();setInterval(loadTimer,5000);setInterval(tick,500);
 </script></body></html>"""
 
@@ -284,6 +288,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, page(), "text/html; charset=utf-8")
 
     def do_POST(self):
+        if self.path == "/reset":
+            if not self.authorised():
+                return self.send(403, b'{"error":"bad token"}')
+            with lock:
+                scores.clear()
+                events.clear()
+                claimed.clear()
+                STORE.write_text(json.dumps(scores))
+                EVENTS_STORE.write_text(json.dumps(events))
+            return self.send(200, b'{"ok":true}')
         if self.path == "/timer":
             if not self.authorised():
                 return self.send(403, b'{"error":"bad token"}')
