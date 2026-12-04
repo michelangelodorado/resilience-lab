@@ -123,7 +123,6 @@ Finish with the revenue-lost figures shown by `game check` to make the business 
 ## 6. Known gaps (as of this draft)
 - Verified on BIG-IP 21.1.0.4 only. Other versions need a `check-lab --full` run first; 17.5.1.x cannot run S3 healthy.
 - Nobody has played the tickets by hand yet: `check-lab` proves the break and the reference fix, not that the hints and wording work for a participant.
-- The client setup does not install Chrome (131 or later, needed in S3); see the setup guide.
 - The designed "red herrings" (an unrelated log warning, a connection limit on another member, and so on) are **not implemented** in the scripts. Add them after the dry run if the scenarios turn out too easy.
 - Timing assumes monitor interval 5 / timeout 16 and a 30 second TTL. If a real BIG-IP behaves differently, retune each `check.sh`.
 - The Ubuntu 20.04 client is past standard support; confirm it is acceptable.

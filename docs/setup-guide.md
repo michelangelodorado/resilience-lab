@@ -11,7 +11,7 @@ How to take the package from a git clone to a ready lab. `check-lab --full` pass
 | BIG-IP licences | LTM on the two `-ltm` VEs, DNS (GTM) on the two `-dns` VEs. |
 | Network | Management 10.1.1.0/24, external 10.1.10.0/24 and internal 10.1.20.0/24 per environment (section 2). The client must reach the scoreboard host. |
 | Scoreboard host | Any host every client can reach (can be the client itself for a single-environment test), with Python 3. |
-| Outbound access | The client builds OpenSSL 3.5 from GitHub source and needs a current Chrome (131 or later). Bake both into the image so nothing downloads at boot. |
+| Outbound access | The client setup builds OpenSSL 3.5 from GitHub source and downloads Chrome (131 or later) from dl.google.com. Bake both into the image so nothing downloads at boot. |
 | This repo | `git clone` on each VM that needs it. If the repo is private, use a read-only token or make it public. |
 
 ## 2. Addresses
@@ -45,10 +45,14 @@ To change anything, edit the PLAN block at the top of `gen-configs.py`, re-run `
 ## 3. Build steps (in this order)
 
 ### Step 1. Scoreboard (optional for a first test)
+On a server every client can reach (for example a cloud VM), with Docker:
 ```
-SCOREBOARD_TOKEN=<choose-a-token> nohup python3 game/scoreboard.py 8088 &
+cd game
+SCOREBOARD_TOKEN=<choose-a-token> docker compose up -d --build
 ```
-Use a systemd unit or `tmux` for the real thing. Open `http://<scoreboard-host>:8088/` on the room screen. Keep the token for step 5.
+Scores, the progress feed and the countdown live in a Docker volume, so a restart keeps them. Open `http://<scoreboard-host>:8088/` on the room screen and `http://<scoreboard-host>:8088/?admin=<token>` for the countdown buttons. Without Docker: `SCOREBOARD_TOKEN=<token> nohup python3 game/scoreboard.py 8088 &`. Keep the token for step 5.
+
+Exposure: the board page is public by design and the token travels in plain HTTP. For a cloud server, open port 8088 only to the workshop networks (or put a TLS reverse proxy in front) and use a token you do not reuse anywhere. Check from the client VM: `curl -s http://<scoreboard-host>:8088/leaderboard.json`.
 
 ### Step 2. App host (Ubuntu 24.04)
 1. **Network first:** `sudo ./app-host/setup-network.sh` gives the unconfigured interface (normally `ens6`) the address 10.1.20.8/24 through netplan and prints the result. Check: `ping -c2 10.1.20.6` once the BIG-IPs are up.
@@ -105,17 +109,13 @@ Do the trust steps once on a golden environment and capture it as the UDF bluepr
    ```
    It builds OpenSSL 3.5 into `/opt/ossl35` (a few minutes) with an ML-KEM self-test, installs the `game` and `check-lab` commands from a copy in `/opt/resilience-lab`, and writes `/etc/profile.d/resilience-lab.sh`. Edit that file to set `BIGIP_PASS` (the lab password) and any non-default addresses. If you run the scripts with `sudo`, use `sudo -E` so the password variable survives.
 3. **Learned: `git pull` does not update the installed copy.** After any pull, run `sudo ./client/update-client.sh`, or run `./client/check-lab.sh` and `./scenarios/...` straight from the clone. Otherwise `game` and `check-lab` run old scripts.
-4. **Install Chrome 131 or later** (the setup script does not do this yet):
-   ```
-   cd /tmp && wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-   sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
-   xdg-settings set default-web-browser google-chrome.desktop
-   ```
-   Participants use it in scenario 3: open `https://10.1.10.111/login`, accept the certificate warning, then DevTools (F12), Security, Connection, which must say `X25519MLKEM768`.
+4. **Chrome 131 or later** is installed by the setup script (it downloads Google's .deb, so the build needs internet access) and set as the default browser. Check with `google-chrome --version`. Participants use it in scenario 3: open `https://10.1.10.111/login`, accept the certificate warning, then DevTools (F12), Security, Connection, which must say `X25519MLKEM768`. On an already-built client, re-running `setup-client.sh` only adds what is missing (OpenSSL is skipped).
 5. Install `dig` (`apt install dnsutils`) if participants should query by hand: `@10.1.10.4`.
 
-### Step 6. Capture the blueprint
-Capture the golden environment (six VMs, trust done, scoreboard URL and token baked in) as the UDF blueprint. Deploy one environment from it and run the acceptance test below before cloning for the room.
+### Step 6. Snapshot the golden environment
+`setup-client.sh` and the other build steps run **once**, on the golden environment. Participant environments are copies of its snapshot, so nothing is built per participant.
+
+Before the snapshot, on the client: `export BIGIP_PASS='<lab password>'; sudo -E ./client/prepare-snapshot.sh`. It resets the backend and all five scenarios to their healthy state and deletes `~/.game` (the game stores a player id there; clones that share it would be one player to the scoreboard) and shell history. Then run `check-lab` once (read-only), and snapshot without opening the game again. If you ever used `game` on the golden client, run the script first anyway. Capture the six VMs, with trust done and the scoreboard URL and token baked in, as the UDF blueprint. Deploy one environment from it and run the acceptance test below before cloning for the room.
 
 ## 4. Acceptance test (per environment)
 

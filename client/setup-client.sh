@@ -2,6 +2,7 @@
 # Client VM setup (Ubuntu 20.04): OpenSSL 3.5 into /opt/ossl35, the game CLI, and its settings.
 # Run once as root while building the UDF image:
 #   sudo SCORE_URL=http://<scoreboard-host>:8088 SCORE_TOKEN=<token> ./setup-client.sh
+# Also installs Google Chrome (needs https://dl.google.com) and makes it the default browser.
 # The system OpenSSL 1.1.1 is left alone (static build into /opt, nothing replaces system libraries).
 set -euo pipefail
 
@@ -47,6 +48,24 @@ kill "$srv" 2>/dev/null || true; rm -rf "$t"
 echo "$out" | grep -i "group" || true
 echo "$out" | grep -qi "X25519MLKEM768" || { echo "Self-test failed: no ML-KEM group negotiated."; echo "$out"; exit 1; }
 echo "Self-test passed."
+
+echo "== Google Chrome (131 or later, needed for the post-quantum browser test in S3)"
+chrome_major() { google-chrome --version 2>/dev/null | sed -n 's/.* \([0-9]\+\)\..*/\1/p'; }
+if [ "$(chrome_major || true)" -ge 131 ] 2>/dev/null; then
+    echo "Chrome $(google-chrome --version) already installed"
+else
+    deb="$(mktemp -d)/google-chrome.deb"
+    curl -fsSL -o "$deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$deb"
+    rm -f "$deb"
+fi
+# Make it the default browser for every user, so "Failed to execute default web browser" cannot happen.
+update-alternatives --set x-www-browser /usr/bin/google-chrome-stable 2>/dev/null || true
+update-alternatives --set gnome-www-browser /usr/bin/google-chrome-stable 2>/dev/null || true
+if [ -n "${SUDO_USER:-}" ]; then
+    sudo -u "$SUDO_USER" xdg-settings set default-web-browser google-chrome.desktop 2>/dev/null || true
+fi
+echo "Chrome: $(google-chrome --version)"
 
 echo "== Game CLI"
 mkdir -p "$LAB_DIR"

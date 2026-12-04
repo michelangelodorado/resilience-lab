@@ -1,0 +1,12 @@
+# Scoreboard for the workshop. On the cloud server:
+#   SCOREBOARD_TOKEN=<token> docker compose up -d --build
+services:
+  scoreboard:
+    build: .
+    restart: unless-stopped
+    ports: ["8088:8088"]
+    environment:
+      SCOREBOARD_TOKEN: ${SCOREBOARD_TOKEN:?set SCOREBOARD_TOKEN}
+    volumes: ["scoreboard-data:/data"]
+volumes:
+  scoreboard-data:
