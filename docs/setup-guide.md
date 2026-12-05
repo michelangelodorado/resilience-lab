@@ -98,9 +98,9 @@ Do the trust steps once on a golden environment and capture it as the UDF bluepr
    If `netplan apply` says "File exists", `networkctl` shows the interface state and `ip addr flush dev ens6` before re-applying clears it. If your interface is not called `ens6`, set `EXT_IF` (see `ip -br a`).
 2. Run the setup with the scoreboard settings:
    ```
-   sudo SCORE_TOKEN=<token> client/setup-client.sh
+   sudo client/setup-client.sh
    ```
-   The token is needed on the first run only; later runs reuse the one saved in `/etc/profile.d/resilience-lab.sh` (and keep its `BIGIP_PASS`).
+   The scoreboard token defaults to the lab token (`f5@dmin123`) or the one saved by an earlier run in `/etc/profile.d/resilience-lab.sh`; pass `SCORE_TOKEN=<token>` only if the scoreboard uses a different one. A rerun keeps the saved `BIGIP_PASS` too.
    It builds OpenSSL 3.5 into `/opt/ossl35` (a few minutes) with an ML-KEM self-test, installs the `game` and `check-lab` commands from a copy in `/opt/resilience-lab`, and sets the external address and split DNS (above), and writes `/etc/profile.d/resilience-lab.sh`. It also sets `BIGIP_PASS` to the lab password (`f5@dmin123`); edit that file if yours differs, or for any non-default addresses. The Service Desk launcher starts the game through a login shell, so the page sees every variable in that file, including `GAME_SCORE_URL` and `GAME_SCORE_TOKEN` (how scores reach the scoreboard). If you run the scripts with `sudo`, use `sudo -E` so the password variable survives.
 3. **Learned: `git pull` does not update the installed copy.** After any pull, run `sudo ./client/update-client.sh`, or run `./client/check-lab.sh` and `./scenarios/...` straight from the clone. Otherwise `game` and `check-lab` run old scripts.
 4. **Chrome 131 or later** is installed by the setup script (it downloads Google's .deb, so the build needs internet access) and set as the default browser. Check with `google-chrome --version`. Participants use it in scenario 3: open `https://10.1.10.111/login`, accept the certificate warning, then DevTools (F12), Security, Connection, which must say `X25519MLKEM768`. On an already-built client, re-running `setup-client.sh` only adds what is missing (OpenSSL is skipped).

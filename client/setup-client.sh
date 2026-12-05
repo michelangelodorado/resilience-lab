@@ -1,7 +1,7 @@
 #!/bin/bash
 # Client VM setup (Ubuntu 20.04): OpenSSL 3.5 into /opt/ossl35, the game CLI, and its settings.
 # Run once as root while building the UDF image:
-#   sudo SCORE_TOKEN=<token> ./setup-client.sh        (SCORE_URL defaults to our scoreboard; override it with SCORE_URL=http://host:8088)
+#   sudo ./setup-client.sh        (SCORE_TOKEN defaults to the lab token, or the one saved by an earlier run; SCORE_URL defaults to our scoreboard; override it with SCORE_URL=http://host:8088)
 # Also installs Google Chrome (needs https://dl.google.com) and makes it the default browser, and sets the
 # external address and split DNS (f9f.com -> the F5 DNS listeners 10.1.10.4 / 10.1.10.5; SKIP_DNS=1 to skip).
 # The system OpenSSL 1.1.1 is left alone (static build into /opt, nothing replaces system libraries).
@@ -22,7 +22,7 @@ if [ -f "$PROFILE" ]; then
     [ -n "${SCORE_TOKEN:-}" ] || SCORE_TOKEN="$(saved GAME_SCORE_TOKEN)"
     [ -n "${BIGIP_PASS:-}" ] || BIGIP_PASS="$(saved BIGIP_PASS)"
 fi
-: "${SCORE_TOKEN:?set SCORE_TOKEN to the scoreboard token (first run only; later runs reuse the saved one)}"
+: "${SCORE_TOKEN:=f5@dmin123}"      # lab default; set SCORE_TOKEN=... if the scoreboard uses another token
 
 echo "== Packages"
 apt-get update -qq
