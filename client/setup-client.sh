@@ -114,6 +114,12 @@ if [ -z "${SKIP_FIREFOX:-}" ]; then
     "$(cd "$(dirname "$0")" && pwd)/setup-oldbrowser.sh" || echo "WARNING: old browser setup failed; rerun: sudo ./client/setup-oldbrowser.sh"
 fi
 
+# HTTPS for the Service Desk page (servicedesk.f9f.internal). Skip with SKIP_HTTPS=1. Must run before the trust step.
+if [ -z "${SKIP_HTTPS:-}" ]; then
+    echo "== Certificate for the Service Desk page"
+    "$(cd "$(dirname "$0")" && pwd)/setup-https.sh" || echo "WARNING: HTTPS for the page failed; rerun: sudo ./client/setup-https.sh"
+fi
+
 # Trust the BIG-IPs' self-signed login certificates (no browser warnings). Needs the lab up. Skip with SKIP_TRUST=1.
 if [ -z "${SKIP_TRUST:-}" ]; then
     echo "== Trusting the login VIP certificates"

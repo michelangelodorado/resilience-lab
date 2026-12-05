@@ -45,7 +45,7 @@ The **Network diagram** is an attachment on the game page (the "Attachments" pan
 | `app-host/bankapp.py` | Fake bank: 12 pool members on 12 ports, plus a chaos control API on :9000. |
 | `app-host/Dockerfile`, `docker-compose.yml`, `run-container.sh` | Run the app as a container (preferred; host networking). **Not built or run yet: no Docker daemon in my sandbox.** |
 | `client/setup-client.sh` | Client VM (Ubuntu 20.04) setup: builds OpenSSL 3.5 into `/opt/ossl35`, runs an ML-KEM loopback self-test, installs the `game` CLI and its environment. **Written, never run.** |
-| `game/webui.py`, `game/web/index.html` | Local web version of the game for the client browser (`game web`, http://127.0.0.1:8080). Same logic, state and leaderboard as the CLI. |
+| `game/webui.py`, `game/web/index.html` | Local web version of the game for the client browser (`game web`, https://servicedesk.f9f.internal:8080 once the client has its certificate, else http://127.0.0.1:8080). Same logic, state and leaderboard as the CLI. |
 | `app-host/bankapp.service` | systemd unit, fallback if Docker is not used. |
 
 ## IP plan (UDF networks)

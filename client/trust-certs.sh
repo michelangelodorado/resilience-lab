@@ -25,6 +25,11 @@ for v in $TARGETS; do
         rm -f "$out.tmp"; echo "WARNING: could not read the certificate from $dc ($ip:443). Is the lab up (transfer: has bigip/transfer-https.sh run)? Skipping."
     fi
 done
+# The Service Desk page's own certificate (client/setup-https.sh), if there is one
+SD_CERT="${SD_CERT:-/etc/resilience-lab/tls/servicedesk.crt}"
+if [ -f "$SD_CERT" ]; then
+    cp "$SD_CERT" "$CERT_DIR/f9f-servicedesk.crt"; got+=("servicedesk:$CERT_DIR/f9f-servicedesk.crt"); echo "servicedesk: local certificate added"
+fi
 [ ${#got[@]} -gt 0 ] || { echo "No certificates found, nothing trusted."; exit 1; }
 
 echo "== System store"
@@ -64,6 +69,7 @@ fi
 
 echo "== Check"
 for g in "${got[@]}"; do
+    [ "${g%%:*}" = servicedesk ] && continue
     t=$(for v in $TARGETS; do [ "${v%%:*}" = "${g%%:*}" ] && echo "${v#*:}"; done); ip="${t%%:*}"; host="${t#*:}"
     r=$(echo | timeout 10 "$OPENSSL" s_client -connect "$ip:443" -servername "$host" -verify_hostname "$host" \
         -CAfile /etc/ssl/certs/ca-certificates.crt 2>&1 | grep -m1 "Verify return code")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local web version of the game, for the client VM browser.
 
-  python3 webui.py            serves http://127.0.0.1:8080 and opens the browser
+  python3 webui.py            serves http://127.0.0.1:8080 (https when the client has a certificate) and opens the browser
   game web                    the same thing through the CLI
 
 It uses the same logic, state file, scoring and leaderboard as the `game` CLI, so the two
@@ -12,6 +12,7 @@ import io
 import json
 import os
 import socket
+import ssl
 import sys
 import threading
 import time
@@ -167,15 +168,29 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, {"ok": ok, "message": text})
 
 
+def tls_files():
+    """(cert, key) when the client has a certificate for the Service Desk name (client/setup-https.sh), else None."""
+    d = Path(os.environ.get("GAME_TLS_DIR", "/etc/resilience-lab/tls"))
+    cert = Path(os.environ.get("GAME_TLS_CERT", str(d / "servicedesk.crt")))
+    key = Path(os.environ.get("GAME_TLS_KEY", str(d / "servicedesk.key")))
+    try:
+        if cert.is_file() and key.is_file() and os.access(key, os.R_OK):
+            return str(cert), str(key)
+    except OSError:
+        pass
+    return None
+
+
 def page_url(port):
     """Open the friendly name when the lab DNS resolves it to this machine, else the loopback address."""
     name = os.environ.get("GAME_WEB_HOST", "servicedesk.f9f.internal")
+    scheme = "https" if tls_files() else "http"
     try:
         if socket.gethostbyname(name) == "127.0.0.1":
-            return "http://%s:%d/" % (name, port)
+            return "%s://%s:%d/" % (scheme, name, port)
     except OSError:
         pass
-    return "http://127.0.0.1:%d/" % port
+    return "%s://127.0.0.1:%d/" % (scheme, port)
 
 
 def serve(port=None, open_browser=True):
@@ -191,6 +206,11 @@ def serve(port=None, open_browser=True):
             time.sleep(1)
         return
     srv.daemon_threads = True
+    tls = tls_files()
+    if tls:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(*tls)
+        srv.socket = ctx.wrap_socket(srv.socket, server_side=True, do_handshake_on_connect=False)  # handshake happens in the request thread
     print("Resilience lab game: %s  (Ctrl+C to stop)" % url, flush=True)
     if open_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()

@@ -91,5 +91,16 @@ ok("start over removes the leaderboard entry", "WebTester" not in json.dumps(lb)
 raise SystemExit(fails)
 PY
 rc=$?
+# HTTPS mode: with a certificate the page is served over TLS (verified against that certificate), without one over http
+T="$(mktemp -d)"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=servicedesk.f9f.internal \
+    -addext subjectAltName=DNS:servicedesk.f9f.internal,IP:127.0.0.1 -keyout "$T/servicedesk.key" -out "$T/servicedesk.crt" 2>/dev/null
+GAME_TLS_DIR="$T" GAME_WEB_PORT=18951 python3 game/webui.py --no-open >/dev/null 2>&1 & W2=$!
+sleep 2
+code="$(curl -s --noproxy '*' --cacert "$T/servicedesk.crt" --resolve servicedesk.f9f.internal:18951:127.0.0.1 -o /dev/null -w '%{http_code}' https://servicedesk.f9f.internal:18951/)"
+plain="$(curl -s --noproxy '*' -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:18951/ || true)"
+kill $W2 2>/dev/null; rm -rf "$T"
+if [ "$code" = 200 ]; then echo "PASS  page served over https with the lab certificate"; else echo "FAIL  https page (got $code)"; rc=$((rc+1)); fi
+if [ "$plain" != 200 ]; then echo "PASS  plain http refused when https is on"; else echo "FAIL  plain http answered"; rc=$((rc+1)); fi
 if [ "$rc" -eq 0 ]; then echo "ALL WEB TESTS PASSED"; else echo "$rc WEB TEST(S) FAILED"; fi
 exit "$rc"
