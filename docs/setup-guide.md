@@ -89,26 +89,18 @@ Needs admin credentials, so it is not scripted.
 Do the trust steps once on a golden environment and capture it as the UDF blueprint.
 
 ### Step 5. Client VM (Ubuntu 20.04)
-1. **Network first.** The second interface (`ens6`, external) comes up without an address. Give it 10.1.10.9/24 with a networkd netplan file (NetworkManager leaves the interface unmanaged on this image):
+1. **Network and DNS are set by the setup script (step 2 below).** It gives the external interface (`ens6`) the address 10.1.10.9/24 and sends only `f9f.com` lookups to the F5 DNS listeners (10.1.10.4 and 10.1.10.5) through a networkd netplan file, `/etc/netplan/60-external.yaml` (NetworkManager leaves the interface unmanaged on this image). All other names keep using the normal resolver, so downloads and GitHub still work. Override with `EXT_IF`, `EXT_IP` or `DNS_LISTENERS`, or skip it with `SKIP_DNS=1`. Check afterwards:
    ```
-   sudo tee /etc/netplan/60-external.yaml <<'EOF'
-   network:
-     version: 2
-     renderer: networkd
-     ethernets:
-       ens6:
-         addresses: [10.1.10.9/24]
-   EOF
-   sudo chmod 600 /etc/netplan/60-external.yaml
-   sudo netplan apply
    ip -br a; ping -c2 10.1.10.111
+   resolvectl status ens6        # DNS Servers 10.1.10.4 10.1.10.5, DNS Domain ~f9f.com
+   resolvectl query login.f9f.com   # 10.1.10.111 (needs the BIG-IPs up)
    ```
-   If `netplan apply` says "File exists", `networkctl` shows the interface state and `ip addr flush dev ens6` before re-applying clears it.
+   If `netplan apply` says "File exists", `networkctl` shows the interface state and `ip addr flush dev ens6` before re-applying clears it. If your interface is not called `ens6`, set `EXT_IF` (see `ip -br a`).
 2. Run the setup with the scoreboard settings:
    ```
    sudo SCORE_TOKEN=<token> client/setup-client.sh
    ```
-   It builds OpenSSL 3.5 into `/opt/ossl35` (a few minutes) with an ML-KEM self-test, installs the `game` and `check-lab` commands from a copy in `/opt/resilience-lab`, and writes `/etc/profile.d/resilience-lab.sh`. It also sets `BIGIP_PASS` to the lab password (`f5@dmin123`); edit that file if yours differs, or for any non-default addresses. The Service Desk launcher starts the game through a login shell, so the page sees every variable in that file, including `GAME_SCORE_URL` and `GAME_SCORE_TOKEN` (how scores reach the scoreboard). If you run the scripts with `sudo`, use `sudo -E` so the password variable survives.
+   It builds OpenSSL 3.5 into `/opt/ossl35` (a few minutes) with an ML-KEM self-test, installs the `game` and `check-lab` commands from a copy in `/opt/resilience-lab`, and sets the external address and split DNS (above), and writes `/etc/profile.d/resilience-lab.sh`. It also sets `BIGIP_PASS` to the lab password (`f5@dmin123`); edit that file if yours differs, or for any non-default addresses. The Service Desk launcher starts the game through a login shell, so the page sees every variable in that file, including `GAME_SCORE_URL` and `GAME_SCORE_TOKEN` (how scores reach the scoreboard). If you run the scripts with `sudo`, use `sudo -E` so the password variable survives.
 3. **Learned: `git pull` does not update the installed copy.** After any pull, run `sudo ./client/update-client.sh`, or run `./client/check-lab.sh` and `./scenarios/...` straight from the clone. Otherwise `game` and `check-lab` run old scripts.
 4. **Chrome 131 or later** is installed by the setup script (it downloads Google's .deb, so the build needs internet access) and set as the default browser. Check with `google-chrome --version`. Participants use it in scenario 3: open `https://10.1.10.111/login`, accept the certificate warning, then DevTools (F12), Security, Connection, which must say `X25519MLKEM768`. On an already-built client, re-running `setup-client.sh` only adds what is missing (OpenSSL is skipped).
 5. Install `dig` (`apt install dnsutils`) if participants should query by hand: `@10.1.10.4`.

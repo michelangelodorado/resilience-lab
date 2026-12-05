@@ -2,7 +2,8 @@
 # Client VM setup (Ubuntu 20.04): OpenSSL 3.5 into /opt/ossl35, the game CLI, and its settings.
 # Run once as root while building the UDF image:
 #   sudo SCORE_TOKEN=<token> ./setup-client.sh        (SCORE_URL defaults to our scoreboard; override it with SCORE_URL=http://host:8088)
-# Also installs Google Chrome (needs https://dl.google.com) and makes it the default browser.
+# Also installs Google Chrome (needs https://dl.google.com) and makes it the default browser, and sets the
+# external address and split DNS (f9f.com -> the F5 DNS listeners 10.1.10.4 / 10.1.10.5; SKIP_DNS=1 to skip).
 # The system OpenSSL 1.1.1 is left alone (static build into /opt, nothing replaces system libraries).
 set -euo pipefail
 
@@ -95,6 +96,54 @@ export GAME_SCORE_TOKEN=$SCORE_TOKEN
 export BIGIP_PASS=${BIGIP_PASS:-f5@dmin123}
 ENV
 chmod 644 /etc/profile.d/resilience-lab.sh
+
+echo "== DNS: f9f.com goes to the F5 DNS listeners"
+# Split DNS: only f9f.com (login/transfer.f9f.com) is sent to the DNS listeners on dc1-dns and dc2-dns.
+# Everything else (Chrome and package downloads, GitHub, the scoreboard) keeps using the normal resolver.
+# The ~ makes f9f.com a routing domain on the external interface. Skip with SKIP_DNS=1.
+EXT_IF="${EXT_IF:-ens6}"
+EXT_IP="${EXT_IP:-10.1.10.9}"
+DNS_LISTENERS="${DNS_LISTENERS:-10.1.10.4,10.1.10.5}"
+NETPLAN_FILE="${NETPLAN_FILE:-/etc/netplan/60-external.yaml}"
+if [ "${SKIP_DNS:-0}" = 1 ]; then
+    echo "SKIP_DNS=1: DNS settings left alone."
+elif ! ip link show "$EXT_IF" >/dev/null 2>&1; then
+    echo "WARNING: interface $EXT_IF not found, so the external network and DNS were not configured."
+    echo "         Re-run with EXT_IF=<name> (see 'ip -br a'), or follow the manual step in docs/setup-guide.md."
+else
+    new="$(mktemp)"
+    cat > "$new" <<NETPLAN
+# Managed by resilience-lab client/setup-client.sh: external network address and split DNS for f9f.com.
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    $EXT_IF:
+      addresses: [$EXT_IP/24]
+      nameservers:
+        addresses: [${DNS_LISTENERS//,/, }]
+        search: [~f9f.com]
+NETPLAN
+    if [ -f "$NETPLAN_FILE" ] && cmp -s "$new" "$NETPLAN_FILE"; then
+        echo "$NETPLAN_FILE already up to date."
+    else
+        [ -f "$NETPLAN_FILE" ] && ! grep -q "Managed by resilience-lab" "$NETPLAN_FILE" && cp -p "$NETPLAN_FILE" "$NETPLAN_FILE.bak" \
+            && echo "Existing $NETPLAN_FILE saved as $NETPLAN_FILE.bak"
+        install -m 600 "$new" "$NETPLAN_FILE"
+        netplan apply || echo "WARNING: netplan apply failed; check 'netplan try' and $NETPLAN_FILE."
+        sleep 3
+    fi
+    rm -f "$new"
+    RESOLVECTL="$(command -v resolvectl || command -v systemd-resolve || true)"
+    if [ -n "$RESOLVECTL" ]; then
+        "$RESOLVECTL" status "$EXT_IF" 2>/dev/null | grep -E "DNS Servers|DNS Domain" || true
+        if "$RESOLVECTL" query login.f9f.com >/dev/null 2>&1; then
+            echo "login.f9f.com resolves through the F5 listeners."
+        else
+            echo "NOTE: login.f9f.com did not resolve yet (the BIG-IPs may not be up while the image is built). Check later: resolvectl query login.f9f.com"
+        fi
+    fi
+fi
 
 echo
 echo "Done. The web game starts at login (or run: game web). For the terminal version: game list"
