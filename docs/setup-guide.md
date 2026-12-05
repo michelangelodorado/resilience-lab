@@ -79,6 +79,8 @@ Things the first run taught us:
 - **Learned (cipher group):** edit a cipher rule's `dh-groups` freely (it is live), but do not edit a cipher group's membership in place: a group got stuck on a stale cipher list and only a brand-new group recovered it. If that happens, create a fresh group with both rules and point the client SSL profile at it. `cipher-group none` is rejected while TLS 1.3 is enabled.
 - Healthy-lab checks on an LTM: `tmsh show ltm pool` (members up) and `tmsh list ltm virtual`.
 
+**Lab hostnames (`f9f.internal`).** Run `bigip/f9f-internal.sh` as root on **both** DNS devices (copy it to `/var/tmp/` first). It creates the zone in ZoneRunner next to the existing `f9f.com` zone (same view, file naming and ownership; it copies the `f9f.com` clause from `named.conf`, with a backup in `/var/tmp`) and clones the `f9f.com` DNS Express zone, because the lab listener profile has `use-local-bind` off and answers from DNS Express. Records: `dc1-dns`, `dc2-dns`, `dc1-ltm`, `dc2-ltm` (management addresses 10.1.1.4 to .7) and `servicedesk.f9f.internal` -> 127.0.0.1, which on each client is the Service Desk page itself: `http://servicedesk.f9f.internal:8080`. Check from the client: `resolvectl query dc1-ltm.f9f.internal`. It is safe to re-run (new serial each time). It was written against the real layout of dc2-dns (`zone "f9f.com."` with a trailing dot, relative file names, profile `dns_lab_fwd`) and tested on a mock of it.
+
 ### Step 4. Trust between the BIG-IPs (manual)
 Needs admin credentials, so it is not scripted.
 - On `dc1-dns`: `bigip_add 10.1.10.6` and `bigip_add 10.1.10.7`.
@@ -89,10 +91,10 @@ Needs admin credentials, so it is not scripted.
 Do the trust steps once on a golden environment and capture it as the UDF blueprint.
 
 ### Step 5. Client VM (Ubuntu 20.04)
-1. **Network and DNS are set by the setup script (step 2 below).** It gives the external interface (`ens6`) the address 10.1.10.9/24 and sends only `f9f.com` lookups to the F5 DNS listeners (10.1.10.4 and 10.1.10.5) through a networkd netplan file, `/etc/netplan/60-external.yaml` (NetworkManager leaves the interface unmanaged on this image). All other names keep using the normal resolver, so downloads and GitHub still work. Override with `EXT_IF`, `EXT_IP` or `DNS_LISTENERS`, or skip it with `SKIP_DNS=1`. Check afterwards:
+1. **Network and DNS are set by the setup script (step 2 below).** It gives the external interface (`ens6`) the address 10.1.10.9/24 and sends only `f9f.com` and `f9f.internal` lookups to the F5 DNS listeners (10.1.10.4 and 10.1.10.5) through a networkd netplan file, `/etc/netplan/60-external.yaml` (NetworkManager leaves the interface unmanaged on this image). All other names keep using the normal resolver, so downloads and GitHub still work. Override with `EXT_IF`, `EXT_IP` or `DNS_LISTENERS`, or skip it with `SKIP_DNS=1`. Check afterwards:
    ```
    ip -br a; ping -c2 10.1.10.111
-   resolvectl status ens6        # DNS Servers 10.1.10.4 10.1.10.5, DNS Domain ~f9f.com
+   resolvectl status ens6        # DNS Servers 10.1.10.4 10.1.10.5, DNS Domain ~f9f.com ~f9f.internal
    resolvectl query login.f9f.com   # 10.1.10.111 (needs the BIG-IPs up)
    ```
    If `netplan apply` says "File exists", `networkctl` shows the interface state and `ip addr flush dev ens6` before re-applying clears it. If your interface is not called `ens6`, set `EXT_IF` (see `ip -br a`).

@@ -105,9 +105,10 @@ ENV
 chmod 644 /etc/profile.d/resilience-lab.sh
 
 echo "== DNS: f9f.com goes to the F5 DNS listeners"
-# Split DNS: only f9f.com (login/transfer.f9f.com) is sent to the DNS listeners on dc1-dns and dc2-dns.
+# Split DNS: only f9f.com (login/transfer.f9f.com) and f9f.internal (lab hostnames, servicedesk) are sent to the
+# DNS listeners on dc1-dns and dc2-dns.
 # Everything else (Chrome and package downloads, GitHub, the scoreboard) keeps using the normal resolver.
-# The ~ makes f9f.com a routing domain on the external interface. Skip with SKIP_DNS=1.
+# The ~ makes each of them a routing domain on the external interface. Skip with SKIP_DNS=1.
 EXT_IF="${EXT_IF:-ens6}"
 EXT_IP="${EXT_IP:-10.1.10.9}"
 DNS_LISTENERS="${DNS_LISTENERS:-10.1.10.4,10.1.10.5}"
@@ -129,7 +130,7 @@ network:
       addresses: [$EXT_IP/24]
       nameservers:
         addresses: [${DNS_LISTENERS//,/, }]
-        search: [~f9f.com]
+        search: [~f9f.com, ~f9f.internal]
 NETPLAN
     if [ -f "$NETPLAN_FILE" ] && cmp -s "$new" "$NETPLAN_FILE"; then
         echo "$NETPLAN_FILE already up to date."
