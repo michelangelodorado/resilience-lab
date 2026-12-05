@@ -95,6 +95,15 @@ DESK
 install -d /etc/xdg/autostart
 cp /usr/share/applications/resilience-lab.desktop /etc/xdg/autostart/resilience-lab.desktop
 
+# Desktop icon for every user (and for users created later, via /etc/skel). It must be executable, or XFCE asks
+# "Untrusted application launcher" every time. HOMES can be overridden for testing.
+for h in ${HOMES:-/home/* /etc/skel}; do
+    [ -d "$h" ] || continue
+    install -d "$h/Desktop"
+    install -m 755 /usr/share/applications/resilience-lab.desktop "$h/Desktop/resilience-lab.desktop"
+    chown --reference="$h" "$h/Desktop" "$h/Desktop/resilience-lab.desktop" 2>/dev/null || true
+done
+
 # The launcher above starts a login shell (bash -l), so the game gets these variables, BIGIP_PASS included.
 cat > /etc/profile.d/resilience-lab.sh <<ENV
 export OPENSSL=$OPENSSL_BIN
