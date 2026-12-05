@@ -13,6 +13,22 @@ U="${PARTICIPANT_USER:-user}"
 P="${PARTICIPANT_PASS:-bigip123}"
 ROLE="${PARTICIPANT_ROLE:-resource-admin}"
 
+# A password set by an administrator counts as expired ("Password expired" from REST). The user
+# clears it by changing their own password through the REST endpoint: first to the same value,
+# and if the device refuses that (password memory), via a temporary value and back.
+unexpire() {   # unexpire <host>
+    local h="$1" code tmp="${P}Tmp9x"
+    chg() { python3 -c "import json,sys;print(json.dumps({'oldPassword':sys.argv[1],'password':sys.argv[2]}))" "$1" "$2" |
+        curl -sk -o /tmp/cpu.chg -w '%{http_code}' -u "$U:$1" -X PATCH -H 'Content-Type: application/json' \
+            -d @- "https://$h/mgmt/shared/authz/users/$U"; }
+    code=$(chg "$P" "$P")
+    if [ "$code" != "200" ]; then
+        code=$(chg "$P" "$tmp")
+        [ "$code" = "200" ] && code=$(chg "$tmp" "$P")
+    fi
+    [ "$code" = "200" ]
+}
+
 if [ "${1:-}" != "all" ]; then
     if tmsh list auth user "$U" >/dev/null 2>&1; then
         tmsh modify auth user "$U" password "$P" shell tmsh partition-access replace-all-with { all-partitions { role "$ROLE" } } || exit 1
@@ -22,6 +38,8 @@ if [ "${1:-}" != "all" ]; then
         echo "created user $U"
     fi
     tmsh save sys config >/dev/null && echo "saved"
+    sleep 3
+    if unexpire 127.0.0.1; then echo "password marked as current"; else echo "WARNING: could not clear the expired flag: $(head -c 200 /tmp/cpu.chg)"; fi
     exit 0
 fi
 
@@ -43,6 +61,7 @@ for h in $HOSTS; do
     if [ "$code" = "200" ]; then
         echo "$verb $U"
         # verify the account really logs in and has the role
+        unexpire "$h" || echo "   WARNING: could not clear the expired flag: $(head -c 200 /tmp/cpu.chg)"
         # the REST service can take a few seconds to learn a new account: retry for up to 30 s
         v=000
         for _ in 1 2 3 4 5 6; do
