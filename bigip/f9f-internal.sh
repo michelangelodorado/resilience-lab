@@ -15,7 +15,7 @@
 # put right after it), the zone file naming and ownership, and the DNS Express zone settings.
 # A backup of named.conf is kept in /var/tmp before any change.
 #
-# Overrides: ZONE, REF_ZONE, NAMED_CONF, NAMED_ROOT, NAMEDB_DIR, NO_RELOAD=1, NO_DNSEXPRESS=1
+# Overrides: ZONE, REF_ZONE, NAMED_CONF, NAMED_ROOT, NAMEDB_DIR, NO_RELOAD=1, NO_DNSEXPRESS=1, SKIP_CONFCHECK=1
 set -euo pipefail
 
 ZONE="${ZONE:-f9f.internal}"
@@ -106,7 +106,15 @@ if [ "$EXISTS" = 0 ]; then
     chown --reference="$NAMED_CONF" "$NAMED_CONF.new" 2>/dev/null || true
     chmod --reference="$NAMED_CONF" "$NAMED_CONF.new" 2>/dev/null || true
     mv "$NAMED_CONF.new" "$NAMED_CONF"
-    if command -v named-checkconf >/dev/null 2>&1 && ! named-checkconf "$NAMED_CONF" 2>"$PLAN.err"; then
+    # named.conf refers to paths inside named's own root (/config/namedb is /var/named/config/namedb on disk),
+    # so check it with that root, like named itself does. SKIP_CONFCHECK=1 skips the check.
+    confcheck() {
+        case "$NAMED_CONF" in
+            "$NAMED_ROOT"/*) named-checkconf -t "$NAMED_ROOT" "${NAMED_CONF#"$NAMED_ROOT"}";;
+            *) named-checkconf "$NAMED_CONF";;
+        esac
+    }
+    if [ "${SKIP_CONFCHECK:-0}" != 1 ] && command -v named-checkconf >/dev/null 2>&1 && ! confcheck 2>"$PLAN.err"; then
         cp -p "$BAK" "$NAMED_CONF"; echo "named.conf check failed, restored the backup:"; cat "$PLAN.err"; exit 1
     fi
 else
