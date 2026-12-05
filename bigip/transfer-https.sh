@@ -14,8 +14,14 @@ case "$DC" in
     *) echo "Could not tell the data centre from the hostname ($(hostname -s)). Run: $0 dc1|dc2"; exit 1 ;;
 esac
 HOST="${HOST_NAME:-transfer.f9f.com}"
-POOL="${POOL:-${DC}_transfer_pool}"
-VS="${VS:-${DC}_transfer_https_vs}"
+# Find the existing port 80 transfer virtual server (its name differs between the fresh build, dc1_transfer_vs,
+# and the adopted one, vs_onlinebanking_transfer) and reuse its pool and its name.
+LINE="$(tmsh list ltm virtual one-line 2>/dev/null | grep -E "destination (/[A-Za-z0-9_.-]+/)?$TIP:80 " | head -1 || true)"
+EXIST="$(echo "$LINE" | awk '{print $3}')"
+FOUND_POOL="$(echo "$LINE" | sed -n 's/.* pool \(\/[A-Za-z0-9_.-]*\/\)\{0,1\}\([A-Za-z0-9_.-]*\) .*/\2/p')"
+POOL="${POOL:-${FOUND_POOL:-${DC}_transfer_pool}}"
+VS="${VS:-${EXIST:+${EXIST}_https}}"; VS="${VS:-${DC}_transfer_https_vs}"
+echo "existing port 80 virtual server: ${EXIST:-none found}; pool: $POOL; new virtual server: $VS"
 PROFILE="${PROFILE:-bank_transfer_clientssl}"
 
 tmsh list ltm pool "$POOL" >/dev/null 2>&1 || { echo "Pool $POOL not found on this device. Is this the $DC LTM with the lab config applied?"; exit 1; }
