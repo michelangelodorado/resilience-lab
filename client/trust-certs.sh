@@ -1,0 +1,71 @@
+#!/bin/bash
+# Makes the client trust the self-signed certificates of the DC1 and DC2 login VIPs (login.f9f.com), so browsers and
+# curl stop showing certificate warnings. The certificates are read straight from the VIPs, with the lab OpenSSL
+# (it offers post-quantum, so this works even while S3 is broken). Trust is added to:
+#   the system store (curl, python, openssl with /etc/ssl/certs), Chrome (per-user NSS db), Firefox (policies.json).
+# Run as root on the client; rerun if a BIG-IP certificate is replaced.   sudo ./client/trust-certs.sh
+set -uo pipefail
+[ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
+OPENSSL="${OPENSSL:-$(ls /opt/openssl*/bin/openssl 2>/dev/null | head -1)}"
+OPENSSL="${OPENSSL:-openssl}"
+VIPS="${VIPS:-dc1:10.1.10.111 dc2:10.1.10.121}"
+HOST="${HOST_NAME:-login.f9f.com}"
+FF_DIR="${FF_DIR:-/opt/firefox}"
+CERT_DIR="${CERT_DIR:-/usr/local/share/ca-certificates}"
+mkdir -p "$CERT_DIR"
+
+got=()
+for v in $VIPS; do
+    dc="${v%%:*}"; ip="${v#*:}"; out="$CERT_DIR/f9f-login-$dc.crt"
+    if echo | timeout 10 "$OPENSSL" s_client -connect "$ip:443" -servername "$HOST" 2>/dev/null \
+        | sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p;/-----END CERTIFICATE-----/q' > "$out.tmp" \
+        && grep -q BEGIN "$out.tmp"; then
+        mv "$out.tmp" "$out"; got+=("$dc:$out"); echo "$dc ($ip): certificate fetched"
+    else
+        rm -f "$out.tmp"; echo "WARNING: could not read the certificate from $dc ($ip). Is the lab up? Skipping."
+    fi
+done
+[ ${#got[@]} -gt 0 ] || { echo "No certificates found, nothing trusted."; exit 1; }
+
+echo "== System store"
+update-ca-certificates >/dev/null 2>&1 && echo ok || echo "WARNING: update-ca-certificates failed"
+
+echo "== Chrome (NSS database per user)"
+if ! command -v certutil >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libnss3-tools >/dev/null 2>&1 || true
+fi
+if command -v certutil >/dev/null 2>&1; then
+    for h in ${HOMES:-/home/* /etc/skel}; do
+        [ -d "$h" ] || continue
+        db="$h/.pki/nssdb"
+        mkdir -p "$db"
+        [ -f "$db/cert9.db" ] || certutil -d "sql:$db" -N --empty-password
+        for g in "${got[@]}"; do
+            nick="f9f-login-${g%%:*}"
+            certutil -d "sql:$db" -D -n "$nick" >/dev/null 2>&1 || true
+            certutil -d "sql:$db" -A -t "C,," -n "$nick" -i "${g#*:}"
+        done
+        chown -R --reference="$h" "$h/.pki" 2>/dev/null || true
+        echo "$h: ok"
+    done
+else
+    echo "WARNING: certutil is not available, Chrome will still warn."
+fi
+
+echo "== Firefox"
+if [ -d "$FF_DIR" ]; then
+    mkdir -p "$FF_DIR/distribution"
+    list=""; for g in "${got[@]}"; do list="$list${list:+, }\"${g#*:}\""; done
+    printf '{ "policies": { "Certificates": { "Install": [%s] } } }\n' "$list" > "$FF_DIR/distribution/policies.json"
+    echo "ok"
+else
+    echo "Firefox is not installed, skipped."
+fi
+
+echo "== Check"
+for g in "${got[@]}"; do
+    ip=$(for v in $VIPS; do [ "${v%%:*}" = "${g%%:*}" ] && echo "${v#*:}"; done)
+    r=$(echo | timeout 10 "$OPENSSL" s_client -connect "$ip:443" -servername "$HOST" -verify_hostname "$HOST" \
+        -CAfile /etc/ssl/certs/ca-certificates.crt 2>&1 | grep -m1 "Verify return code")
+    echo "${g%%:*}: ${r:-no answer}"
+done

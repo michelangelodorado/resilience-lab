@@ -145,3 +145,5 @@ Also open the game page (`game web`), take one ticket and press Verify fix and r
 
 
 **Old browsers for S3.** `client/setup-client.sh` calls `client/setup-oldbrowser.sh`, which downloads Firefox from Mozilla into `/opt/firefox` (the client needs internet access) and adds two Desktop icons, *Old Browser (no PQC)* and *Old Client (TLS 1.2)*. Skip with `SKIP_FIREFOX=1`, rerun alone with `sudo ./client/setup-oldbrowser.sh`.
+
+**Trusting the login certificates.** `client/trust-certs.sh` (called by `setup-client.sh`, skip with `SKIP_TRUST=1`) reads the self-signed certificates of the DC1 (10.1.10.111) and DC2 (10.1.10.121) login VIPs and trusts them in the system store (curl, python), in Chrome (per-user NSS database, also in /etc/skel) and in Firefox (`/opt/firefox/distribution/policies.json`). The lab must be up when it runs. Rerun it if a BIG-IP certificate is replaced. It ends with a check that prints `Verify return code: 0 (ok)` for each data centre. Run it in the golden environment before the snapshot, after the old-browser setup, so Firefox is covered.

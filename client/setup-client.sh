@@ -114,6 +114,12 @@ if [ -z "${SKIP_FIREFOX:-}" ]; then
     "$(cd "$(dirname "$0")" && pwd)/setup-oldbrowser.sh" || echo "WARNING: old browser setup failed; rerun: sudo ./client/setup-oldbrowser.sh"
 fi
 
+# Trust the BIG-IPs' self-signed login certificates (no browser warnings). Needs the lab up. Skip with SKIP_TRUST=1.
+if [ -z "${SKIP_TRUST:-}" ]; then
+    echo "== Trusting the login VIP certificates"
+    OPENSSL="$OPENSSL_BIN" "$(cd "$(dirname "$0")" && pwd)/trust-certs.sh" || echo "WARNING: could not trust the certificates; rerun: sudo ./client/trust-certs.sh"
+fi
+
 # The launcher above starts a login shell (bash -l), so the game gets these variables, BIGIP_PASS included.
 cat > /etc/profile.d/resilience-lab.sh <<ENV
 export OPENSSL=$OPENSSL_BIN
