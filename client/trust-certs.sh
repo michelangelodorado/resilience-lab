@@ -6,8 +6,15 @@
 # Run as root on the client; rerun if a BIG-IP certificate is replaced.   sudo ./client/trust-certs.sh
 set -uo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
-OPENSSL="${OPENSSL:-$(ls /opt/openssl*/bin/openssl 2>/dev/null | head -1)}"
+# sudo drops $OPENSSL, so read the lab OpenSSL (3.5, has post-quantum) from the profile that setup-client.sh writes.
+# The system OpenSSL on Ubuntu 20.04 cannot offer PQC, and the DC1 login VIP refuses it while S3 is broken.
+if [ -z "${OPENSSL:-}" ] && [ -f /etc/profile.d/resilience-lab.sh ]; then
+    OPENSSL="$(. /etc/profile.d/resilience-lab.sh >/dev/null 2>&1; echo "${OPENSSL:-}")"
+fi
+OPENSSL="${OPENSSL:-$(ls /opt/openssl*/bin/openssl /usr/local/openssl*/bin/openssl 2>/dev/null | head -1)}"
 OPENSSL="${OPENSSL:-openssl}"
+"$OPENSSL" list -kem-algorithms 2>/dev/null | grep -qi mlkem || \
+    echo "NOTE: $OPENSSL has no post-quantum support; the DC1 login VIP may refuse it while S3 is broken. Set OPENSSL=<lab openssl>."
 # name:ip:host  (the transfer HTTPS virtual servers come from bigip/transfer-https.sh; skipped if not there yet)
 TARGETS="${TARGETS:-login-dc1:10.1.10.111:login.f9f.com login-dc2:10.1.10.121:login.f9f.com transfer-dc1:10.1.10.112:transfer.f9f.com transfer-dc2:10.1.10.122:transfer.f9f.com}"
 FF_DIR="${FF_DIR:-/opt/firefox}"
@@ -67,11 +74,13 @@ else
     echo "Firefox is not installed, skipped."
 fi
 
-echo "== Check"
+echo "== Check (each certificate against its own VIP and name; Chrome trusts each one exactly)"
 for g in "${got[@]}"; do
     [ "${g%%:*}" = servicedesk ] && continue
     t=$(for v in $TARGETS; do [ "${v%%:*}" = "${g%%:*}" ] && echo "${v#*:}"; done); ip="${t%%:*}"; host="${t#*:}"
     r=$(echo | timeout 10 "$OPENSSL" s_client -connect "$ip:443" -servername "$host" -verify_hostname "$host" \
-        -CAfile /etc/ssl/certs/ca-certificates.crt 2>&1 | grep -m1 "Verify return code")
+        -CAfile "${g#*:}" 2>&1 | grep -m1 "Verify return code")
     echo "${g%%:*}: ${r:-no answer}"
 done
+echo
+echo "Quit Chrome completely (pkill -x chrome; pgrep -x chrome should print nothing), then open it from the desktop."
