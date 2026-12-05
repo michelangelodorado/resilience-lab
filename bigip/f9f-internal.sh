@@ -109,10 +109,15 @@ if [ "$EXISTS" = 0 ]; then
     # named.conf refers to paths inside named's own root (/config/namedb is /var/named/config/namedb on disk),
     # so check it with that root, like named itself does. SKIP_CONFCHECK=1 skips the check.
     confcheck() {
+        # 1) with named's own root, like named itself; 2) on a copy whose directory option points at the real
+        # folder (for roots where the chroot check cannot resolve it).
         case "$NAMED_CONF" in
-            "$NAMED_ROOT"/*) named-checkconf -t "$NAMED_ROOT" "${NAMED_CONF#"$NAMED_ROOT"}";;
-            *) named-checkconf "$NAMED_CONF";;
+            "$NAMED_ROOT"/*) named-checkconf -t "$NAMED_ROOT" "${NAMED_CONF#"$NAMED_ROOT"}" 2>/dev/null && return 0;;
         esac
+        local tmp; tmp="$(mktemp)"
+        sed -E "s#^([[:space:]]*directory[[:space:]]+)\"[^\"]*\"#\1\"$DIR\"#" "$NAMED_CONF" > "$tmp"
+        named-checkconf "$tmp"; local rc=$?
+        rm -f "$tmp"; return $rc
     }
     if [ "${SKIP_CONFCHECK:-0}" != 1 ] && command -v named-checkconf >/dev/null 2>&1 && ! confcheck 2>"$PLAN.err"; then
         cp -p "$BAK" "$NAMED_CONF"; echo "named.conf check failed, restored the backup:"; cat "$PLAN.err"; exit 1
