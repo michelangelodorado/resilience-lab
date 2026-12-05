@@ -1,7 +1,7 @@
 #!/bin/bash
 # Creates the f9f.internal zone on a BIG-IP DNS device: the master zone in ZoneRunner (BIND), plus a
-# DNS Express zone copied from the existing f9f.com one, because the lab listener profile
-# (dns_lab_fwd) has use-local-bind off and answers from DNS Express, not from BIND directly.
+# DNS Express zone that pulls it from the local BIND, because the lab listener profile (dns_lab_fwd) has
+# use-local-bind off and answers from DNS Express, not from BIND directly.
 #
 # Run as root on BOTH dns devices (dc1-dns and dc2-dns) so either listener gives the same answer:
 #   ./f9f-internal.sh
@@ -11,8 +11,8 @@
 #   servicedesk  127.0.0.1   (the Service Desk page runs on each client, on loopback)
 #   dc1-dns 10.1.1.4   dc2-dns 10.1.1.5   dc1-ltm 10.1.1.6   dc2-ltm 10.1.1.7
 #
-# It copies the existing f9f.com zone: the named.conf clause (same view and options; the new clause is
-# put right after it), the zone file naming and ownership, and the DNS Express zone settings.
+# It copies the existing f9f.com zone clause in named.conf (same view and options; the new clause is put
+# right after it) and the zone file naming and ownership.
 # A backup of named.conf is kept in /var/tmp before any change.
 #
 # Overrides: ZONE, REF_ZONE, NAMED_CONF, NAMED_ROOT, NAMEDB_DIR, NO_RELOAD=1, NO_DNSEXPRESS=1, SKIP_CONFCHECK=1
@@ -139,35 +139,41 @@ else
     sleep 2
 fi
 
-# The listener profile answers from DNS Express (use-local-bind no), so clone the f9f.com DNS Express zone.
+# The lab listener profile answers from DNS Express (use-local-bind no), so DNS Express must hold the zone.
+# DNS Express pulls it from the local BIND (127.0.0.1:53) by zone transfer: a nameserver object that points at
+# the local BIND, and a DNS zone that uses it as dns-express-server.
 if [ "${NO_DNSEXPRESS:-0}" = 1 ] || ! command -v tmsh >/dev/null 2>&1; then
     echo "DNS Express step skipped."
 elif tmsh list ltm dns zone "$ZONE" >/dev/null 2>&1; then
     echo "DNS Express zone $ZONE already exists."
-elif ! tmsh list ltm dns zone "$REF_ZONE" >/dev/null 2>&1; then
-    echo "NOTE: there is no DNS Express zone $REF_ZONE to copy. If your listener answers from DNS Express,"
-    echo "      create $ZONE in DNS > Delivery > Zones > Zones with the same transfer settings as the other zones."
 else
-    echo "== DNS Express: copying the $REF_ZONE zone settings to $ZONE"
-    BODY="$(tmsh list ltm dns zone "$REF_ZONE" one-line | sed -e "s/^ltm dns zone [^ ]* /create ltm dns zone $ZONE /" -e "s/$REF_ZONE/$ZONE/g")"
-    echo "$BODY"
-    if tmsh -c "$BODY"; then
-        tmsh save sys config >/dev/null
-        echo "DNS Express zone created."
+    echo "== DNS Express: pull $ZONE from the local BIND"
+    NS="$(tmsh list ltm dns nameserver one-line 2>/dev/null | awk '/address 127\.0\.0\.1/ {print $4; exit}')"
+    if [ -z "$NS" ]; then
+        NS=local_bind
+        tmsh create ltm dns nameserver "$NS" address 127.0.0.1 port 53
+        echo "Created nameserver object $NS (127.0.0.1:53)."
     else
-        echo "WARNING: could not create the DNS Express zone. Create $ZONE in DNS > Delivery > Zones > Zones"
-        echo "         with the same settings as $REF_ZONE (the command above is the starting point)."
+        echo "Using existing nameserver object $NS (127.0.0.1)."
+    fi
+    if tmsh create ltm dns zone "$ZONE" dns-express-server "$NS" dns-express-enabled yes \
+            dns-express-allow-notify add { 127.0.0.1 } dns-express-notify-tsig-verify no; then
+        tmsh save sys config >/dev/null
+        echo "DNS Express zone created; waiting for the first zone transfer."
+        sleep 5
+        grep -i "$ZONE" /var/log/ltm 2>/dev/null | grep -iE "zxfrd|transfer" | tail -3 || true
+    else
+        echo "WARNING: could not create the DNS Express zone. In the GUI: DNS > Delivery > Zones > Zones > Create,"
+        echo "         name $ZONE, DNS Express server = a nameserver object for 127.0.0.1 port 53."
     fi
 fi
 
-echo "== Check (the listener on this device)"
-LISTENER="$(tmsh list gtm listener one-line 2>/dev/null | sed -n 's/.*address \([0-9.]*\) .*/\1/p' | head -1)"
-LISTENER="${LISTENER:-127.0.0.1}"
+echo "== Check: the local BIND on this device"
 if command -v dig >/dev/null 2>&1; then
     for n in dc1-dns dc2-dns dc1-ltm dc2-ltm servicedesk; do
-        printf '%-12s %s\n' "$n" "$(dig +short +time=2 +tries=1 "$n.$ZONE" @"$LISTENER")"
+        printf '%-12s %s\n' "$n" "$(dig +short +time=2 +tries=1 "$n.$ZONE" @127.0.0.1)"
     done
-else
-    echo "dig not found here; from the client run: resolvectl query dc1-ltm.$ZONE"
 fi
+echo "The DNS listener itself cannot be queried from this shell (the BIG-IP does not reach its own listener address)."
+echo "Test it from the client:  dig +short dc1-ltm.$ZONE @10.1.10.4   and   @10.1.10.5"
 echo "Done. Run this script on the other DNS device too."
