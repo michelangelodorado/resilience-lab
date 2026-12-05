@@ -68,8 +68,9 @@ Scoring reminder: 100 points per ticket, minus 10, 20 and 30 for hints one to th
 - `bank_pqc_tls12_rule`: a hybrid group cannot be used with TLS 1.2, so TLS 1.2 clients fail with "wrong curve".
 
 **How to find it.**
-1. In Chrome on the client, open `https://10.1.10.111/login` (accept the certificate warning). The key exchange shows in DevTools, Security, Connection. A current Chrome still works in the broken state (it offers ML-KEM), which is why the fault is easy to miss: older browsers and TLS 1.2 clients are the ones that fail. Do not use the stock `curl`: it cannot do post-quantum exchange.
-2. `tmsh list ltm profile client-ssl bank_clientssl cipher-group`, then `tmsh list ltm cipher group bank_pqc_group`, then `tmsh list ltm cipher rule bank_pqc_tls13_rule bank_pqc_tls12_rule` and read `dh-groups`.
+1. In Chrome on the client, open `https://login.f9f.com/` (the lab certificates are trusted, so there is no warning). The key exchange shows in DevTools, Security, Connection. A current Chrome still works in the broken state (it offers ML-KEM), which is why the fault is easy to miss: older browsers and TLS 1.2 clients are the ones that fail. Do not use the stock `curl`: it cannot do post-quantum exchange.
+2. Then open the same address in the **Old Browser (no PQC)** and **Old Client (TLS 1.2)** icons on the desktop (Firefox without post-quantum, and capped at TLS 1.2). They fail to connect: that is the symptom, and the packet captures attached to the ticket show why (the Client Hello offers no hybrid group, the server answers with a handshake failure). After the fix both load the login page.
+3. `tmsh list ltm profile client-ssl bank_clientssl cipher-group`, then `tmsh list ltm cipher group bank_pqc_group`, then `tmsh list ltm cipher rule bank_pqc_tls13_rule bank_pqc_tls12_rule` and read `dh-groups`.
 
 **Fix (two edits).**
 - `tmsh modify ltm cipher rule bank_pqc_tls13_rule dh-groups X25519MLKEM768:X25519:P256:P384`

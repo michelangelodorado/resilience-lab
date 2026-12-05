@@ -33,4 +33,7 @@ fi
 echo "== loading $CONF"
 tmsh load sys config merge file "$CONF"
 tmsh save sys config
+if [[ "$ROLE" == *-ltm ]]; then
+    echo "NOTE: this config puts the transfer service on HTTP :80 (and loading it again resets it). For HTTPS run transfer-https.sh ${ROLE%%-*} afterwards, then 'transfer-https.sh dns' on the DNS device."
+fi
 echo "== done: $ROLE"

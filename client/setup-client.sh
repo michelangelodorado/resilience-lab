@@ -120,7 +120,7 @@ if [ -z "${SKIP_HTTPS:-}" ]; then
     "$(cd "$(dirname "$0")" && pwd)/setup-https.sh" || echo "WARNING: HTTPS for the page failed; rerun: sudo ./client/setup-https.sh"
 fi
 
-# Trust the BIG-IPs' self-signed login certificates (no browser warnings). Needs the lab up. Skip with SKIP_TRUST=1.
+# Trust the BIG-IPs' self-signed login and transfer certificates and the Service Desk one (no browser warnings). Needs the lab up. Skip with SKIP_TRUST=1.
 if [ -z "${SKIP_TRUST:-}" ]; then
     echo "== Trusting the login VIP certificates"
     OPENSSL="$OPENSSL_BIN" "$(cd "$(dirname "$0")" && pwd)/trust-certs.sh" || echo "WARNING: could not trust the certificates; rerun: sudo ./client/trust-certs.sh"

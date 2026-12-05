@@ -43,8 +43,16 @@ if [[ "$ROLE" == *-ltm ]]; then
             profiles add { tcp { } http { } bank_clientssl { context clientside } }
     fi
     if tmsh list ltm virtual "$TRANSFER_VS" >/dev/null 2>&1; then
-        tmsh modify ltm virtual "$TRANSFER_VS" pool "${DC}_transfer_pool" \
-            profiles replace-all-with { tcp { } http { } }
+        # If bigip/transfer-https.sh already moved this virtual server to 443, keep it that way (and keep its TLS profile).
+        if tmsh list ltm virtual "$TRANSFER_VS" destination 2>/dev/null | grep -qE ":(443|https)\b" \
+           && tmsh list ltm profile client-ssl bank_transfer_clientssl >/dev/null 2>&1; then
+            echo "== $TRANSFER_VS is already on 443 (transfer-https.sh): keeping the destination and bank_transfer_clientssl"
+            tmsh modify ltm virtual "$TRANSFER_VS" pool "${DC}_transfer_pool" \
+                profiles replace-all-with { tcp { } http { } bank_transfer_clientssl { context clientside } }
+        else
+            tmsh modify ltm virtual "$TRANSFER_VS" pool "${DC}_transfer_pool" \
+                profiles replace-all-with { tcp { } http { } }
+        fi
     else
         tmsh create ltm virtual "$TRANSFER_VS" destination "$TIP:80" ip-protocol tcp pool "${DC}_transfer_pool" \
             source-address-translation { type automap } \
@@ -71,4 +79,7 @@ else
     tmsh modify gtm global-settings general synchronization yes synchronization-group-name bank_sync || true
 fi
 tmsh save sys config
+if [[ "$ROLE" == *-ltm ]]; then
+    echo "NOTE: the transfer service is on HTTP :80 here. For HTTPS (padlock) run bigip/transfer-https.sh $DC, then on the DNS device: transfer-https.sh dns."
+fi
 echo "== done: $ROLE"

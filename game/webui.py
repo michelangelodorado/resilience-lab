@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Local web version of the game, for the client VM browser.
 
-  python3 webui.py            serves http://127.0.0.1:8080 (https when the client has a certificate) and opens the browser
+  python3 webui.py            serves https://servicedesk.f9f.internal/ (port 443) when the client has a certificate
+                              (client/setup-https.sh), else http://127.0.0.1:8080, and opens the browser
   game web                    the same thing through the CLI
 
 It uses the same logic, state file, scoring and leaderboard as the `game` CLI, so the two

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Makes the client trust the self-signed certificates of the DC1 and DC2 login VIPs (login.f9f.com), so browsers and
-# curl stop showing certificate warnings. The certificates are read straight from the VIPs, with the lab OpenSSL
+# Makes the client trust the self-signed certificates of the login and transfer VIPs of both data centres, and the
+# Service Desk page's own certificate, so browsers and curl stop showing certificate warnings. The certificates are read straight from the VIPs, with the lab OpenSSL
 # (it offers post-quantum, so this works even while S3 is broken). Trust is added to:
 #   the system store (curl, python, openssl with /etc/ssl/certs), Chrome (per-user NSS db), Firefox (policies.json).
 # Run as root on the client; rerun if a BIG-IP certificate is replaced.   sudo ./client/trust-certs.sh

@@ -1,14 +1,14 @@
-# Resilience lab: keep Five Nines Financial online (v1.6)
+# Resilience lab: keep Five Nines Financial online (v1.7)
 
 A hands-on, ~90-minute workshop game for the NTT / F5 banking resilience workshop. Each participant gets an isolated lab (4 BIG-IP VEs, 1 app host, 1 client), diagnoses a failing banking service for the fictional **Five Nines Financial**, and fixes the BIG-IP configuration so failover is automatic. A proof check verifies real behaviour and the score goes to a live leaderboard. Five scenarios: login grey failure, transfer backup, post-quantum TLS, wide IP missing DC2, high TTL.
 
-**Status: not yet tested on a real BIG-IP.** The backend, game, web page and leaderboard were tested locally against a mock BIG-IP. The BIG-IP configs have never been loaded on a VE, so expect small syntax fixes on the first run. See "Things to verify" and `docs/`.
+**Status:** `check-lab --full` passes all five scenarios on real BIG-IP **21.1.0.4** VEs in UDF (each fails while broken and passes after the reference fix). The local tests (`tests/`) run against a mock BIG-IP, so they prove the script and scoring logic, not BIG-IP behaviour. Still to do: play every ticket by hand with a stopwatch, and the snapshot dry run. The newest additions (HTTPS on the transfer VIPs, the certificate fixes, the old-browser icons) were checked on the lab by hand; the BIG-IP scripts for them are described in `docs/setup-guide.md`. See "Things to verify" and `docs/`.
 
 ## Screenshots
 
 These come from the local test setup (mock BIG-IP), so they show what participants see, not a real lab run.
 
-**The game page** is a Service Desk ticket UI (runs on the client, `game web`). Each scenario is an incident ticket (INC-0101 to INC-0105) with priority, business impact, a live service status panel and an activity log. Hints are work notes from a "senior engineer" (with their point cost), and the buttons are Verify fix and resolve, Ask a senior engineer, Roll back my changes and Put on hold. The network diagram is an attachment.
+**The game page** is a Service Desk ticket UI (runs on the client, `game web`). Each scenario is an incident ticket (INC-0101 to INC-0105) with priority, business impact, a live service status panel and an activity log. Hints are work notes from a "senior engineer" (with their point cost), and the buttons are Verify fix and resolve, Ask a senior engineer, Roll back my changes and Put on hold. The network diagram is an attachment, and so are the packet captures on the S3 ticket. **Start over** (under My queue) heals the whole lab and clears the player's points and leaderboard entry.
 
 ![Ticket in progress](docs/images/game-page.png)
 
@@ -22,7 +22,7 @@ The **Network diagram** is an attachment on the game page (the "Attachments" pan
 
 ![Leaderboard](docs/images/leaderboard.png)
 
-**The Five Nines Financial bank pages** that customers (and participants) see, served by the app host through the BIG-IP:
+**The Five Nines Financial bank pages** that customers (and participants) see, served by the app host through the BIG-IP. After signing in, the account page has quick actions (Transfer money links to the transfer service) and a Sign out link:
 
 | Healthy sign-in | Account summary |
 |---|---|
@@ -42,11 +42,20 @@ The **Network diagram** is an attachment on the game page (the "Attachments" pan
 | `gen-configs.py` | Generates the four tmsh merge files. All IPs and ports are in the PLAN block at the top. |
 | `bigip/*.tmsh` | Generated configs: `dc1-ltm`, `dc2-ltm`, `dc1-dns`, `dc2-dns`. |
 | `bigip/apply.sh` | Sets hostname/device name, creates the cert (LTMs), loads the config. |
-| `app-host/bankapp.py` | Fake bank: 12 pool members on 12 ports, plus a chaos control API on :9000. |
-| `app-host/Dockerfile`, `docker-compose.yml`, `run-container.sh` | Run the app as a container (preferred; host networking). **Not built or run yet: no Docker daemon in my sandbox.** |
-| `client/setup-client.sh` | Client VM (Ubuntu 20.04) setup: builds OpenSSL 3.5 into `/opt/ossl35`, runs an ML-KEM loopback self-test, installs the `game` CLI and its environment. **Written, never run.** |
-| `game/webui.py`, `game/web/index.html` | Local web version of the game for the client browser (`game web`, https://servicedesk.f9f.internal once the client has its certificate, else http://127.0.0.1:8080). Same logic, state and leaderboard as the CLI. |
-| `app-host/bankapp.service` | systemd unit, fallback if Docker is not used. |
+| `bigip/apply-adopt.sh`, `bigip/adopt/*.tmsh` | The same for environments that already have a build (keeps device and object names). |
+| `bigip/f9f-internal.sh` | Creates the `f9f.internal` lab hostnames on the DNS devices (ZoneRunner zone plus DNS Express). |
+| `bigip/transfer-https.sh` | Moves the transfer virtual server from :80 to :443 in place (LTMs, then `dns` for the GTM servers). |
+| `bigip/fix-login-cert.sh` | Replaces a login certificate that has no Subject Alternative Name (Chrome rejects those). |
+| `app-host/bankapp.py` | Fake bank: 12 pool members on 12 ports, plus a chaos control API on :9000. Account page with quick actions and Sign out. |
+| `app-host/Dockerfile`, `docker-compose.yml`, `run-container.sh`, `bankapp.service` | Run the app as a container (preferred; host networking), or as a systemd service. |
+| `client/setup-client.sh` | Client VM (Ubuntu 20.04) setup: builds OpenSSL 3.5 into `/opt/ossl35` with an ML-KEM self-test, installs the `game` CLI and its environment, split DNS, the Desktop icon, and calls the three scripts below. |
+| `client/setup-oldbrowser.sh` | Firefox with two Desktop icons for S3: *Old Browser (no PQC)* and *Old Client (TLS 1.2)*. |
+| `client/setup-https.sh` | Certificate for the Service Desk page (`https://servicedesk.f9f.internal/`) and the sysctl that lets it use port 443. |
+| `client/trust-certs.sh` | Trusts the login and transfer certificates (both data centres) and the Service Desk one in the system store, Chrome and Firefox. |
+| `client/update-client.sh`, `client/prepare-snapshot.sh`, `client/check-lab.sh` | Refresh the installed copy; clean the golden environment before the snapshot; the acceptance check. |
+| `game/webui.py`, `game/web/index.html` | Local web version of the game for the client browser (`game web`: https://servicedesk.f9f.internal/ once the client has its certificate, else http://127.0.0.1:8080). Same logic, state and leaderboard as the CLI. |
+| `game/game.py`, `game/scoreboard.py` | The `game` CLI and the leaderboard server (Docker, `game/docker-compose.yml`). |
+| `scenarios/`, `tests/` | The five scenarios (break, check, fix, reset) and the local tests. |
 
 ## IP plan (UDF networks)
 
@@ -96,13 +105,13 @@ The two "DCs" share the same networks to keep the UDF networking simple. They ar
 
 1. **App host (Ubuntu 24.04).** Install Docker, copy `app-host/` over and run `./run-container.sh` (bake the image into the UDF blueprint so no pull is needed at boot). Fallback without Docker: copy to `/opt/bankapp/`, install `bankapp.service`, `systemctl enable --now bankapp`. Check: `curl localhost:9000/status`. Facilitator status board: `http://<app-host>:9000/ui` (shows injected faults, so keep it away from players).
    Browsers that open a VIP URL get **Five Nines Financial**, a fictional bank page: a sign-in form and account summary on the login VIP, a transfer form and confirmation on the transfer VIP, with a small lab strip showing the DC and member that served the request. A hung member shows a customer-style error ("We can't sign you in right now", "We couldn't complete your transfer"). `curl` and the game scripts still get JSON.
-2. **BIG-IP VEs** (17.5.1 or later, needed for X25519MLKEM768). For each role, copy `bigip/<role>.tmsh` and `bigip/apply.sh` to the device and run `./apply.sh <role>` as root. Adapt the VLAN/interface in the `.tmsh` first if the blueprint's data interface is not `1.1`.
+2. **BIG-IP VEs** (21.0 or later for the LTMs: S3 cannot be fully healthy on 17.5.1.x, bug 2064505). For each role, copy `bigip/<role>.tmsh` and `bigip/apply.sh` to the device and run `./apply.sh <role>` as root. Adapt the VLAN/interface in the `.tmsh` first if the blueprint's data interface is not `1.1`. Then, for HTTPS on the transfer service, run `bigip/transfer-https.sh dc1` on dc1-ltm, `dc2` on dc2-ltm and `dns` on dc1-dns (loading the `.tmsh` files again puts transfer back on :80, so repeat it after any reload). Details in `docs/setup-guide.md`.
 3. **Trust (manual, interactive).** This needs admin credentials, so it is not scripted.
    - On `dc1-dns`: `bigip_add 10.1.10.6` and `bigip_add 10.1.10.7` (iQuery to the two LTMs).
    - On `dc2-dns`: `bigip_add 10.1.10.6` and `bigip_add 10.1.10.7`, then `gtm_add 10.1.10.4` (joins the sync group and pulls the GTM config from dc1-dns).
    - Check on a DNS device: `tmsh show gtm iquery` and `tmsh show gtm server`.
 4. **Client.** The S3 ticket carries sample packet captures (`game/captures/`, three real TLS handshakes shown in an in-page viewer and downloadable as `.pcap`; `make_captures.py` regenerates them). The setup points `f9f.com` at the F5 DNS listeners (split DNS); a caching resolver is not needed (the DNS checks use their own client). Install `dig` if participants should query by hand. See `docs/setup-guide.md` for the full sequence.
-5. **Client VM (Ubuntu 20.04).** `sudo client/setup-client.sh` (the scoreboard token defaults to the lab token; set `SCORE_TOKEN=<token>` if yours differs) (the scoreboard defaults to `https://leaderboard.f5aseanlab.com`; override with `SCORE_URL=http://<host>:8088`) from the unpacked package. It builds a static OpenSSL 3.5.0 into `/opt/ossl35` (a few minutes, checksum pinned; the system OpenSSL is untouched), proves a real X25519MLKEM768 handshake on loopback, installs `game` into `/usr/local/bin` and sets the external address and split DNS (`f9f.com` and `f9f.internal` go to the F5 listeners 10.1.10.4 and 10.1.10.5, other names are untouched) and writes `/etc/profile.d/resilience-lab.sh` (`OPENSSL`, `GAME_SCORE_URL`, `GAME_SCORE_TOKEN`). `BIGIP_PASS` defaults to the lab password (`f5@dmin123`); change it there if yours differs. Run it while building the UDF image, not at boot.
+5. **Client VM (Ubuntu 20.04).** `sudo client/setup-client.sh` (the scoreboard token defaults to the lab token; set `SCORE_TOKEN=<token>` if yours differs) (the scoreboard defaults to `https://leaderboard.f5aseanlab.com`; override with `SCORE_URL=http://<host>:8088`) from the unpacked package. It builds a static OpenSSL 3.5.0 into `/opt/ossl35` (a few minutes, checksum pinned; the system OpenSSL is untouched), proves a real X25519MLKEM768 handshake on loopback, installs `game` into `/usr/local/bin` and sets the external address and split DNS (`f9f.com` and `f9f.internal` go to the F5 listeners 10.1.10.4 and 10.1.10.5, other names are untouched) and writes `/etc/profile.d/resilience-lab.sh` (`OPENSSL`, `GAME_SCORE_URL`, `GAME_SCORE_TOKEN`). `BIGIP_PASS` defaults to the lab password (`f5@dmin123`); change it there if yours differs. It also installs Firefox with the two old-browser icons, creates the Service Desk page's certificate and trusts all the lab certificates (`setup-oldbrowser.sh`, `setup-https.sh`, `trust-certs.sh`; skip them with `SKIP_FIREFOX=1`, `SKIP_HTTPS=1`, `SKIP_TRUST=1`). Run it while building the UDF image, not at boot.
 
 ## Quick health checks (healthy baseline)
 
@@ -129,7 +138,7 @@ Expected after `chaos/dc1-login/down`: `dig` for `login.f9f.com` should return t
 
 ## Things to verify on the first real VE
 
-These are the details I'm least sure of. Fix them once, here, and re-run the generator:
+These were the details least certain before the first real run. The lab has since passed `check-lab --full` on 21.1.0.4, so most are settled; check any that differ on another build, fix them once here and re-run the generator:
 
 - `net vlan` / `net self` syntax and the data interface name for the UDF VE image.
 - `tmsh create sys crypto key ... gen-certificate` flags, and the resulting `.crt` / `.key` file names used by the client SSL profile.
@@ -177,11 +186,12 @@ Additional things to verify on a real VE:
 
 Run on the client VM: `python3 game/game.py <command>` (alias it to `game`).
 
+The participant interface is the **web page** (`game web`, opened automatically at login on the client): ticket queue, ticket details, live service status, work notes (hints) and buttons for Verify fix and resolve, Hint, Reset and Skip. The CLI below does the same and the two share one state file, so they can be mixed. **Start over** in the page (or `game restart`) heals the whole lab and clears the player's points and leaderboard entry.
+
 | Command | What it does |
 |---------|--------------|
 | `game name "Alice"` | Sets the name shown on the leaderboard. |
 | `game list` | Lists the scenarios and your status. |
-The participant interface is the **web page** (`game web`, opened automatically at login on the client): ticket queue, ticket details, live service status, work notes (hints) and buttons for Verify fix and resolve, Hint, Reset and Skip. The CLI below does the same and the two share one state file, so they can be mixed.
 
 | `game start N` | Resets the lab, puts scenario N into its broken state, shows the alert. |
 | `game status` | The alert, your hints used and failed checks, and live DC1 login/transfer health (OK, DEGRADED, DOWN). |
@@ -189,6 +199,7 @@ The participant interface is the **web page** (`game web`, opened automatically 
 | `game check` | Runs the proof test (about a minute), then reports pass/fail and the revenue lost during the test. |
 | `game reset` | Puts the lab back to how the scenario began. |
 | `game skip` | Gives up on the scenario for 0 points and restores a healthy lab. |
+| `game restart` | Starts over: heals the lab and the backend, clears your saved progress and removes you from the leaderboard. |
 | `game score` | Your results table and total. |
 
 **Scoring per scenario:** 100 points minus the cost of each hint taken (10, 20, 30). A passed scenario is worth at least 10 points. **Time is not tracked or scored.** Failed checks cost no points; the leaderboard ranks by total points, then fewer hints, then fewer failed checks.
@@ -204,10 +215,8 @@ Player progress is stored in `~/.game/state.json` (override with `GAME_STATE`).
 ### Tests
 
 - `tests/run_tests.sh`: scenario scripts S1, S2, S4 and S5 against the mock (LTM pools, GSLB wide IP and TTL, and a UDP DNS server). For each: the broken lab must fail the check, the reference fix must pass it, reset must restore health. About 4 minutes.
+- `tests/test_web.sh`: the web page through its HTTP API (name, ticket, hint, failing and passing check, Start over, the captures, HTTPS with a certificate, plain http refused). All pass.
 - `tests/test_game.sh`: the full participant flow through the CLI (name, start, status, hints, failing check, fix, passing check, scoring, duplicate-name and token refusal, a skipped GSLB scenario, leaderboard). All pass. As with the scenario tests, the mock is not BIG-IP.
-
-## Not in this package yet
-The client VM setup and the facilitator guide.
 
 ## S3 (PQC) notes
 - Break: both cipher rules in `bank_pqc_group` on dc1-ltm are set to `dh-groups X25519MLKEM768` only. Classical TLS 1.3 clients fail, and TLS 1.2 clients fail because a hybrid group cannot be used with TLS 1.2 (`wrong curve`). Fix: `X25519MLKEM768:X25519:P256:P384` in `bank_pqc_tls13_rule` and `X25519:P256:P384` in `bank_pqc_tls12_rule`. Only rule properties are edited. The hybrid group must be listed first in the TLS 1.3 rule: the BIG-IP picks by its own group order, so with `X25519` first even Chrome falls back to classical X25519 (measured on 17.5.1.3). **This design needs BIG-IP 21.0 or later (verified on 21.1.0.4: `check-lab --full` passes all five scenarios).** On 17.5.1.x, bug 2064505 makes TLS 1.2 handshakes fail with `wrong curve` whenever a hybrid group is listed first, so TLS 1.2 clients cannot connect and S3 cannot reach a fully healthy state. Changing a cipher group's membership in place was unreliable on a real BIG-IP.

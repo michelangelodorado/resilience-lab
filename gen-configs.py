@@ -20,7 +20,9 @@ INT = {"dc1-dns": "10.1.20.4", "dc2-dns": "10.1.20.5", "dc1-ltm": "10.1.20.6", "
        "app-host": "10.1.20.8"}
 APP_HOST = INT["app-host"]          # pool members live on the internal network
 DEVICES = EXT                       # iQuery, listeners and GTM server addresses use the external self IPs
-# one VIP per service per DC, on the external network
+# one VIP per service per DC, on the external network.
+# Transfer is generated on HTTP :80. The running lab moves it to HTTPS :443 with bigip/transfer-https.sh (LTMs, then the
+# DNS device), which edits the virtual server in place; loading these files again puts it back on :80.
 VIPS = {
     "dc1": {"login": ("10.1.10.111", 443), "transfer": ("10.1.10.112", 80)},
     "dc2": {"login": ("10.1.10.121", 443), "transfer": ("10.1.10.122", 80)},

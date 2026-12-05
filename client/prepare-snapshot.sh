@@ -10,6 +10,9 @@ LAB="${LAB_DIR:-/opt/resilience-lab}"
 [ -d "$LAB/scenarios" ] || LAB="$HERE"
 : "${BIGIP_PASS:?export BIGIP_PASS first (sudo -E keeps it)}"
 
+echo "== Stopping the game page if it is running (it would write ~/.game again)"
+pkill -f "game web" 2>/dev/null && echo stopped || echo "not running"
+
 echo "== Backend members back to ok"
 curl -fsS "http://${APP_HOST:-10.1.1.8}:9000/reset" >/dev/null && echo ok || echo "WARNING: backend reset failed"
 
