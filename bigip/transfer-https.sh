@@ -49,9 +49,13 @@ if [ "$MODE" = dns ]; then
 fi
 
 # ---- LTM ----
-LINE="$(tmsh list ltm virtual one-line 2>/dev/null | grep -E "destination (/[A-Za-z0-9_.-]+/)?$TIP:($OLDP|$NEWP) " | head -1 || true)"
+# tmsh prints port 80 as "http" and 443 as "https", and may add a partition and a route domain (/Common/10.1.10.112%0:http)
+case "$OLDP" in 80) OLDN="80|http" ;; *) OLDN="443|https" ;; esac
+LINE="$(tmsh list ltm virtual one-line 2>/dev/null | grep -E "destination (/[A-Za-z0-9_.-]+/)?$TIP(%[0-9]+)?:($OLDN) " | head -1 || true)"
+[ -n "$LINE" ] || { case "$NEWP" in 80) NEWN="80|http" ;; *) NEWN="443|https" ;; esac
+    LINE="$(tmsh list ltm virtual one-line 2>/dev/null | grep -E "destination (/[A-Za-z0-9_.-]+/)?$TIP(%[0-9]+)?:($NEWN) " | head -1 || true)"; }
 VS="${VS:-$(echo "$LINE" | awk '{print $3}')}"
-[ -n "$VS" ] || { echo "No virtual server found on $TIP:$OLDP. Is the lab config applied on this device? (set VS=<name> to force)"; exit 1; }
+[ -n "$VS" ] || { echo "No virtual server found on $TIP:$OLDP. Is the lab config applied on this device? Find its name with: tmsh list ltm virtual destination   then run: VS=<name> $0 $MODE ${BACK}"; exit 1; }
 echo "transfer virtual server: $VS"
 
 if [ "$BACK" = http ]; then
