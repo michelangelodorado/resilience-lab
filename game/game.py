@@ -83,7 +83,9 @@ SCENARIOS = {
                   "and my old tablet I only get a connection error.\" Information Security made the bank's login "
                   "safe against computers that do not exist yet, and the phone app is delighted. Everybody else is locked out. "
                   "Keep the phone app protected and bring every other customer back. "
-                  "Tip: open the login page in your browser to see what customers see."),
+                  "Tip: open the login page in your browser to see what customers see. "
+                  "The network team attached sample packet captures from the login VIP (see Attachments): "
+                  "one from the phone app, two from clients that fail. They flagged the fields they would look at."),
         "hints": [
             "Look at who cannot connect: older browsers on TLS 1.3 and older clients on TLS 1.2, while the mobile app and "
             "current browsers are fine. Different TLS versions can need different settings.",

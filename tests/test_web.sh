@@ -47,6 +47,14 @@ ok("empty name refused", code == 400, code)
 r = call("/api/name", {"name": "WebTester"}); ok("name accepted", r["ok"], r)
 s = call("/api/state"); ok("name stored, no longer asked", not s["needs_name"] and s["name"] == "WebTester", s)
 r = call("/api/start", {"n": 1}); ok("start 1", r["ok"] and "ALERT" in r["message"], r)
+cj = call("/captures/s3.json"); ok("S3 captures listed (3, one working)", len(cj["captures"]) == 3 and [c["works"] for c in cj["captures"]] == [True, False, False], cj.keys())
+ok("S3 failing captures end in a fatal alert", all(any("Handshake Failure" in f["info"] for f in c["frames"]) for c in cj["captures"][1:]))
+pc = urllib.request.urlopen(base + "/captures/s3-working.pcap", timeout=10).read(); ok("pcap download is a pcap", pc[:4] == bytes.fromhex("d4c3b2a1"), pc[:4])
+bad = []
+for u in ("/captures/../game.py", "/captures/other.pcap", "/captures/"):
+    try: urllib.request.urlopen(base + u, timeout=10); bad.append(u)
+    except urllib.error.HTTPError as e: pass
+ok("only the listed capture files are served", not bad, bad)
 s = call("/api/state"); ok("alert and hints in state", s["active"] == 1 and "one time in three" in s["alert"] and s["next_cost"] == 10, s)
 r = call("/api/hint", {}); ok("hint 1", r["ok"] and "Hint 1" in r["message"], r)
 s = call("/api/state"); ok("hint shown in state", len(s["hints_used"]) == 1 and s["next_cost"] == 20, s)

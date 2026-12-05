@@ -92,6 +92,8 @@ ML-KEM must stay first in the TLS 1.3 rule. The BIG-IP picks the group by its ow
 
 ---
 
+**Sample captures on the ticket:** the Attachments panel shows three captures (phone app works; laptop browser and TLS 1.2 client fail). The failing Client Hellos list only classical groups and the server replies with a `Handshake Failure` alert, which points at the key exchange groups on the BIG-IP. Reading them is free.
+
 ## S4: I cannot reach online banking at all, is the bank closed?
 
 **Root cause.** Wide IP `login.f9f.com` contains only `dc1_login_gpool`. When DC1 login fails, there is no second pool for DNS to use.

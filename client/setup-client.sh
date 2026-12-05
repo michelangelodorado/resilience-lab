@@ -26,7 +26,7 @@ fi
 
 echo "== Packages"
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential perl curl ca-certificates python3
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential perl curl ca-certificates python3 tcpdump tshark
 
 if [ -x "$PREFIX/bin/openssl" ] && "$PREFIX/bin/openssl" version | grep -q "OpenSSL $OSSL_VERSION"; then
     echo "== OpenSSL $OSSL_VERSION already installed"
