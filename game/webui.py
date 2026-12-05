@@ -185,26 +185,39 @@ def page_url(port):
     """Open the friendly name when the lab DNS resolves it to this machine, else the loopback address."""
     name = os.environ.get("GAME_WEB_HOST", "servicedesk.f9f.internal")
     scheme = "https" if tls_files() else "http"
+    shown = "" if (scheme, port) in (("https", 443), ("http", 80)) else ":%d" % port
     try:
         if socket.gethostbyname(name) == "127.0.0.1":
-            return "%s://%s:%d/" % (scheme, name, port)
+            return "%s://%s%s/" % (scheme, name, shown)
     except OSError:
         pass
-    return "%s://127.0.0.1:%d/" % (scheme, port)
+    return "%s://127.0.0.1%s/" % (scheme, shown)
 
 
 def serve(port=None, open_browser=True):
-    port = port or int(os.environ.get("GAME_WEB_PORT", "8080"))
+    # With a certificate the page is on the standard https port (no :port in the address); that needs the sysctl set by
+    # client/setup-https.sh. Without it, or without a certificate, it falls back to 8080.
+    port = port or (int(os.environ["GAME_WEB_PORT"]) if os.environ.get("GAME_WEB_PORT") else None)
+    candidates = [port] if port else ([443, 8080] if tls_files() else [8080])
+    srv = None
+    for cand in candidates:
+        try:
+            srv = ThreadingHTTPServer(("127.0.0.1", cand), Handler)
+            port = cand
+            break
+        except PermissionError:
+            continue                      # port 443 not allowed for this user: try the next one
+        except OSError:
+            # Already running (it starts at login): just open the page that is up, instead of failing silently.
+            url = page_url(cand)
+            print("The game is already running: opening %s" % url, flush=True)
+            if open_browser:
+                webbrowser.open(url)
+                time.sleep(1)
+            return
+    if srv is None:
+        sys.exit("Could not open a port for the game (tried %s)." % ", ".join(str(c) for c in candidates))
     url = page_url(port)
-    try:
-        srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    except OSError:
-        # Already running (it starts at login): just open the page that is up, instead of failing silently.
-        print("The game is already running: opening %s" % url, flush=True)
-        if open_browser:
-            webbrowser.open(url)
-            time.sleep(1)
-        return
     srv.daemon_threads = True
     tls = tls_files()
     if tls:

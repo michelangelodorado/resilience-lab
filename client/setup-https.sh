@@ -20,3 +20,9 @@ else
 fi
 # The game runs as the participant, so the key must be readable. It only protects a page on 127.0.0.1.
 chmod 755 "$D"; chmod 644 "$D/servicedesk.crt" "$D/servicedesk.key"
+
+# Let the game (it runs as the participant) listen on 443, so the address has no port: https://servicedesk.f9f.internal/
+# Without this it falls back to port 8080.
+echo "net.ipv4.ip_unprivileged_port_start=443" > /etc/sysctl.d/60-resilience-lab-ports.conf
+sysctl -q -w net.ipv4.ip_unprivileged_port_start=443 || echo "WARNING: could not set the sysctl; the page will use port 8080"
+echo "The page will be at https://$NAME/  (restart it: pkill -f 'game web', then click the Service Desk icon)"
