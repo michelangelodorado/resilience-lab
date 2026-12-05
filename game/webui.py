@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -156,9 +157,17 @@ class Handler(BaseHTTPRequestHandler):
 
 def serve(port=None, open_browser=True):
     port = port or int(os.environ.get("GAME_WEB_PORT", "8080"))
-    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    srv.daemon_threads = True
     url = "http://127.0.0.1:%d/" % port
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError:
+        # Already running (it starts at login): just open the page that is up, instead of failing silently.
+        print("The game is already running: opening %s" % url, flush=True)
+        if open_browser:
+            webbrowser.open(url)
+            time.sleep(1)
+        return
+    srv.daemon_threads = True
     print("Resilience lab game: %s  (Ctrl+C to stop)" % url, flush=True)
     if open_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
