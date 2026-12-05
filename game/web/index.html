@@ -18,7 +18,7 @@ header .who{font-size:14px;color:#e6e6e6}header .who:empty{display:none}header a
 .pill{font-size:12px;padding:2px 8px;background:var(--soft);color:#000;white-space:nowrap;font-weight:600}
 .pill.progress{background:var(--tint)}.pill.resolved{background:#b2dfc4}.pill.hold{background:#f9c286}.pill.p1{background:var(--red);color:#fff}.pill.p2{background:#f9c286}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}.total b{font-size:28px;font-weight:800}
-.acc{width:100%;border-collapse:collapse;font-size:13px}.acc td{padding:4px 0;border-bottom:1px solid var(--line)}.acc td:last-child{text-align:right}.acc code,.cred code{background:var(--soft);padding:1px 5px}.cred{font-size:13px;margin-bottom:8px}.cred small{display:block;color:var(--mute);margin-top:6px}
+.acc{width:100%;border-collapse:collapse;font-size:13px}.acc td{padding:4px 0;border-bottom:1px solid var(--line)}.acc td{white-space:nowrap}.acc td:last-child{text-align:right;font-size:12px}.acc code,.cred code{background:var(--soft);padding:1px 5px}.cred{font-size:13px;margin-bottom:8px}.cred small{display:block;color:var(--mute);margin-top:6px}
 .asset{cursor:pointer;border:1px solid var(--line);background:#fff}.asset:hover{border-color:var(--blue)}.asset img{width:100%;display:block;border-bottom:1px solid var(--line)}.asset .al{padding:10px 12px}.asset small{display:block;color:var(--mute);font-size:12px}
 .th{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.th .id{font:700 14px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}
 h3{margin:0 0 14px;font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.15}
@@ -66,8 +66,8 @@ input{font:inherit;padding:10px 12px;border:1px solid #000;width:100%;margin:8px
    <div class="asset" onclick="showMap(true)" title="Click to enlarge"><img src="/architecture.svg" alt="Network diagram"><div class="al"><b>Network diagram</b><small>Click to enlarge. Trace the path from customer to server.</small></div></div><div id="capasset"></div></div>
   <div class="card"><h2>BIG-IP access</h2>
    <div class="cred">User <code>user</code> &nbsp; Password <code>bigip123</code></div>
-   <table class="acc"><tr><td>DC1 DNS</td><td><code>https://10.1.1.4</code></td></tr><tr><td>DC2 DNS</td><td><code>https://10.1.1.5</code></td></tr><tr><td>DC1 LTM</td><td><code>https://10.1.1.6</code></td></tr><tr><td>DC2 LTM</td><td><code>https://10.1.1.7</code></td></tr></table>
-   <div class="cred"><small>Use the web interface, or SSH to the same address for tmsh. The browser shows a certificate warning: accept it.</small></div></div>
+   <table class="acc"><tr><td>DC1 DNS</td><td><code>dc1-dns.f9f.internal</code></td></tr><tr><td>DC2 DNS</td><td><code>dc2-dns.f9f.internal</code></td></tr><tr><td>DC1 LTM</td><td><code>dc1-ltm.f9f.internal</code></td></tr><tr><td>DC2 LTM</td><td><code>dc2-ltm.f9f.internal</code></td></tr></table>
+   <div class="cred"><small>Open <code>https://name</code> for the web interface, or SSH to the name for tmsh. The browser shows a certificate warning: accept it.</small></div></div>
  </div>
  <div id="main"></div>
 </div>
