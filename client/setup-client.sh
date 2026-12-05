@@ -15,7 +15,14 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
 [ "$(id -u)" -eq 0 ] || { echo "Run as root (sudo)."; exit 1; }
 : "${SCORE_URL:=https://leaderboard.f5aseanlab.com}"
-: "${SCORE_TOKEN:?set SCORE_TOKEN to the scoreboard token}"
+# On a re-run, reuse the settings already saved by an earlier run (the environment still wins if you set it).
+PROFILE=/etc/profile.d/resilience-lab.sh
+if [ -f "$PROFILE" ]; then
+    saved() { grep -E "^export $1=" "$PROFILE" | tail -1 | cut -d= -f2- | sed "s/^'//; s/'\$//"; }
+    [ -n "${SCORE_TOKEN:-}" ] || SCORE_TOKEN="$(saved GAME_SCORE_TOKEN)"
+    [ -n "${BIGIP_PASS:-}" ] || BIGIP_PASS="$(saved BIGIP_PASS)"
+fi
+: "${SCORE_TOKEN:?set SCORE_TOKEN to the scoreboard token (first run only; later runs reuse the saved one)}"
 
 echo "== Packages"
 apt-get update -qq
@@ -92,8 +99,8 @@ cp /usr/share/applications/resilience-lab.desktop /etc/xdg/autostart/resilience-
 cat > /etc/profile.d/resilience-lab.sh <<ENV
 export OPENSSL=$OPENSSL_BIN
 export GAME_SCORE_URL=$SCORE_URL
-export GAME_SCORE_TOKEN=$SCORE_TOKEN
-export BIGIP_PASS=${BIGIP_PASS:-f5@dmin123}
+export GAME_SCORE_TOKEN='$SCORE_TOKEN'
+export BIGIP_PASS='${BIGIP_PASS:-f5@dmin123}'
 ENV
 chmod 644 /etc/profile.d/resilience-lab.sh
 
