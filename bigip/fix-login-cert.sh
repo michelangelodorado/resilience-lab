@@ -11,8 +11,8 @@ KEY="${KEY_NAME:-$HOST.key}"
 NEW="${NEW_CERT:-$HOST-san.crt}"
 PROFILE="${PROFILE:-bank_clientssl}"
 # BIG-IP keeps certificate files in its filestore (/config/filestore/files_d/<partition>_d/certificate_d/:Common:<name>_<id>_<rev>)
-FILE="${CERT_FILE:-$(ls -t /config/filestore/files_d/Common_d/certificate_d/:Common:"$OLD"_* 2>/dev/null | head -1)}"
-[ -n "$FILE" ] || FILE="$(ls -t /config/ssl/ssl.crt/"$OLD" 2>/dev/null | head -1)"
+FILE="${CERT_FILE:-$(ls -t /config/filestore/files_d/Common_d/certificate_d/:Common:"$OLD"_* 2>/dev/null | head -1 || true)}"
+[ -n "$FILE" ] || FILE="$(ls -t /config/ssl/ssl.crt/"$OLD" 2>/dev/null | head -1 || true)"
 if [ "${FORCE:-}" != 1 ]; then
     [ -n "$FILE" ] && [ -f "$FILE" ] || { echo "Cannot find the file behind $OLD. If you know it has no SAN, run: FORCE=1 $0"; exit 1; }
     if openssl x509 -in "$FILE" -noout -ext subjectAltName 2>/dev/null | grep -q "DNS:$HOST"; then
