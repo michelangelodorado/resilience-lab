@@ -58,6 +58,7 @@ def send_json(handler, code, body):
 
 STYLE = ("body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#eef3f3;margin:0;color:#14323a;line-height:1.5}"
          "header{background:#fff;border-bottom:3px solid #0f6b73;padding:12px 28px;display:flex;align-items:center;gap:12px}"
+         "header .sub a{color:#0f6b73;font-weight:600;text-decoration:none}header .sub a:hover{text-decoration:underline}"
          "header .brand{font-size:22px;font-weight:700;color:#0f4c5c;letter-spacing:.02em}header .sub{margin-left:auto;color:#5d7a80;font-size:14px}"
          "main{max-width:760px;margin:28px auto;padding:0 16px}"
          ".card{background:#fff;border-radius:12px;padding:22px 26px;box-shadow:0 1px 5px #0b3b4222;margin-bottom:18px}"
@@ -94,6 +95,7 @@ def icon(path):
             'stroke-linejoin="round" aria-hidden="true">%s</svg>' % path)
 
 
+SIGNED_IN = 'Signed in as alex.tan &nbsp;|&nbsp; <a href="%s">Sign out</a>' % LOGIN_LINK
 QUICK = ('<div class=qa>'
          '<a class=main href="%s">' + icon('<path d="M4 8h14l-3-3M20 16H6l3 3"/>') + 'Transfer money</a>'
          '<a href="#" onclick="return false">' + icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>') + 'Pay bills</a>'
@@ -155,7 +157,7 @@ def member_page(member, method, ok, form):
                 '<div class=tx><span>Chicken rice, extra chicken</span><span class=neg>-S$7.50</span></div>'
                 '<div class=tx><span>Transfer to J. Lim (the durian)</span><span class=neg>-S$250.00</span></div></div>'
                 % (money(12480.55), money(48200.00)))
-        return html_page("Your accounts", body, footer=foot, sub="Signed in as alex.tan")
+        return html_page("Your accounts", body, footer=foot, sub=SIGNED_IN)
     # transfer service
     if not ok:
         body = ('<div class="card err"><h1>We couldn\'t complete your transfer</h1>'
@@ -168,7 +170,7 @@ def member_page(member, method, ok, form):
                 '<label>Amount (SGD)</label><input name=amount value=250.00>'
                 '<button type=submit>Send money</button></form>'
                 '<div class=links><a href="%s">Back to accounts</a></div></div>' % LOGIN_LINK)
-        return html_page("Transfer", body, footer=foot)
+        return html_page("Transfer", body, footer=foot, sub=SIGNED_IN)
     try:
         amount = float(form.get("amount", ["0"])[0])
     except ValueError:
@@ -178,7 +180,7 @@ def member_page(member, method, ok, form):
             '<p><small>Reference %s</small></p>'
             '<div class=links><a href="%s">Make another transfer</a><a href="%s">Back to accounts</a></div></div>'
             % (money(amount), esc(form.get("to", ["your payee"])[0]), ref, TRANSFER_LINK, LOGIN_LINK))
-    return html_page("Transfer", body, footer=foot)
+    return html_page("Transfer", body, footer=foot, sub=SIGNED_IN)
 
 
 def make_member_handler(member):
