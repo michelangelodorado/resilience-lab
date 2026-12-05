@@ -13,6 +13,8 @@
   GET  /leaderboard.json      players, ranked, with per-scenario status
   GET  /events.json           the progress feed, newest first
   GET  /timer.json            the workshop countdown: status (idle|running|paused|done), left, total
+  POST /forget                a player starting over (token, JSON: player_id): removes only that player's
+                              scores, feed entries and claimed names
   POST /reset                 facilitator (token): clears all scores, the progress feed and claimed names;
                               the timer is left alone. The admin page has a "Clear scores" button.
   POST /timer                 facilitator control (token): {"action": start|pause|resume|reset|add,
@@ -333,6 +335,27 @@ class Handler(BaseHTTPRequestHandler):
                 events.clear()
                 claimed.clear()
                 STORE.write_text(json.dumps(scores))
+                EVENTS_STORE.write_text(json.dumps(events))
+            return self.send(200, b'{"ok":true}')
+        if self.path == "/forget":
+            # a player starting over: drop only that player's scores, feed entries and names
+            if not self.authorised():
+                return self.send(403, b'{"error":"bad token"}')
+            try:
+                pid = str(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))["player_id"])
+                if not pid:
+                    raise ValueError("no player")
+            except Exception:
+                return self.send(400, b'{"error":"bad request"}')
+            with lock:
+                names = {n for n, owner in claimed.items() if owner == pid}
+                names |= {r["name"] for r in scores.values() if r.get("player_id") == pid}
+                for k in [k for k, r in scores.items() if r["name"] in names]:
+                    del scores[k]
+                events[:] = [e for e in events if e["name"] not in names]
+                for n in names:
+                    claimed.pop(n, None)
+                STORE.write_text(json.dumps(scores, indent=2))
                 EVENTS_STORE.write_text(json.dumps(events))
             return self.send(200, b'{"ok":true}')
         if self.path == "/timer":

@@ -153,6 +153,9 @@ class Handler(BaseHTTPRequestHandler):
                 ok, text = run_cmd(g.cmd_skip)
             elif action == "reset":
                 ok, text = run_cmd(g.cmd_reset)
+            elif action == "restart":
+                job.update(output="", passed=None)
+                ok, text = run_cmd(g.cmd_restart)
             elif action == "check":
                 state = g.load_state()
                 if not state.get("active"):

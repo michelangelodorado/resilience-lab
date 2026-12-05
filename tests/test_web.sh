@@ -84,6 +84,10 @@ ok("score reached the leaderboard", "WebTester" in json.dumps(lb), lb)
 r = call("/api/start", {"n": 4}); ok("start 4 (GSLB scenario)", r["ok"], r)
 h = call("/api/health"); ok("dns answer shown for GSLB scenario", "dns" in h, h)
 r = call("/api/skip", {}); ok("skip", r["ok"] and "skipped" in r["message"], r)
+r = call("/api/restart", {}); ok("start over", r["ok"] and "Started over" in r["message"], r)
+s = call("/api/state"); ok("start over clears progress, asks for a name", s["needs_name"] and s["total"] == 0 and s["active"] is None, s)
+lb = json.load(urllib.request.urlopen("http://127.0.0.1:18900/leaderboard.json"))
+ok("start over removes the leaderboard entry", "WebTester" not in json.dumps(lb), lb)
 raise SystemExit(fails)
 PY
 rc=$?

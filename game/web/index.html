@@ -59,7 +59,8 @@ input{font:inherit;padding:10px 12px;border:1px solid #000;width:100%;margin:8px
 <div class="wrap">
  <div>
   <div class="card"><h2>My queue</h2><div id="list"></div>
-   <div class="total"><span>Points earned</span><b id="total">0</b></div></div>
+   <div class="total"><span>Points earned</span><b id="total">0</b></div>
+   <div class="btns" style="margin-top:12px"><button id="rst" onclick="restartAll()">Start over</button></div><div class="msg" id="rmsg"></div></div>
   <div class="card"><h2>Attachments</h2>
    <div class="asset" onclick="showMap(true)" title="Click to enlarge"><img src="/architecture.svg" alt="Network diagram"><div class="al"><b>Network diagram</b><small>Click to enlarge. Trace the path from customer to server.</small></div></div><div id="capasset"></div></div>
  </div>
@@ -159,6 +160,11 @@ function drawCap(){var c=CAP.captures[capI],fr=c.frames.filter(function(x){retur
  $("capbody").innerHTML=b}
 function capAsset(){var el=$("capasset");if(!el)return;
  el.innerHTML=(picked||(S&&S.active))===3?'<div class="asset cap" onclick="showCap(true)" title="Click to open" style="margin-top:12px"><div class="pc"><span>.PCAP</span><i>TLS</i></div><div class="al"><b>Sample packet captures</b><small>Phone app (works), laptop browser and older client (fail). Click to open.</small></div></div>':""}
+function restartAll(){
+ if(busy||(S.job&&S.job.running))return;
+ if(!confirm("Start over? This puts the whole lab back to healthy, clears your points and removes you from the leaderboard. This cannot be undone."))return;
+ busy=true;$("rst").disabled=true;$("rmsg").textContent="Resetting the lab, this takes about a minute...";
+ api("/api/restart",{}).then(function(r){busy=false;$("rst").disabled=false;picked=null;$("rmsg").textContent=r.ok===false?(r.message||"Reset failed."):"";return load()}).catch(function(){busy=false;$("rst").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
 function pick(n){if(S.active&&n===S.active){picked=null}else{picked=n}render()}
 $("nok").onclick=function(){var v=$("nin").value.trim();if(!v){$("nerr").textContent="Enter a name first.";return}
  api("/api/name",{name:v}).then(function(r){if(r.ok){$("nerr").textContent="";return load()}$("nerr").textContent=r.message||"That name is not available."})};

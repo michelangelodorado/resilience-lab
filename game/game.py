@@ -366,6 +366,30 @@ def cmd_reset(args):
     print("The lab is back to how scenario %d began." % n)
 
 
+def cmd_restart(args):
+    """Start over: healthy lab, no saved progress, and no entry left on the leaderboard."""
+    state = load_state()
+    if os.environ.get("GAME_SCORE_URL"):
+        try:
+            score_request("/forget", json.dumps({"player_id": state["player_id"]}).encode()).read()
+            print("Your leaderboard entry was removed.")
+        except Exception:
+            print("(Could not reach the leaderboard; your old entry may still show there.)")
+    failed = []
+    try:
+        urllib.request.urlopen("http://%s:9000/reset" % os.environ.get("APP_HOST", "10.1.1.8"), timeout=10).read()
+    except Exception:
+        failed.append("backend")
+    for n in SCENARIOS:
+        if run_script(n, "reset.sh", capture=True).returncode != 0:
+            failed.append("scenario %d" % n)
+    if failed:
+        sys.exit("Could not fully reset (%s). Your progress was kept. Try again, or ask the facilitator." % ", ".join(failed))
+    if STATE_PATH.exists():
+        STATE_PATH.unlink()
+    print("Started over. The lab is healthy and your progress is cleared.")
+
+
 def cmd_skip(args):
     state = load_state()
     n = active_or_exit(state)
@@ -408,6 +432,7 @@ def main():
     sub.add_parser("check").set_defaults(fn=cmd_check)
     sub.add_parser("reset").set_defaults(fn=cmd_reset)
     sub.add_parser("skip").set_defaults(fn=cmd_skip)
+    sub.add_parser("restart").set_defaults(fn=cmd_restart)
     sub.add_parser("score").set_defaults(fn=cmd_score)
     p = sub.add_parser("web"); p.add_argument("--port", type=int, default=None)
     p.add_argument("--no-open", action="store_true"); p.set_defaults(fn=cmd_web)
