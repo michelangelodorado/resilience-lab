@@ -194,6 +194,11 @@ vipcheck "DC1 login VIP"    "$DC1_LOGIN_URL"
 vipcheck "DC1 transfer VIP" "$DC1_TRANSFER_URL"
 vipcheck "DC2 login VIP"    "$DC2_LOGIN_URL"
 vipcheck "DC2 transfer VIP" "$DC2_TRANSFER_URL"
+for n in 1 2; do   # optional HTTPS on the transfer VIPs (bigip/transfer-https.sh); a warning only
+    ip=10.1.10.1${n}2
+    code="$(curl -sk -m 8 -o /dev/null -w '%{http_code}' "https://$ip/transfer" 2>>"$LOG")"
+    [ "$code" = 200 ] && pass "DC$n transfer HTTPS VIP ($ip:443) answers" || warn "DC$n transfer HTTPS VIP ($ip:443): HTTP $code" "Optional (padlock on the transfer page). Run bigip/transfer-https.sh on dc$n-ltm, or ignore."
+done
 
 head_ "7. DNS answers from both listeners"
 dnsq() {  # server name

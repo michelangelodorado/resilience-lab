@@ -8,21 +8,21 @@ set -uo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
 OPENSSL="${OPENSSL:-$(ls /opt/openssl*/bin/openssl 2>/dev/null | head -1)}"
 OPENSSL="${OPENSSL:-openssl}"
-VIPS="${VIPS:-dc1:10.1.10.111 dc2:10.1.10.121}"
-HOST="${HOST_NAME:-login.f9f.com}"
+# name:ip:host  (the transfer HTTPS virtual servers come from bigip/transfer-https.sh; skipped if not there yet)
+TARGETS="${TARGETS:-login-dc1:10.1.10.111:login.f9f.com login-dc2:10.1.10.121:login.f9f.com transfer-dc1:10.1.10.112:transfer.f9f.com transfer-dc2:10.1.10.122:transfer.f9f.com}"
 FF_DIR="${FF_DIR:-/opt/firefox}"
 CERT_DIR="${CERT_DIR:-/usr/local/share/ca-certificates}"
 mkdir -p "$CERT_DIR"
 
 got=()
-for v in $VIPS; do
-    dc="${v%%:*}"; ip="${v#*:}"; out="$CERT_DIR/f9f-login-$dc.crt"
-    if echo | timeout 10 "$OPENSSL" s_client -connect "$ip:443" -servername "$HOST" 2>/dev/null \
+for v in $TARGETS; do
+    dc="${v%%:*}"; rest="${v#*:}"; ip="${rest%%:*}"; host="${rest#*:}"; out="$CERT_DIR/f9f-$dc.crt"
+    if echo | timeout 10 "$OPENSSL" s_client -connect "$ip:443" -servername "$host" 2>/dev/null \
         | sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p;/-----END CERTIFICATE-----/q' > "$out.tmp" \
         && grep -q BEGIN "$out.tmp"; then
         mv "$out.tmp" "$out"; got+=("$dc:$out"); echo "$dc ($ip): certificate fetched"
     else
-        rm -f "$out.tmp"; echo "WARNING: could not read the certificate from $dc ($ip). Is the lab up? Skipping."
+        rm -f "$out.tmp"; echo "WARNING: could not read the certificate from $dc ($ip:443). Is the lab up (transfer: has bigip/transfer-https.sh run)? Skipping."
     fi
 done
 [ ${#got[@]} -gt 0 ] || { echo "No certificates found, nothing trusted."; exit 1; }
@@ -41,7 +41,7 @@ if command -v certutil >/dev/null 2>&1; then
         mkdir -p "$db"
         [ -f "$db/cert9.db" ] || certutil -d "sql:$db" -N --empty-password
         for g in "${got[@]}"; do
-            nick="f9f-login-${g%%:*}"
+            nick="f9f-${g%%:*}"
             certutil -d "sql:$db" -D -n "$nick" >/dev/null 2>&1 || true
             certutil -d "sql:$db" -A -t "C,," -n "$nick" -i "${g#*:}"
         done
@@ -64,8 +64,8 @@ fi
 
 echo "== Check"
 for g in "${got[@]}"; do
-    ip=$(for v in $VIPS; do [ "${v%%:*}" = "${g%%:*}" ] && echo "${v#*:}"; done)
-    r=$(echo | timeout 10 "$OPENSSL" s_client -connect "$ip:443" -servername "$HOST" -verify_hostname "$HOST" \
+    t=$(for v in $TARGETS; do [ "${v%%:*}" = "${g%%:*}" ] && echo "${v#*:}"; done); ip="${t%%:*}"; host="${t#*:}"
+    r=$(echo | timeout 10 "$OPENSSL" s_client -connect "$ip:443" -servername "$host" -verify_hostname "$host" \
         -CAfile /etc/ssl/certs/ca-certificates.crt 2>&1 | grep -m1 "Verify return code")
     echo "${g%%:*}: ${r:-no answer}"
 done

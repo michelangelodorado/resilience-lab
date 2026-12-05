@@ -86,7 +86,7 @@ LOGO = ('<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rec
         '<rect x="9" y="29" width="18" height="3" rx="1.5" fill="#ff6b4a"/></svg>')
 BANK = "Five Nines Financial"
 # Where the account page sends the customer to move money (the transfer service has its own name and VIP).
-TRANSFER_LINK = os.environ.get("TRANSFER_LINK", "http://transfer.f9f.com/transfer")
+TRANSFER_LINK = os.environ.get("TRANSFER_LINK", "https://transfer.f9f.com/transfer")
 LOGIN_LINK = os.environ.get("LOGIN_LINK", "https://login.f9f.com/")
 # "Back to accounts" from the transfer pages: the app keeps no session (and the two services are different hosts),
 # so this link asks the login service for the account page directly instead of showing the sign-in form again.
