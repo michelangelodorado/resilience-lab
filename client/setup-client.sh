@@ -108,6 +108,12 @@ for h in ${HOMES:-/home/* /etc/skel}; do
     chown --reference="$h" "$h/Desktop" "$h/Desktop/resilience-lab.desktop" 2>/dev/null || true
 done
 
+# Firefox as an "old browser" (no post-quantum key exchange) for the S3 scenario. Skip with SKIP_FIREFOX=1.
+if [ -z "${SKIP_FIREFOX:-}" ]; then
+    echo "== Old browser for S3 (Firefox without post-quantum)"
+    "$(cd "$(dirname "$0")" && pwd)/setup-oldbrowser.sh" || echo "WARNING: old browser setup failed; rerun: sudo ./client/setup-oldbrowser.sh"
+fi
+
 # The launcher above starts a login shell (bash -l), so the game gets these variables, BIGIP_PASS included.
 cat > /etc/profile.d/resilience-lab.sh <<ENV
 export OPENSSL=$OPENSSL_BIN

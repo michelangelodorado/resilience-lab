@@ -142,3 +142,6 @@ Also open the game page (`game web`), take one ticket and press Verify fix and r
 - Whether `bigip_add` and `gtm_add` are the right trust steps for the chosen version.
 - Scenario timings assume monitor interval 5 / timeout 16, a 30 second TTL and GTM detection of 40 to 55 seconds.
 - Other BIG-IP versions: 21.1.0.4 is the verified one. On 17.5.1.x scenario 3 cannot be fully healthy (bug 2064505). Run `check-lab --full` after any image change.
+
+
+**Old browsers for S3.** `client/setup-client.sh` calls `client/setup-oldbrowser.sh`, which downloads Firefox from Mozilla into `/opt/firefox` (the client needs internet access) and adds two Desktop icons, *Old Browser (no PQC)* and *Old Client (TLS 1.2)*. Skip with `SKIP_FIREFOX=1`, rerun alone with `sudo ./client/setup-oldbrowser.sh`.
