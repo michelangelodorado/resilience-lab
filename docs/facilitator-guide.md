@@ -136,3 +136,7 @@ Finish with the revenue-lost figures shown by `game check` to make the business 
 ### Cipher group notes (S3)
 
 If a cipher group is ever recreated, add `bank_pqc_tls12_rule` before `bank_pqc_tls13_rule`: `tmsh create ltm cipher group bank_pqc_group allow add { bank_pqc_tls12_rule bank_pqc_tls13_rule }`. The rule order in the group does not matter (the lab creates it this way). The decisive setting is the order of groups inside the TLS 1.3 rule (hybrid first for browsers) and, on 17.5.1.x only, bug 2064505 for TLS 1.2.
+
+## Test account for the bank pages
+
+The tickets that involve signing in (S1 to S5) tell participants to use the test account if they want to try the bank: user `alex.tan`, password `demo-password`. The login form is pre-filled with both, so they only press Sign in. After signing in, Transfer money on the account page opens the transfer service (S2).
