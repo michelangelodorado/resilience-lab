@@ -71,9 +71,9 @@ How each address is used:
 | VIP | Address |
 |-----|---------|
 | DC1 login (HTTPS) | 10.1.10.111:443 |
-| DC1 transfer (HTTP) | 10.1.10.112:80 |
+| DC1 transfer (HTTPS after `bigip/transfer-https.sh`; HTTP :80 before) | 10.1.10.112:443 |
 | DC2 login (HTTPS) | 10.1.10.121:443 |
-| DC2 transfer (HTTP) | 10.1.10.122:80 |
+| DC2 transfer (HTTPS after `bigip/transfer-https.sh`; HTTP :80 before) | 10.1.10.122:443 |
 
 Backend ports on app-host (one process, one port per member):
 
@@ -110,7 +110,7 @@ The two "DCs" share the same networks to keep the UDF networking simple. They ar
 # on the app host / client
 curl -s http://10.1.1.8:9000/status | head
 curl -sk https://10.1.10.111/login            # DC1 login via LTM
-curl -s  http://10.1.10.112/transfer          # DC1 transfer via LTM
+curl -sk https://10.1.10.112/transfer         # DC1 transfer via LTM
 dig +short @10.1.10.4 login.f9f.com         # expect the DC1 login VIP
 dig +short @10.1.10.5 login.f9f.com         # same answer from the second DNS
 

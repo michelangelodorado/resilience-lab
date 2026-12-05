@@ -22,7 +22,7 @@ for v in $TARGETS; do
         && grep -q BEGIN "$out.tmp"; then
         mv "$out.tmp" "$out"; got+=("$dc:$out"); echo "$dc ($ip): certificate fetched"
     else
-        rm -f "$out.tmp"; echo "WARNING: could not read the certificate from $dc ($ip:443). Is the lab up (transfer: has bigip/transfer-https.sh run)? Skipping."
+        rm -f "$out.tmp"; echo "WARNING: could not read the certificate from $dc ($ip:443). Is the lab up (transfer: has bigip/transfer-https.sh run on the LTMs)? Skipping."
     fi
 done
 # The Service Desk page's own certificate (client/setup-https.sh), if there is one

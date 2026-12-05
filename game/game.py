@@ -39,7 +39,7 @@ HINT_COST = [10, 20, 30]
 MIN_POINTS = 10
 
 LOGIN_URL = os.environ.get("DC1_LOGIN_URL", "https://10.1.10.111/login")
-TRANSFER_URL = os.environ.get("DC1_TRANSFER_URL", "http://10.1.10.112/transfer")
+TRANSFER_URL = os.environ.get("DC1_TRANSFER_URL", "https://10.1.10.112/transfer")
 DNS_SERVER = os.environ.get("DNS_SERVER", "10.1.10.4")
 DNS_PORT = int(os.environ.get("DNS_PORT", "53"))
 WIDEIP_NAME = os.environ.get("WIDEIP_NAME", "login.f9f.com")

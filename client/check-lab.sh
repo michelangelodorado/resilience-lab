@@ -33,7 +33,7 @@ done
 . "$ROOT/scenarios/lib.sh"
 
 : "${DC2_LTM:=10.1.1.7}" "${DC2_DNS:=10.1.1.5}" "${DNS2_SERVER:=10.1.10.5}"
-: "${DC2_LOGIN_URL:=https://10.1.10.121/login}" "${DC2_TRANSFER_URL:=http://10.1.10.122/transfer}"
+: "${DC2_LOGIN_URL:=https://10.1.10.121/login}" "${DC2_TRANSFER_URL:=https://10.1.10.122/transfer}"
 : "${OPENSSL:=/opt/ossl35/bin/openssl}"
 : "${MIN_VERSION:=17.5.1}"
 LOG=/tmp/check-lab.log; REPORT=/tmp/check-lab-report.txt
@@ -141,7 +141,8 @@ print('%d/%d' % (up, len(e)))
 for v in (j or {}).get('items', []):
     print(v.get('name'), v.get('destination', '').split('/')[-1], v.get('pool', '').split('/')[-1])
 ")"
-    echo "$vs" | grep -q ":443" && echo "$vs" | grep -q ":80" && pass "dc$n-ltm: virtual servers: $(echo "$vs" | tr '\n' ';')" || fail "dc$n-ltm: expected a :443 and a :80 virtual server" "$(echo "$vs" | tr '\n' ';')"
+    # transfer is on :443 (bigip/transfer-https.sh), or still on :80 in the original layout
+    { [ "$(echo "$vs" | grep -c ":443")" -ge 2 ] || { echo "$vs" | grep -q ":443" && echo "$vs" | grep -q ":80"; }; } && pass "dc$n-ltm: virtual servers: $(echo "$vs" | tr '\n' ';')" || fail "dc$n-ltm: expected the login virtual server on :443 and the transfer one on :443 (or :80)" "$(echo "$vs" | tr '\n' ';')"
     for rule in bank_pqc_tls13_rule bank_pqc_tls12_rule; do
         rest_get "$H" "ltm/cipher/rule/~Common~$rule"
         if [ "$CODE" = "200" ]; then
@@ -194,11 +195,6 @@ vipcheck "DC1 login VIP"    "$DC1_LOGIN_URL"
 vipcheck "DC1 transfer VIP" "$DC1_TRANSFER_URL"
 vipcheck "DC2 login VIP"    "$DC2_LOGIN_URL"
 vipcheck "DC2 transfer VIP" "$DC2_TRANSFER_URL"
-for n in 1 2; do   # optional HTTPS on the transfer VIPs (bigip/transfer-https.sh); a warning only
-    ip=10.1.10.1${n}2
-    code="$(curl -sk -m 8 -o /dev/null -w '%{http_code}' "https://$ip/transfer" 2>>"$LOG")"
-    [ "$code" = 200 ] && pass "DC$n transfer HTTPS VIP ($ip:443) answers" || warn "DC$n transfer HTTPS VIP ($ip:443): HTTP $code" "Optional (padlock on the transfer page). Run bigip/transfer-https.sh on dc$n-ltm, or ignore."
-done
 
 head_ "7. DNS answers from both listeners"
 dnsq() {  # server name
