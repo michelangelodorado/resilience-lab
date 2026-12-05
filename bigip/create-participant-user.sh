@@ -43,8 +43,15 @@ for h in $HOSTS; do
     if [ "$code" = "200" ]; then
         echo "$verb $U"
         # verify the account really logs in and has the role
-        v=$(curl -sk -o /dev/null -w '%{http_code}' -u "$U:$P" "https://$h/mgmt/tm/sys/version")
-        [ "$v" = "200" ] && echo "   login as $U works" || { echo "   WARNING: login as $U returned $v"; rc=1; }
+        # the REST service can take a few seconds to learn a new account: retry for up to 30 s
+        v=000
+        for _ in 1 2 3 4 5 6; do
+            v=$(curl -sk -o /tmp/cpu.login -w '%{http_code}' -u "$U:$P" "https://$h/mgmt/tm/sys/version")
+            [ "$v" = "200" ] && break
+            sleep 5
+        done
+        if [ "$v" = "200" ]; then echo "   login as $U works"
+        else echo "   WARNING: login as $U returned $v: $(head -c 200 /tmp/cpu.login)"; rc=1; fi
     else
         echo "FAILED (HTTP $code): $(head -c 300 /tmp/cpu.out)"; rc=1
     fi
