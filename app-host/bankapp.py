@@ -29,6 +29,7 @@ Control API (GET or POST):
     /reset                       everything back to ok
 """
 import json
+import os
 import sys
 import threading
 import urllib.parse
@@ -71,12 +72,34 @@ STYLE = ("body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgro
          ".ok{border-left:5px solid #1a7f4b}.err{border-left:5px solid #b42318}.err h1{color:#b42318}"
          ".lab{max-width:760px;margin:0 auto 28px;padding:0 16px;font-size:12px;color:#6b8388}"
          ".tag{display:inline-block;padding:2px 9px;border-radius:10px;color:#fff;font-size:12px;margin-right:6px}"
+         ".qa{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}"
+         ".qa a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;background:#fff;border-radius:12px;"
+         "box-shadow:0 1px 5px #0b3b4222;color:#0f4c5c;text-decoration:none;font-size:14px;font-weight:600;border:2px solid transparent}"
+         ".qa a:hover{border-color:#0f6b73}.qa a.main{background:#0f6b73;color:#fff}.qa svg{width:28px;height:28px}"
+         ".qa a.main:hover{background:#0c5a61}.links{margin-top:14px;font-size:14px}.links a{color:#0f6b73;font-weight:600;margin-right:18px}"
+         "@media(max-width:560px){.qa{grid-template-columns:repeat(2,1fr)}}"
          ".dc1{background:#1f6feb}.dc2{background:#8250df}small{color:#5d7a80}")
 
 LOGO = ('<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#0f6b73"/>'
         '<text x="18" y="25" text-anchor="middle" font-family="Georgia,serif" font-size="24" font-weight="700" fill="#fff">9</text>'
         '<rect x="9" y="29" width="18" height="3" rx="1.5" fill="#ff6b4a"/></svg>')
 BANK = "Five Nines Financial"
+# Where the account page sends the customer to move money (the transfer service has its own name and VIP).
+TRANSFER_LINK = os.environ.get("TRANSFER_LINK", "http://transfer.f9f.com/transfer")
+LOGIN_LINK = os.environ.get("LOGIN_LINK", "https://login.f9f.com/")
+
+
+def icon(path):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            'stroke-linejoin="round" aria-hidden="true">%s</svg>' % path)
+
+
+QUICK = ('<div class=qa>'
+         '<a class=main href="%s">' + icon('<path d="M4 8h14l-3-3M20 16H6l3 3"/>') + 'Transfer money</a>'
+         '<a href="#" onclick="return false">' + icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>') + 'Pay bills</a>'
+         '<a href="#" onclick="return false">' + icon('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>') + 'Cards</a>'
+         '<a href="#" onclick="return false">' + icon('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>') + 'Statements</a>'
+         '</div>')
 
 
 def html_page(title, body, refresh=0, sub="Banking that's up 99.999% of the time*", footer=""):
@@ -123,7 +146,7 @@ def member_page(member, method, ok, form):
                     '<label>Password</label><input name=pw type=password value=demo-password>'
                     '<button type=submit>Sign in</button></form></div>')
             return html_page("Sign in", body, footer=foot)
-        body = ('<div class=card><h1>Good day, Alex</h1><p>Here is your account summary. The balances are as accurate as this workshop needs them to be.</p>'
+        body = (QUICK % TRANSFER_LINK + '<div class=card><h1>Good day, Alex</h1><p>Here is your account summary. The balances are as accurate as this workshop needs them to be.</p>'
                 '<div class=acct><span>Everyday Account<small>****4821</small></span><b>%s</b></div>'
                 '<div class=acct><span>Savings Plus<small>****7730</small></span><b>%s</b></div></div>'
                 '<div class=card><h2>Recent activity</h2>'
@@ -143,7 +166,8 @@ def member_page(member, method, ok, form):
                 '<label>From</label><select name=from><option>Everyday Account ****4821</option><option>Savings Plus ****7730</option></select>'
                 '<label>To</label><select name=to><option>J. Lim ****3302</option><option>Tan Property Mgmt ****9915</option></select>'
                 '<label>Amount (SGD)</label><input name=amount value=250.00>'
-                '<button type=submit>Send money</button></form></div>')
+                '<button type=submit>Send money</button></form>'
+                '<div class=links><a href="%s">Back to accounts</a></div></div>' % LOGIN_LINK)
         return html_page("Transfer", body, footer=foot)
     try:
         amount = float(form.get("amount", ["0"])[0])
@@ -151,7 +175,9 @@ def member_page(member, method, ok, form):
         amount = 0.0
     ref = "HB%08d" % (abs(hash((member["port"], amount, id(form)))) % 100000000)
     body = ('<div class="card ok"><h1>Transfer complete</h1><p>%s is on its way to %s, and it is feeling brave.</p>'
-            '<p><small>Reference %s</small></p></div>' % (money(amount), esc(form.get("to", ["your payee"])[0]), ref))
+            '<p><small>Reference %s</small></p>'
+            '<div class=links><a href="%s">Make another transfer</a><a href="%s">Back to accounts</a></div></div>'
+            % (money(amount), esc(form.get("to", ["your payee"])[0]), ref, TRANSFER_LINK, LOGIN_LINK))
     return html_page("Transfer", body, footer=foot)
 
 
