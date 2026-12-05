@@ -55,7 +55,7 @@ if command -v certutil >/dev/null 2>&1; then
         for g in "${got[@]}"; do
             nick="f9f-${g%%:*}"
             certutil -d "sql:$db" -D -n "$nick" >/dev/null 2>&1 || true
-            certutil -d "sql:$db" -A -t "C,," -n "$nick" -i "${g#*:}"
+            certutil -d "sql:$db" -A -t "CP,," -n "$nick" -i "${g#*:}"
         done
         chown -R --reference="$h" "$h/.pki" 2>/dev/null || true
         echo "$h: ok"
