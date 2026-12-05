@@ -88,6 +88,9 @@ BANK = "Five Nines Financial"
 # Where the account page sends the customer to move money (the transfer service has its own name and VIP).
 TRANSFER_LINK = os.environ.get("TRANSFER_LINK", "http://transfer.f9f.com/transfer")
 LOGIN_LINK = os.environ.get("LOGIN_LINK", "https://login.f9f.com/")
+# "Back to accounts" from the transfer pages: the app keeps no session (and the two services are different hosts),
+# so this link asks the login service for the account page directly instead of showing the sign-in form again.
+ACCOUNTS_LINK = os.environ.get("ACCOUNTS_LINK", LOGIN_LINK.rstrip("/") + "/login?accounts=1")
 
 
 def icon(path):
@@ -169,7 +172,7 @@ def member_page(member, method, ok, form):
                 '<label>To</label><select name=to><option>J. Lim ****3302</option><option>Tan Property Mgmt ****9915</option></select>'
                 '<label>Amount (SGD)</label><input name=amount value=250.00>'
                 '<button type=submit>Send money</button></form>'
-                '<div class=links><a href="%s">Back to accounts</a></div></div>' % LOGIN_LINK)
+                '<div class=links><a href="%s">Back to accounts</a></div></div>' % ACCOUNTS_LINK)
         return html_page("Transfer", body, footer=foot, sub=SIGNED_IN)
     try:
         amount = float(form.get("amount", ["0"])[0])
@@ -179,7 +182,7 @@ def member_page(member, method, ok, form):
     body = ('<div class="card ok"><h1>Transfer complete</h1><p>%s is on its way to %s, and it is feeling brave.</p>'
             '<p><small>Reference %s</small></p>'
             '<div class=links><a href="%s">Make another transfer</a><a href="%s">Back to accounts</a></div></div>'
-            % (money(amount), esc(form.get("to", ["your payee"])[0]), ref, TRANSFER_LINK, LOGIN_LINK))
+            % (money(amount), esc(form.get("to", ["your payee"])[0]), ref, TRANSFER_LINK, ACCOUNTS_LINK))
     return html_page("Transfer", body, footer=foot, sub=SIGNED_IN)
 
 
@@ -191,8 +194,10 @@ def make_member_handler(member):
             pass
 
         def serve_request(self, method):
-            path = self.path.split("?")[0]
+            path, _, query = self.path.partition("?")
             form = {}
+            if method == "GET" and "accounts=1" in query.split("&"):
+                method = "POST"      # same page as after signing in
             if method == "POST":
                 length = int(self.headers.get("Content-Length", 0) or 0)
                 raw = self.rfile.read(length).decode("utf-8", "replace") if length else ""
