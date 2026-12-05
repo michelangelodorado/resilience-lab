@@ -11,6 +11,7 @@ import contextlib
 import io
 import json
 import os
+import socket
 import sys
 import threading
 import time
@@ -155,9 +156,20 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, {"ok": ok, "message": text})
 
 
+def page_url(port):
+    """Open the friendly name when the lab DNS resolves it to this machine, else the loopback address."""
+    name = os.environ.get("GAME_WEB_HOST", "servicedesk.f9f.internal")
+    try:
+        if socket.gethostbyname(name) == "127.0.0.1":
+            return "http://%s:%d/" % (name, port)
+    except OSError:
+        pass
+    return "http://127.0.0.1:%d/" % port
+
+
 def serve(port=None, open_browser=True):
     port = port or int(os.environ.get("GAME_WEB_PORT", "8080"))
-    url = "http://127.0.0.1:%d/" % port
+    url = page_url(port)
     try:
         srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     except OSError:

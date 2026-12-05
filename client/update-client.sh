@@ -15,7 +15,12 @@ ln -sf "$LAB_DIR/check-lab.sh" /usr/local/bin/check-lab
 ln -sf "$LAB_DIR/game/game.py" /usr/local/bin/game
 # Make the Service Desk launcher start a login shell, so it sees /etc/profile.d/resilience-lab.sh
 # (scoreboard URL and token, BIGIP_PASS). Older installs started it without that.
+ICON=/usr/share/icons/hicolor/scalable/apps/resilience-lab.svg
+install -Dm644 "$HERE/client/icon/resilience-lab.svg" "$ICON"
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -qf /usr/share/icons/hicolor 2>/dev/null || true
 for f in /usr/share/applications/resilience-lab.desktop /etc/xdg/autostart/resilience-lab.desktop /home/*/Desktop/resilience-lab.desktop /etc/skel/Desktop/resilience-lab.desktop; do
-    [ -f "$f" ] && sed -i 's|^Exec=/usr/local/bin/game web$|Exec=bash -lc "/usr/local/bin/game web"|' "$f"
+    [ -f "$f" ] || continue
+    sed -i 's|^Exec=/usr/local/bin/game web$|Exec=bash -lc "/usr/local/bin/game web"|' "$f"
+    grep -q '^Icon=' "$f" || sed -i "/^Name=/a Icon=$ICON" "$f"
 done
 echo "updated $LAB_DIR from $HERE ($(cd "$HERE" && git log --oneline 2>/dev/null | head -1))"

@@ -83,10 +83,14 @@ chmod +x "$LAB_DIR"/game/game.py "$LAB_DIR"/scenarios/*/*.sh "$LAB_DIR"/scenario
 ln -sf "$LAB_DIR/game/game.py" /usr/local/bin/game
 
 # Web version of the game: opens in the browser when the desktop session starts, plus a desktop launcher.
+ICON=/usr/share/icons/hicolor/scalable/apps/resilience-lab.svg
+install -Dm644 "$HERE/client/icon/resilience-lab.svg" "$ICON"
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -qf /usr/share/icons/hicolor 2>/dev/null || true
 cat > /usr/share/applications/resilience-lab.desktop <<DESK
 [Desktop Entry]
 Type=Application
 Name=Service Desk
+Icon=$ICON
 Comment=Five Nines Financial incident queue
 Exec=bash -lc "/usr/local/bin/game web"
 Terminal=false
