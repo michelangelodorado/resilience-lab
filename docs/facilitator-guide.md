@@ -140,3 +140,7 @@ If a cipher group is ever recreated, add `bank_pqc_tls12_rule` before `bank_pqc_
 ## Test account for the bank pages
 
 The tickets that involve signing in (S1 to S5) tell participants to use the test account if they want to try the bank: user `alex.tan`, password `demo-password`. The login form is pre-filled with both, so they only press Sign in. After signing in, Transfer money on the account page opens the transfer service (S2).
+
+## Participant login for the BIG-IPs
+
+Give participants `user` / `bigip123` (Resource Administrator, tmsh shell) instead of admin. Create it with `./bigip/create-participant-user.sh all` from the client before the snapshot. The game's own checks keep using the admin account.
