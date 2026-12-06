@@ -106,9 +106,9 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
 var S=null,H=null,msg="",picked=null,busy=false;
 var TK={1:{pri:1,svc:"Customer login (DC1)",from:"A customer, via Customer Care (and one very loud tweet)",impact:"About a third of customers cannot log in"},
  2:{pri:0,svc:"Fund transfers (DC1)",from:"A customer, via Payments Operations",impact:"Customers cannot move money. Money is not amused"},
- 3:{pri:1,svc:"Customer login (DC1, security)",from:"A customer, via Information Security",impact:"Browsers and older clients cannot connect. The mobile app is fine and smug about it"},
- 4:{pri:0,svc:"Customer login (both data centres)",from:"A customer, via Network Operations",impact:"DC1 login is down and customers are not being sent to DC2"},
- 5:{pri:1,svc:"Customer login (both data centres)",from:"A customer, via Customer Care",impact:"Failover happens, eventually. Customers have noticed the eventually"}};
+ 5:{pri:1,svc:"Customer login (DC1, security)",from:"A customer, via Information Security",impact:"Browsers and older clients cannot connect. The mobile app is fine and smug about it"},
+ 3:{pri:0,svc:"Customer login (both data centres)",from:"A customer, via Network Operations",impact:"DC1 login is down and customers are not being sent to DC2"},
+ 4:{pri:1,svc:"Customer login (both data centres)",from:"A customer, via Customer Care",impact:"Failover happens, eventually. Customers have noticed the eventually"}};
 function $(i){return document.getElementById(i)}
 function showMap(on){$("map").style.display=on?"flex":"none"}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")showMap(false)});
@@ -172,7 +172,7 @@ function render(){
 var CAP=null,capI=0,capN=null;
 function showCap(on){$("cap").style.display=on?"flex":"none";if(!on)return;
  if(CAP){drawCap();return}
- fetch("/captures/s3.json").then(function(r){return r.json()}).then(function(d){CAP=d;capI=0;capN=firstTree(0);drawCap()}).catch(function(){$("capbody").innerHTML='<div class="empty">The captures could not be loaded.</div>'})}
+ fetch("/captures/s5.json").then(function(r){return r.json()}).then(function(d){CAP=d;capI=0;capN=firstTree(0);drawCap()}).catch(function(){$("capbody").innerHTML='<div class="empty">The captures could not be loaded.</div>'})}
 function firstTree(i){var f=CAP.captures[i].frames.filter(function(x){return x.tree})[0];return f?f.n:1}
 function capTree(nodes){return"<ul>"+nodes.map(function(x){return"<li"+(x.hl?' class="hl"':"")+">"+(x.c?"<details open><summary>"+esc(x.t)+"</summary>"+capTree(x.c)+"</details>":esc(x.t))+"</li>"}).join("")+"</ul>"}
 function drawCap(){var c=CAP.captures[capI],fr=c.frames.filter(function(x){return x.n===capN})[0]||c.frames[0];
@@ -187,7 +187,7 @@ function drawCap(){var c=CAP.captures[capI],fr=c.frames.filter(function(x){retur
  b+='<div class="ctip">Want to see it live? On this client run <code>sudo tcpdump -ni ens6 -s0 -w /tmp/login.pcap host 10.1.10.111 and tcp port 443</code>, load the login page, stop with Ctrl+C, and open the file in Wireshark or <code>tshark -r /tmp/login.pcap</code>. Older Wireshark versions show the hybrid group as unknown (0x11ec). Sample captures prepared by the network team from a lab reproduction.</div>';
  $("capbody").innerHTML=b}
 function capAsset(){var el=$("capasset");if(!el)return;
- el.innerHTML=(picked||(S&&S.active))===3?'<div class="asset cap" onclick="showCap(true)" title="Click to open" style="margin-top:12px"><div class="pc"><span>.PCAP</span><i>TLS</i></div><div class="al"><b>Sample packet captures</b><small>Phone app (works), laptop browser and older client (fail). Click to open.</small></div></div>':""}
+ el.innerHTML=(picked||(S&&S.active))===5?'<div class="asset cap" onclick="showCap(true)" title="Click to open" style="margin-top:12px"><div class="pc"><span>.PCAP</span><i>TLS</i></div><div class="al"><b>Sample packet captures</b><small>Phone app (works), laptop browser and older client (fail). Click to open.</small></div></div>':""}
 function restartAll(){
  if(busy||(S.job&&S.job.running))return;
  if(!confirm("Start over? This puts the whole lab back to healthy, clears your points and removes you from the leaderboard. This cannot be undone."))return;

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generates the sample captures shown on the S3 (PQC) ticket.
+"""Generates the sample captures shown on the S5 (PQC) ticket.
 
 It runs real TLS handshakes with OpenSSL 3.5 against a server that only accepts the hybrid group
 X25519MLKEM768 (the same policy the broken BIG-IP cipher rules give), records the exact bytes through a
 small proxy, and writes them as .pcap files with the lab addresses (client 10.1.10.9, login VIP
-10.1.10.111). It also decodes the handshakes into s3.json, which the Service Desk page shows in its capture
+10.1.10.111). It also decodes the handshakes into s5.json, which the Service Desk page shows in its capture
 viewer. The pcap files open in Wireshark or tshark.
 
   OPENSSL=/opt/ossl35/bin/openssl python3 make_captures.py        (needs: pip install scapy)
@@ -32,13 +32,13 @@ BASE_TIME = 1764900000.0
 FILTER = "host 10.1.10.111 and tcp port 443"
 
 CAPTURES = [
-    dict(id="working", file="s3-working.pcap", label="Phone app: works", sport=51342,
+    dict(id="working", file="s5-working.pcap", label="Phone app: works", sport=51342,
          who="Customer's phone app, to the DC1 login VIP",
          client_args=["-tls1_3", "-groups", "X25519MLKEM768"]),
-    dict(id="browser", file="s3-failing-browser.pcap", label="Laptop browser: fails", sport=51377,
+    dict(id="browser", file="s5-failing-browser.pcap", label="Laptop browser: fails", sport=51377,
          who="Customer's laptop (older browser, TLS 1.3), to the DC1 login VIP",
          client_args=["-tls1_3", "-groups", "X25519:secp256r1:secp384r1"]),
-    dict(id="legacy", file="s3-failing-legacy.pcap", label="Older client (TLS 1.2): fails", sport=51390,
+    dict(id="legacy", file="s5-failing-legacy.pcap", label="Older client (TLS 1.2): fails", sport=51390,
          who="Customer's older client (TLS 1.2), to the DC1 login VIP",
          client_args=["-tls1_2", "-groups", "X25519:secp256r1:secp384r1"]),
 ]
@@ -310,7 +310,7 @@ def main():
             data["captures"].append(dict(id=cap["id"], label=cap["label"], who=cap["who"], file=cap["file"],
                                          client=CLIENT_IP, server=SERVER_IP, works=ok, frames=frames))
             print("%-8s works=%s frames=%d" % (cap["id"], ok, len(frames)))
-    (out / "s3.json").write_text(json.dumps(data, indent=1))
+    (out / "s5.json").write_text(json.dumps(data, indent=1))
 
 
 if __name__ == "__main__":

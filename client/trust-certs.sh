@@ -1,20 +1,20 @@
 #!/bin/bash
 # Makes the client trust the self-signed certificates of the login and transfer VIPs of both data centres, and the
 # Service Desk page's own certificate, so browsers and curl stop showing certificate warnings. The certificates are read straight from the VIPs, with the lab OpenSSL
-# (it offers post-quantum, so this works even while S3 is broken). Trust is added to:
+# (it offers post-quantum, so this works even while S5 is broken). Trust is added to:
 #   the system store (curl, python, openssl with /etc/ssl/certs), Chrome (per-user NSS db), Firefox (policies.json).
 # Run as root on the client; rerun if a BIG-IP certificate is replaced.   sudo ./client/trust-certs.sh
 set -uo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
 # sudo drops $OPENSSL, so read the lab OpenSSL (3.5, has post-quantum) from the profile that setup-client.sh writes.
-# The system OpenSSL on Ubuntu 20.04 cannot offer PQC, and the DC1 login VIP refuses it while S3 is broken.
+# The system OpenSSL on Ubuntu 20.04 cannot offer PQC, and the DC1 login VIP refuses it while S5 is broken.
 if [ -z "${OPENSSL:-}" ] && [ -f /etc/profile.d/resilience-lab.sh ]; then
     OPENSSL="$(. /etc/profile.d/resilience-lab.sh >/dev/null 2>&1; echo "${OPENSSL:-}")"
 fi
 OPENSSL="${OPENSSL:-$(ls /opt/openssl*/bin/openssl /usr/local/openssl*/bin/openssl 2>/dev/null | head -1)}"
 OPENSSL="${OPENSSL:-openssl}"
 "$OPENSSL" list -kem-algorithms 2>/dev/null | grep -qi mlkem || \
-    echo "NOTE: $OPENSSL has no post-quantum support; the DC1 login VIP may refuse it while S3 is broken. Set OPENSSL=<lab openssl>."
+    echo "NOTE: $OPENSSL has no post-quantum support; the DC1 login VIP may refuse it while S5 is broken. Set OPENSSL=<lab openssl>."
 # name:ip:host  (the transfer HTTPS virtual servers come from bigip/transfer-https.sh; skipped if not there yet)
 TARGETS="${TARGETS:-login-dc1:10.1.10.111:login.f9f.com login-dc2:10.1.10.121:login.f9f.com transfer-dc1:10.1.10.112:transfer.f9f.com transfer-dc2:10.1.10.122:transfer.f9f.com}"
 FF_DIR="${FF_DIR:-/opt/firefox}"

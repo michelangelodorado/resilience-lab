@@ -51,16 +51,16 @@ has "s2 check passes, no hints"      "Points: 100"                  $G check
 has "score table total"              "Total: 170 points"            $G score
 has "duplicate name refused (other player)" "already taken"     env GAME_STATE="$WORK/other.json" python3 "$ROOT/game/game.py" name Tester
 has "scoreboard rejects a missing token" "bad token"            curl -s -X POST -d '{}' http://127.0.0.1:18900/score
-has "start 4 shows the alert"        "ALERT): The login page for my bank"     $G start 4
+has "start 3 shows the alert"        "ALERT): The login page for my bank"     $G start 3
 has "status shows the DNS answer"    "DNS answer for login.f9f.com" $G status
 has "skip scores zero"               "skipped \(0 points\)"         $G skip
 has "unavailable scenario refused"   "not available yet"            $G start 9
 has "leaderboard has the player"     "\"name\": \"Tester\".*\"total\": 170" curl -s http://127.0.0.1:18900/leaderboard.json
 has "leaderboard page renders"       "events.json"        curl -s http://127.0.0.1:18900/
 has "feed: Tester fixed S1"          "Tester fixed S1 Login \(\+70\)"  curl -s http://127.0.0.1:18900/events.json
-has "feed: Tester started S4"        "Tester started S4 Wide IP"    curl -s http://127.0.0.1:18900/events.json
-has "feed: Tester skipped S4"        "Tester skipped S4 Wide IP"    curl -s http://127.0.0.1:18900/events.json
-has "per-scenario: S1 passed, S4 skipped" "\"1\": \{\"status\": \"passed\", \"points\": 70\}.*\"4\": \{\"status\": \"skipped\"" curl -s http://127.0.0.1:18900/leaderboard.json
+has "feed: Tester started S3"        "Tester started S3 Wide IP"    curl -s http://127.0.0.1:18900/events.json
+has "feed: Tester skipped S3"        "Tester skipped S3 Wide IP"    curl -s http://127.0.0.1:18900/events.json
+has "per-scenario: S1 passed, S3 skipped" "\"1\": \{\"status\": \"passed\", \"points\": 70\}.*\"3\": \{\"status\": \"skipped\"" curl -s http://127.0.0.1:18900/leaderboard.json
 
 # the reset scripts must fail loudly when the BIG-IP does not do what they asked
 for n in 1 2 3 4 5; do

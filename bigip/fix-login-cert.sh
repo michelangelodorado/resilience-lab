@@ -1,7 +1,7 @@
 #!/bin/bash
 # Chrome ignores the common name: a certificate without a Subject Alternative Name is always "Not secure".
 # If the login certificate on this LTM has no SAN for login.f9f.com, this creates a new one (same key) with the SAN and
-# points the S3 client-ssl profile (bank_clientssl) at it. The PQC cipher group, the VIP and the pool are not touched.
+# points the S5 client-ssl profile (bank_clientssl) at it. The PQC cipher group, the VIP and the pool are not touched.
 # Run as root in the BIG-IP shell (bash) on each LTM:   ./fix-login-cert.sh
 # Safe to run again (it does nothing if the certificate already has the SAN). Then, on the client: sudo ./client/trust-certs.sh
 set -euo pipefail

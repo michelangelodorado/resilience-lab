@@ -28,7 +28,7 @@ import game as g  # noqa: E402
 PAGE = (Path(__file__).resolve().parent / "web" / "index.html")
 ARCH = (Path(__file__).resolve().parent / "web" / "architecture.svg")
 CAPS = Path(__file__).resolve().parent / "captures"
-CAP_FILES = ("s3.json", "s3-working.pcap", "s3-failing-browser.pcap", "s3-failing-legacy.pcap")
+CAP_FILES = ("s5.json", "s5-working.pcap", "s5-failing-browser.pcap", "s5-failing-legacy.pcap")
 lock = threading.Lock()          # one game command at a time
 job = {"running": False, "output": "", "passed": None, "scenario": None}
 

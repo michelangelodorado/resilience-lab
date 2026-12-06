@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 APP = "127.0.0.1"
 REST_PORT, LOGIN_VIP, TRANSFER_VIP, DNS_PORT = 18444, 18443, 18080, 15353
-TLS_VIP = 18445  # S3: TLS listener whose key exchange follows the cipher rule
+TLS_VIP = 18445  # S5: TLS listener whose key exchange follows the cipher rule
 MON_TIMEOUT = float(os.environ.get("MOCK_MON_TIMEOUT", "3"))
 
 pools = {

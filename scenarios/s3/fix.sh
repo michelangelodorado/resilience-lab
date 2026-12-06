@@ -1,5 +1,5 @@
 #!/bin/bash
-# S3 reference fix (facilitator only): TLS 1.3 rule keeps ML-KEM first with classical groups after it; TLS 1.2 rule offers classical groups only.
+# S3 reference fix (facilitator only): put the DC2 pool back in the wide IP, after DC1.
 . "$(dirname "$0")/../lib.sh"
-rest_patch "$DC1_LTM" ltm/cipher/rule/~Common~bank_pqc_tls13_rule '{"dhGroups":"X25519MLKEM768:X25519:P256:P384"}' || exit 1
-rest_patch "$DC1_LTM" ltm/cipher/rule/~Common~bank_pqc_tls12_rule '{"dhGroups":"X25519:P256:P384"}'
+rest_patch "$DC1_DNS" "gtm/wideip/a/~Common~$WIDEIP_NAME" \
+    '{"pools":[{"name":"dc1_login_gpool","partition":"Common","order":0},{"name":"dc2_login_gpool","partition":"Common","order":1}]}'

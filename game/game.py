@@ -73,8 +73,8 @@ SCENARIOS = {
             "brings it in when no primary member is up.",
         ],
     },
-    3: {
-        "dir": "s3",
+    5: {
+        "dir": "s5",
         "title": "Login works on my phone app but not on my laptop",
         "customer": 'Since the security upgrade this week my phone app logs in fine, but on my laptop browser and my old tablet I only get a connection error.',
         "analysis": "Information Security recently made the bank's login safe against quantum computers by implementing PQC in BIG-IP LTM. The mobile app still works after the change, but some browsers fail. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com. Chrome on this machine is current and will still work, so use the Old Browser (no PQC) and Old Client (TLS 1.2) icons on the desktop (both are Firefox) to see what the affected customers see. The network team attached sample packet captures from the login VIP (see Attachments): one from the working phone app, two from clients that fail. They flagged the fields they would look at.",
@@ -90,8 +90,8 @@ SCENARIOS = {
         "static": True,
         "intro": "Connecting as the mobile app, a current browser, an older browser and an older client.",
     },
-    4: {
-        "dir": "s4",
+    3: {
+        "dir": "s3",
         "title": "I cannot reach online banking at all, is the bank closed?",
         "customer": 'The login page for my bank will not load. It has not loaded all morning.',
         "analysis": 'DC1 login is healthy right now, but when it fails, customers who use login.f9f.com are still sent to it, or get no answer at all, even though DC2 is healthy and has been waiting by the phone. Verify fix and resolve will fail DC1 to test your fix. Make sure customers are sent to the healthy site automatically. The DNS servers are 10.1.10.4 and 10.1.10.5. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
@@ -104,8 +104,8 @@ SCENARIOS = {
         ],
         "dns": True,
     },
-    5: {
-        "dir": "s5",
+    4: {
+        "dir": "s4",
         "title": "The bank was down for ages before it came back",
         "customer": 'Your online banking login page was down for over an hour yesterday, and it kept failing even after your status page said you had switched to the other healthy site.',
         "analysis": 'We checked the BIG-IP DNS configuration: both data centres are in the login wide IP, so DNS should fail over to DC2 automatically, and it does switch. But customers keep being sent to the failed data centre for a very long time. Management says that should not last more than about 30 seconds after DNS has switched. Find out why and fix it. The DNS servers are 10.1.10.4 and 10.1.10.5. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
@@ -120,6 +120,7 @@ SCENARIOS = {
     },
 }
 
+SCENARIOS = dict(sorted(SCENARIOS.items()))
 for _sc in SCENARIOS.values():
     _sc["alert"] = _sc["customer"] + " " + _sc["analysis"]
 COMING_SOON = {}

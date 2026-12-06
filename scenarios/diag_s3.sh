@@ -1,7 +1,7 @@
 #!/bin/bash
-# Diagnose S4/S5 timing on a real pair: put the lab in the S4 "fixed" state, take DC1 login down and
+# Diagnose S3/S4 timing on a real pair: put the lab in the S3 "fixed" state, take DC1 login down and
 # record, every 2 seconds, what DNS answers and what GTM and the DC1 LTM report. Takes about 4 minutes.
-#   export BIGIP_PASS=...; ./scenarios/diag_s4.sh | tee /tmp/diag-s4.txt
+#   export BIGIP_PASS=...; ./scenarios/diag_s3.sh | tee /tmp/diag-s3.txt
 . "$(dirname "$0")/lib.sh"
 : "${DC1_LTM_REST:=$DC1_LTM}"
 echo "# lib.sh has the wait step: $(grep -c wait_dns_serving_dc1 "$SCEN_DIR/lib.sh") (0 = old copy, run sudo ./client/update-client.sh or run from the clone)"
@@ -36,8 +36,8 @@ except Exception as e:
     state "$DC1_LTM" "ltm/virtual/~Common~${LOGIN_VS:-vs_onlinebanking_login}/stats" dc1vs
     echo
 }
-echo "# reset and S4 break/fix"
-bash "$SCEN_DIR/s4/reset.sh"; bash "$SCEN_DIR/s4/break.sh"; bash "$SCEN_DIR/s4/fix.sh"
+echo "# reset and S3 break/fix"
+bash "$SCEN_DIR/s3/reset.sh"; bash "$SCEN_DIR/s3/break.sh"; bash "$SCEN_DIR/s3/fix.sh"
 chaos dc1-login ok
 echo "# phase 1: DC1 healthy again, waiting for DNS to come back to $DC1_LOGIN_IP (max 150 s)"
 t0=$(date +%s)
@@ -47,5 +47,5 @@ chaos dc1-login down
 t1=$(date +%s)
 while [ $(( $(date +%s) - t1 )) -lt 120 ]; do snap $(( $(date +%s) - t1 )); sleep 2; done
 chaos dc1-login ok
-bash "$SCEN_DIR/s4/reset.sh"
+bash "$SCEN_DIR/s3/reset.sh"
 echo "# done"

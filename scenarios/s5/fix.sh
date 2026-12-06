@@ -1,6 +1,5 @@
 #!/bin/bash
-# S5 reference fix (facilitator only): short TTL on the login GSLB pools.
+# S5 reference fix (facilitator only): TLS 1.3 rule keeps ML-KEM first with classical groups after it; TLS 1.2 rule offers classical groups only.
 . "$(dirname "$0")/../lib.sh"
-for pool in dc1_login_gpool dc2_login_gpool; do
-    rest_patch "$DC1_DNS" "gtm/pool/a/~Common~$pool" "{\"ttl\":$GSLB_TTL}"
-done
+rest_patch "$DC1_LTM" ltm/cipher/rule/~Common~bank_pqc_tls13_rule '{"dhGroups":"X25519MLKEM768:X25519:P256:P384"}' || exit 1
+rest_patch "$DC1_LTM" ltm/cipher/rule/~Common~bank_pqc_tls12_rule '{"dhGroups":"X25519:P256:P384"}'

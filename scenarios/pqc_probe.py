@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S3 probe: three kinds of TLS client against the login VIP.
+"""S5 probe: three kinds of TLS client against the login VIP.
 
   pqc        openssl s_client offering only X25519MLKEM768 (needs OpenSSL >= 3.5): the mobile app
   browser    openssl s_client sending key shares for X25519MLKEM768 and X25519 (like Chrome): a current browser

@@ -3,7 +3,7 @@
 # It changes the EXISTING transfer virtual server in place (the name stays, for example vs_onlinebanking_transfer):
 # destination :80 -> :443 and a client-ssl profile added. Its pool is not touched, so scenario 2 works as before.
 # The client-ssl profile (bank_transfer_clientssl, default ciphers, certificate for transfer.f9f.com) is separate from
-# the S3 PQC profile, so S3 is not affected.
+# the S5 PQC profile, so S5 is not affected.
 #
 # Run as root in the BIG-IP shell (bash, not tmsh), in this order:
 #   ./transfer-https.sh dc1      on dc1-ltm

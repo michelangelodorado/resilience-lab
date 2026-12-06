@@ -14,7 +14,7 @@ export DC1_LOGIN_URL=http://127.0.0.1:18443/login
 export DC1_TRANSFER_URL=http://127.0.0.1:18080/transfer
 export MOCK_MON_TIMEOUT=3
 export SETTLE=4 EVENT_AT=3 DURATION=20 CLEAN_AFTER=10
-# GSLB scenarios (S4, S5): the mock DNS server, a short TTL so the S5 check fits a short run
+# GSLB scenarios (S3, S4): the mock DNS server, a short TTL so the S4 check fits a short run
 export DC1_DNS=127.0.0.1:18444 DNS_SERVER=127.0.0.1 DNS_PORT=15353 DC1_LOGIN_IP=10.1.1.111 DC2_LOGIN_IP=10.1.1.121
 export GSLB_TTL=5
 
@@ -37,7 +37,7 @@ expect() {  # expect <label> <want-exit> <command...>
     fi
 }
 
-# S4 and S5 use their own timings: S4 has no resolver cache, S5 needs TTL plus detection
+# S3 and S4 use their own timings: S3 has no resolver cache, S4 needs TTL plus detection
 run_scenario() {
     local s="$1"
     echo "=== $s ==="
@@ -59,12 +59,12 @@ for s in s1 s2; do
     expect "$s reset again"         0 "$ROOT/scenarios/$s/reset.sh"
 done
 
-# S3: needs a TLS 1.3 probe; the real run uses OpenSSL 3.5+, the test uses a stand-in client
+# S5: needs a TLS 1.3 probe; the real run uses OpenSSL 3.5+, the test uses a stand-in client
 export DC1_LOGIN_HOST=127.0.0.1 DC1_LOGIN_PORT=18445 ROUNDS=3 OPENSSL="$ROOT/tests/fake_openssl.py"
-run_scenario s3
+run_scenario s5
 
-DURATION=16 CLEAN_AFTER=10 run_scenario s4
-DURATION=24 CLEAN_AFTER=14 run_scenario s5
+DURATION=16 CLEAN_AFTER=10 run_scenario s3
+DURATION=24 CLEAN_AFTER=14 run_scenario s4
 
 echo
 if [ "$fails" -eq 0 ]; then echo "ALL TESTS PASSED"; else echo "$fails TEST(S) FAILED"; fi

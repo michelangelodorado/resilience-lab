@@ -111,8 +111,8 @@ except Exception:
     print('')
 ")"
     if [ -z "$ver" ]; then fail "$1: no version from REST (HTTP $CODE)"; continue; fi
-    if verok "$ver" "$MIN_VERSION"; then pass "$1: BIG-IP $ver"; else warn "$1: BIG-IP $ver is older than $MIN_VERSION" "Post-quantum (scenario 3) needs $MIN_VERSION or later."; fi
-    case "$1" in *-ltm) verok "$ver" "21.0.0" || warn "$1: BIG-IP $ver has bug 2064505 (fixed in 21.0.0)" "With the hybrid group first, TLS 1.2 clients fail with wrong curve, so scenario 3 cannot be fully healthy here. Use BIG-IP 21.0 or later for the LTMs.";; esac
+    if verok "$ver" "$MIN_VERSION"; then pass "$1: BIG-IP $ver"; else warn "$1: BIG-IP $ver is older than $MIN_VERSION" "Post-quantum (scenario 5) needs $MIN_VERSION or later."; fi
+    case "$1" in *-ltm) verok "$ver" "21.0.0" || warn "$1: BIG-IP $ver has bug 2064505 (fixed in 21.0.0)" "With the hybrid group first, TLS 1.2 clients fail with wrong curve, so scenario 5 cannot be fully healthy here. Use BIG-IP 21.0 or later for the LTMs.";; esac
 done
 
 # ---------------------------------------------------------------- 4. LTM config
@@ -147,8 +147,8 @@ for v in (j or {}).get('items', []):
         rest_get "$H" "ltm/cipher/rule/~Common~$rule"
         if [ "$CODE" = "200" ]; then
             dh="$(py "print(j.get('dhGroups', 'MISSING'))")"
-            if [ "$dh" = "MISSING" ]; then fail "dc$n-ltm: cipher rule $rule has no dhGroups property" "The S3 scripts patch dhGroups. Property names seen: $(py "print(','.join(sorted(j)))")"; else pass "dc$n-ltm: cipher rule $rule dhGroups = $dh"; fi
-        else warn "dc$n-ltm: cipher rule $rule not found (HTTP $CODE)" "Needed for scenario 3. Re-apply the BIG-IP config (see the setup guide)."; fi
+            if [ "$dh" = "MISSING" ]; then fail "dc$n-ltm: cipher rule $rule has no dhGroups property" "The S5 scripts patch dhGroups. Property names seen: $(py "print(','.join(sorted(j)))")"; else pass "dc$n-ltm: cipher rule $rule dhGroups = $dh"; fi
+        else warn "dc$n-ltm: cipher rule $rule not found (HTTP $CODE)" "Needed for scenario 5. Re-apply the BIG-IP config (see the setup guide)."; fi
     done
     rest_get "$H" "ltm/cipher/group/~Common~bank_pqc_group"
     if [ "$CODE" = "200" ]; then
@@ -221,7 +221,7 @@ for pair in "$DNS_SERVER dc1-dns" "$DNS2_SERVER dc2-dns"; do
     done
 done
 
-head_ "8. TLS clients (scenario 3 probe on the healthy environment)"
+head_ "8. TLS clients (scenario 5 probe on the healthy environment)"
 if [ -x "$OPENSSL" ] && "$OPENSSL" list -kem-algorithms 2>/dev/null | grep -qi mlkem; then
     out="$(OPENSSL="$OPENSSL" ROUNDS=2 python3 "$ROOT/scenarios/pqc_probe.py" --host "${DC1_LOGIN_HOST:-10.1.10.111}" --port "${DC1_LOGIN_PORT:-443}" 2>>"$LOG")"; rc=$?
     log "pqc probe: $out"
@@ -232,7 +232,7 @@ fi
 
 head_ "9. Game, browser and leaderboard"
 if command -v google-chrome >/dev/null 2>&1 || command -v chromium-browser >/dev/null 2>&1 || command -v firefox >/dev/null 2>&1; then
-    pass "a web browser is installed (participants test scenario 3 in the browser)"
+    pass "a web browser is installed (participants test scenario 5 in the browser)"
 else warn "no web browser found on the client" "Install a current Chrome (131 or later) so participants can see post-quantum key exchange in DevTools."; fi
 if command -v game >/dev/null 2>&1 && game list >/dev/null 2>&1; then pass "game CLI works"; else warn "game CLI not available or failed" "Run client/setup-client.sh."; fi
 if [ -n "$GAME_SCORE_URL" ]; then

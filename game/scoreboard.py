@@ -48,7 +48,7 @@ lock = threading.Lock()
 scores = json.loads(STORE.read_text()) if STORE.exists() else {}   # "name|scenario" -> record
 EVENTS_STORE = STORE.with_name(STORE.name + ".events")
 events = json.loads(EVENTS_STORE.read_text()) if EVENTS_STORE.exists() else []   # oldest first
-SHORT = {1: "Login", 2: "Transfer", 3: "PQC", 4: "Wide IP", 5: "TTL"}
+SHORT = {1: "Login", 2: "Transfer", 3: "Wide IP", 4: "TTL", 5: "PQC"}
 N_SCEN = 5
 claimed = {}                                                       # name -> player_id (from /check-name)
 for _rec in scores.values():

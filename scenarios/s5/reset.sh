@@ -1,11 +1,9 @@
 #!/bin/bash
-# S5 reset: known-good TTL and every backend member healthy. Exits non-zero, with a message, if a change
-# was refused or did not take effect.
+# S5 reset: known-good cipher rules. Exits non-zero, with a message, if a change was refused or did not take effect.
 . "$(dirname "$0")/../lib.sh"
 rc=0
-"$(dirname "$0")/fix.sh" || { echo "S5 reset: could not change the pool TTLs" >&2; rc=1; }
-for pool in dc1_login_gpool dc2_login_gpool; do
-    verify_json "$DC1_DNS" "gtm/pool/a/~Common~$pool" 'd.get("ttl")' "$GSLB_TTL" || rc=1
-done
-chaos_reset || { echo "S5 reset: could not reset the backend members" >&2; rc=1; }
+rest_patch "$DC1_LTM" ltm/cipher/rule/~Common~bank_pqc_tls13_rule '{"dhGroups":"X25519MLKEM768:X25519:P256:P384"}' || { echo "S5 reset: could not change the TLS 1.3 cipher rule" >&2; rc=1; }
+rest_patch "$DC1_LTM" ltm/cipher/rule/~Common~bank_pqc_tls12_rule '{"dhGroups":"X25519:P256:P384"}' || { echo "S5 reset: could not change the TLS 1.2 cipher rule" >&2; rc=1; }
+verify_json "$DC1_LTM" ltm/cipher/rule/~Common~bank_pqc_tls13_rule 'd.get("dhGroups")' "X25519MLKEM768:X25519:P256:P384" || rc=1
+verify_json "$DC1_LTM" ltm/cipher/rule/~Common~bank_pqc_tls12_rule 'd.get("dhGroups")' "X25519:P256:P384" || rc=1
 exit $rc

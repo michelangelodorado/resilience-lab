@@ -19,7 +19,7 @@ SCEN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${DC1_LOGIN_IP:=10.1.10.111}"   # the DC1 login VIP, what DNS answers when DC1 is healthy
 : "${DC2_LOGIN_IP:=10.1.10.121}"   # the DC2 login VIP, the answer expected after failover
 : "${GSLB_TTL:=30}"               # known-good pool TTL (seconds)
-: "${BROKEN_TTL:=3600}"           # the too-long TTL used by scenario 5
+: "${BROKEN_TTL:=3600}"           # the too-long TTL used by scenario 4
 : "${TX_VALUE:=120}"              # fake value of one transaction, for the revenue-lost counter
 
 # chaos <target> <ok|hung|down>   e.g. chaos dc1-login-b hung

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs Firefox and two desktop launchers that behave like OLD clients, for the S3 (post-quantum) scenario:
+# Installs Firefox and two desktop launchers that behave like OLD clients, for the S5 (post-quantum) scenario:
 #   "Old Browser (no PQC)"  Firefox with post-quantum key exchange off: TLS 1.3, classical groups only
 #   "Old Client (TLS 1.2)"  the same, capped at TLS 1.2
 # Both use their own throw-away profile (~/.old-browser-*), so the normal browser is untouched.

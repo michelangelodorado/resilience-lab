@@ -57,7 +57,7 @@ echo "$out" | grep -i "group" || true
 echo "$out" | grep -qi "X25519MLKEM768" || { echo "Self-test failed: no ML-KEM group negotiated."; echo "$out"; exit 1; }
 echo "Self-test passed."
 
-echo "== Google Chrome (131 or later, needed for the post-quantum browser test in S3)"
+echo "== Google Chrome (131 or later, needed for the post-quantum browser test in S5)"
 chrome_major() { google-chrome --version 2>/dev/null | sed -n 's/.* \([0-9]\+\)\..*/\1/p'; }
 if [ "$(chrome_major || true)" -ge 131 ] 2>/dev/null; then
     echo "Chrome $(google-chrome --version) already installed"
@@ -108,9 +108,9 @@ for h in ${HOMES:-/home/* /etc/skel}; do
     chown --reference="$h" "$h/Desktop" "$h/Desktop/resilience-lab.desktop" 2>/dev/null || true
 done
 
-# Firefox as an "old browser" (no post-quantum key exchange) for the S3 scenario. Skip with SKIP_FIREFOX=1.
+# Firefox as an "old browser" (no post-quantum key exchange) for the S5 scenario. Skip with SKIP_FIREFOX=1.
 if [ -z "${SKIP_FIREFOX:-}" ]; then
-    echo "== Old browser for S3 (Firefox without post-quantum)"
+    echo "== Old browser for S5 (Firefox without post-quantum)"
     "$(cd "$(dirname "$0")" && pwd)/setup-oldbrowser.sh" || echo "WARNING: old browser setup failed; rerun: sudo ./client/setup-oldbrowser.sh"
 fi
 

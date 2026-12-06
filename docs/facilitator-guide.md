@@ -1,7 +1,7 @@
 # Facilitator guide: Resilience Lab (v1.0, verified on BIG-IP 21.1.0.4)
 
 For the F5 / NTT facilitators of the 90-minute banking resilience workshop.
-**Status:** `check-lab --full` passes all five scenarios on real BIG-IP 21.1.0.4 devices (each fails while broken and passes after the reference fix). It is the dry run: repeat it on each new environment (about 20 minutes, run it in `tmux`), then play each ticket by hand once with a stopwatch. S3 needs BIG-IP 21.0 or later (F5 bug 2064505 on 17.5.1.x). Items marked [VERIFY] are the ones most likely to differ.
+**Status:** `check-lab --full` passes all five scenarios on real BIG-IP 21.1.0.4 devices (each fails while broken and passes after the reference fix). It is the dry run: repeat it on each new environment (about 20 minutes, run it in `tmux`), then play each ticket by hand once with a stopwatch. S5 needs BIG-IP 21.0 or later (F5 bug 2064505 on 17.5.1.x). Items marked [VERIFY] are the ones most likely to differ.
 
 ## 1. Before the day
 
@@ -32,7 +32,7 @@ Scoring in one line for the room: 100 points per scenario, minus 10 / 20 / 30 fo
 
 ## 3. Scenario notes
 
-The tickets are written in the customer's voice, so participants see symptoms, not product terms. The headings below are the facilitator's names for them; the ticket titles are: S1 "Login fails or hangs every third time I try", S2 "I cannot send money, every transfer fails", S3 "Login works on my phone app but not on my laptop", S4 "I cannot reach online banking at all, is the bank closed?", S5 "The bank was down for ages before it came back".
+The tickets are written in the customer's voice, so participants see symptoms, not product terms. The headings below are the facilitator's names for them; the ticket titles are: S1 "Login fails or hangs every third time I try", S2 "I cannot send money, every transfer fails", S3 "I cannot reach online banking at all, is the bank closed?", S4 "The bank was down for ages before it came back", S5 "Login works on my phone app but not on my laptop" (the post-quantum ticket, last on purpose: it is the hardest).
 
 Each entry gives the story to tell, the expected fix, other fixes that also pass, and common mistakes.
 
@@ -55,21 +55,7 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 - **Common mistakes:** changing priority groups or activation first; checking only the green health status and not the enabled or disabled state.
 - **Debrief hook:** warm standby capacity and what "available" means; how it maps to DR design.
 
-### S3: PQC rollout breaks some clients
-- **Story:** "Security enabled quantum-safe TLS on login. The mobile app is happy, but browsers and older clients can no longer log in."
-- **What is broken:** both cipher rules in `bank_pqc_group` offer only `X25519MLKEM768`: the TLS 1.3 rule `bank_pqc_tls13_rule` (classical TLS 1.3 clients cannot connect) and the TLS 1.2 rule `bank_pqc_tls12_rule` (a hybrid group cannot be used with TLS 1.2, so TLS 1.2 clients fail with `wrong curve`).
-- **Expected fix (two edits):**
-  - tmsh: `modify ltm cipher rule bank_pqc_tls13_rule dh-groups X25519MLKEM768:X25519:P256:P384` (ML-KEM stays first: the BIG-IP picks by its own group order, so a classical group first would give browsers X25519)
-  - tmsh: `modify ltm cipher rule bank_pqc_tls12_rule dh-groups X25519:P256:P384`
-- **Do not edit the group's membership while testing:** changing which rules a cipher group contains, in place, proved unreliable on BIG-IP 17.5.1.3 (a group got stuck serving a stale cipher list and only a brand-new group recovered it). The scenario only edits the rules' `dh-groups`, which applies live. If a participant removes or re-adds a rule in the group and the check misbehaves, create a fresh group with both rules and point the client SSL profile at it.
-- **Check:** four client types, all must connect: the mobile app (ML-KEM only, must negotiate `X25519MLKEM768`), a current browser (offers ML-KEM and X25519, must also negotiate `X25519MLKEM768`), an older browser (TLS 1.3, classical) and an older client (TLS 1.2). Removing PQC fixes the old clients but fails the check, which is the point.
-- **How participants test:** in the browser on the client VM, not with `curl`. The stock `curl` there cannot do post-quantum key exchange, so it would show a working login over classical TLS and mislead. They open the login page (`https://login.f9f.com/`) in a current Chrome (131 or later) and read the key exchange in DevTools, Security tab, Connection (it should say X25519MLKEM768). The ticket's Check does the full proof with OpenSSL 3.5.
-- **Sample packet captures (Attachments, on the S3 ticket):** three captures of the DC1 login VIP, opened in a Wireshark-style viewer in the page, each also downloadable as a `.pcap`. *Phone app (works):* the Client Hello offers only `X25519MLKEM768` and the Server Hello selects it. *Laptop browser (fails):* the Client Hello offers only classical groups (`x25519`, `secp256r1`, `secp384r1`) and the server answers with a fatal `Handshake Failure` alert. *Older client, TLS 1.2 (fails):* same, over TLS 1.2. The highlighted fields (supported groups, key share, alert) point at where to look: the server only accepts the hybrid group, so a client that does not offer it is turned away. Participants can also capture their own: `sudo tcpdump -ni ens6 -s0 -w /tmp/login.pcap host 10.1.10.111 and tcp port 443`, then Wireshark or `tshark -r`. The captures are real handshakes (OpenSSL 3.5 against a server with the same group policy, recorded with the lab addresses), regenerated with `game/captures/make_captures.py`. They are free: reading them does not cost points. If you want S3 harder, remove the attachment line from the page.
-- **Old browsers on the client desktop:** `setup-client.sh` also installs Firefox (Mozilla tarball in `/opt/firefox`) with two desktop icons. *Old Browser (no PQC)* has post-quantum key exchange switched off (`security.tls.enable_kyber=false`), so it offers classical groups only; *Old Client (TLS 1.2)* is capped at TLS 1.2. Each opens https://login.f9f.com/ with its own throw-away profile. While S3 is broken both show a connection error (accept the lab's self-signed certificate first if asked); after the fix both load the login page. Chrome, the normal browser, keeps working throughout because it offers post-quantum. Re-run on its own with `sudo ./client/setup-oldbrowser.sh`; skip with `SKIP_FIREFOX=1`. The login certificates are trusted on the client (`client/trust-certs.sh`), so no certificate warning appears (login and transfer, both data centres) and a failure in an old browser is the handshake itself, not the certificate.
-- **Say in the room:** hybrid PQC key exchange only exists in TLS 1.3. TLS 1.2 clients can never use it, so they need a rule of their own. On BIG-IP 17.5.1.x, bug 2064505 (fixed in 21.0.0) makes TLS 1.2 handshakes fail with `wrong curve` whenever a cipher rule lists a hybrid group first, so this scenario's healthy state needs BIG-IP 21.0 or later. On 17.5.1.x the only way to keep TLS 1.2 working is to list `X25519` first, which gives browsers classical key exchange. Measured on 17.5.1.3: Chrome 158 negotiated `X25519`, `s_client` with key shares for both groups too. `DEFAULT` alone fixes old clients but loses PQC (it does not include ML-KEM).
-- **Debrief hook:** PQC migration as a phased rollout; crypto agility; the F5 PQC story for FSI regulators.
-
-### S4: Wide IP has no DC2 pool
+### S3: Wide IP has no DC2 pool
 - **Story:** "DC1 login is down, DC2 is fine, but DNS keeps pointing customers at DC1."
 - **What is broken:** wide IP `login.f9f.com` has only the DC1 pool.
 - **Expected fix:** add `dc2_login_gpool` to the wide IP after `dc1_login_gpool`.
@@ -80,14 +66,28 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 - **Lab detail:** the GTM pools use `fallback-mode none`. With the default (`return-to-dns`) an offline first pool hands the query to BIND instead of moving on to the DC2 pool, which looks like a failed fix (two A records, TTL 0). If you rebuild the DNS devices, keep that setting.
 - **Debrief hook:** GSLB topology and ordering; active/active versus active/standby.
 
-### S5: Failover works but takes minutes
+### S4: Failover works but takes minutes
 - **Story:** "DNS fails over, but customers keep going to the dead data centre."
 - **What is broken:** both login GSLB pools have a 3600 second TTL.
 - **Expected fix:** lower the TTL to 30 seconds or less.
   - tmsh: `modify gtm pool a dc1_login_gpool ttl 30` and the same for `dc2_login_gpool`
 - **Common mistakes:** fixing only the DC1 pool, or setting TTL to 0 (it works but discuss the query load). Changing only the wide IP does not help.
-- **Timing:** about 2.5 to 3 minutes, for the same reason as S4 (the check waits for DNS to return to DC1, then DC1 goes down, then the 30 second TTL has to expire on top of GTM's detection time).
+- **Timing:** about 2.5 to 3 minutes, for the same reason as S3 (the check waits for DNS to return to DC1, then DC1 goes down, then the 30 second TTL has to expire on top of GTM's detection time).
 - **Debrief hook:** TTL is a business decision: failover speed versus DNS load; the resolver is not under the bank's control.
+
+### S5: PQC rollout breaks some clients
+- **Story:** "Security enabled quantum-safe TLS on login. The mobile app is happy, but browsers and older clients can no longer log in."
+- **What is broken:** both cipher rules in `bank_pqc_group` offer only `X25519MLKEM768`: the TLS 1.3 rule `bank_pqc_tls13_rule` (classical TLS 1.3 clients cannot connect) and the TLS 1.2 rule `bank_pqc_tls12_rule` (a hybrid group cannot be used with TLS 1.2, so TLS 1.2 clients fail with `wrong curve`).
+- **Expected fix (two edits):**
+  - tmsh: `modify ltm cipher rule bank_pqc_tls13_rule dh-groups X25519MLKEM768:X25519:P256:P384` (ML-KEM stays first: the BIG-IP picks by its own group order, so a classical group first would give browsers X25519)
+  - tmsh: `modify ltm cipher rule bank_pqc_tls12_rule dh-groups X25519:P256:P384`
+- **Do not edit the group's membership while testing:** changing which rules a cipher group contains, in place, proved unreliable on BIG-IP 17.5.1.3 (a group got stuck serving a stale cipher list and only a brand-new group recovered it). The scenario only edits the rules' `dh-groups`, which applies live. If a participant removes or re-adds a rule in the group and the check misbehaves, create a fresh group with both rules and point the client SSL profile at it.
+- **Check:** four client types, all must connect: the mobile app (ML-KEM only, must negotiate `X25519MLKEM768`), a current browser (offers ML-KEM and X25519, must also negotiate `X25519MLKEM768`), an older browser (TLS 1.3, classical) and an older client (TLS 1.2). Removing PQC fixes the old clients but fails the check, which is the point.
+- **How participants test:** in the browser on the client VM, not with `curl`. The stock `curl` there cannot do post-quantum key exchange, so it would show a working login over classical TLS and mislead. They open the login page (`https://login.f9f.com/`) in a current Chrome (131 or later) and read the key exchange in DevTools, Security tab, Connection (it should say X25519MLKEM768). The ticket's Check does the full proof with OpenSSL 3.5.
+- **Sample packet captures (Attachments, on the S5 ticket):** three captures of the DC1 login VIP, opened in a Wireshark-style viewer in the page, each also downloadable as a `.pcap`. *Phone app (works):* the Client Hello offers only `X25519MLKEM768` and the Server Hello selects it. *Laptop browser (fails):* the Client Hello offers only classical groups (`x25519`, `secp256r1`, `secp384r1`) and the server answers with a fatal `Handshake Failure` alert. *Older client, TLS 1.2 (fails):* same, over TLS 1.2. The highlighted fields (supported groups, key share, alert) point at where to look: the server only accepts the hybrid group, so a client that does not offer it is turned away. Participants can also capture their own: `sudo tcpdump -ni ens6 -s0 -w /tmp/login.pcap host 10.1.10.111 and tcp port 443`, then Wireshark or `tshark -r`. The captures are real handshakes (OpenSSL 3.5 against a server with the same group policy, recorded with the lab addresses), regenerated with `game/captures/make_captures.py`. They are free: reading them does not cost points. If you want S5 harder, remove the attachment line from the page.
+- **Old browsers on the client desktop:** `setup-client.sh` also installs Firefox (Mozilla tarball in `/opt/firefox`) with two desktop icons. *Old Browser (no PQC)* has post-quantum key exchange switched off (`security.tls.enable_kyber=false`), so it offers classical groups only; *Old Client (TLS 1.2)* is capped at TLS 1.2. Each opens https://login.f9f.com/ with its own throw-away profile. While S5 is broken both show a connection error (accept the lab's self-signed certificate first if asked); after the fix both load the login page. Chrome, the normal browser, keeps working throughout because it offers post-quantum. Re-run on its own with `sudo ./client/setup-oldbrowser.sh`; skip with `SKIP_FIREFOX=1`. The login certificates are trusted on the client (`client/trust-certs.sh`), so no certificate warning appears (login and transfer, both data centres) and a failure in an old browser is the handshake itself, not the certificate.
+- **Say in the room:** hybrid PQC key exchange only exists in TLS 1.3. TLS 1.2 clients can never use it, so they need a rule of their own. On BIG-IP 17.5.1.x, bug 2064505 (fixed in 21.0.0) makes TLS 1.2 handshakes fail with `wrong curve` whenever a cipher rule lists a hybrid group first, so this scenario's healthy state needs BIG-IP 21.0 or later. On 17.5.1.x the only way to keep TLS 1.2 working is to list `X25519` first, which gives browsers classical key exchange. Measured on 17.5.1.3: Chrome 158 negotiated `X25519`, `s_client` with key shares for both groups too. `DEFAULT` alone fixes old clients but loses PQC (it does not include ML-KEM).
+- **Debrief hook:** PQC migration as a phased rollout; crypto agility; the F5 PQC story for FSI regulators.
 
 ## 4. Operating the lab on the day
 
@@ -119,21 +119,21 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 |-----------------|-------------|--------------------------------|
 | S1 monitors | Health must mean "the application works" | Advanced monitors, application health design (NTT) |
 | S2 priority groups | Standby capacity only helps if it activates | Pool design, DR sizing |
-| S3 PQC | Crypto change without an outage; TLS 1.3 only; phased rollout | PQC support on BIG-IP, TLS policy and crypto agility reviews |
-| S4 wide IP | Failover between data centres is configuration, not magic | BIG-IP DNS / GSLB design |
-| S5 TTL | Detection plus TTL is your real failover time | DNS performance and TTL policy |
+| S3 wide IP | Failover between data centres is configuration, not magic | BIG-IP DNS / GSLB design |
+| S4 TTL | Detection plus TTL is your real failover time | DNS performance and TTL policy |
+| S5 PQC | Crypto change without an outage; TLS 1.3 only; phased rollout | PQC support on BIG-IP, TLS policy and crypto agility reviews |
 
 Finish with the revenue-lost figures shown by `game check` to make the business point: every minute of slow failover has a cost.
 
 ## 6. Known gaps (as of this draft)
-- Verified on BIG-IP 21.1.0.4 only. Other versions need a `check-lab --full` run first; 17.5.1.x cannot run S3 healthy.
+- Verified on BIG-IP 21.1.0.4 only. Other versions need a `check-lab --full` run first; 17.5.1.x cannot run S5 healthy.
 - Nobody has played the tickets by hand yet: `check-lab` proves the break and the reference fix, not that the hints and wording work for a participant.
 - The designed "red herrings" (an unrelated log warning, a connection limit on another member, and so on) are **not implemented** in the scripts. Add them after the dry run if the scenarios turn out too easy.
 - Timing assumes monitor interval 5 / timeout 16 and a 30 second TTL. If a real BIG-IP behaves differently, retune each `check.sh`.
 - The Ubuntu 20.04 client is past standard support; confirm it is acceptable.
 
 
-### Cipher group notes (S3)
+### Cipher group notes (S5)
 
 If a cipher group is ever recreated, add `bank_pqc_tls12_rule` before `bank_pqc_tls13_rule`: `tmsh create ltm cipher group bank_pqc_group allow add { bank_pqc_tls12_rule bank_pqc_tls13_rule }`. The rule order in the group does not matter (the lab creates it this way). The decisive setting is the order of groups inside the TLS 1.3 rule (hybrid first for browsers) and, on 17.5.1.x only, bug 2064505 for TLS 1.2.
 
@@ -149,5 +149,5 @@ Give participants `user` / `bigip123` (Resource Administrator, tmsh shell) inste
 
 - **What happened card.** When a ticket is resolved, the page shows what was wrong, what fixed it and why it matters (also when a resolved ticket is selected again). Use it as the debrief cue. The wording is in `game/game.py` (`debrief` for each scenario).
 - **Hint confirmation.** Ask a senior engineer asks "This costs N points. Continue?" before it spends points.
-- **Resets verify themselves.** Each `scenarios/sN/reset.sh` reads the setting back from the BIG-IP and exits non-zero with a message (for example `S3 reset: could not change the TLS 1.3 cipher rule`, or `verify: ... is 'X', expected 'Y'`) if a change was refused or did not take effect. Before, a wrong password could still print ok. `prepare-snapshot.sh` and Start over now report these failures.
+- **Resets verify themselves.** Each `scenarios/sN/reset.sh` reads the setting back from the BIG-IP and exits non-zero with a message (for example `S5 reset: could not change the TLS 1.3 cipher rule`, or `verify: ... is 'X', expected 'Y'`) if a change was refused or did not take effect. Before, a wrong password could still print ok. `prepare-snapshot.sh` and Start over now report these failures.
 
