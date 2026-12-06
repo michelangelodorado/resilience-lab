@@ -144,3 +144,10 @@ The tickets that involve signing in (S1 to S5) tell participants to use the test
 ## Participant login for the BIG-IPs
 
 Give participants `user` / `bigip123` (Resource Administrator, tmsh shell) instead of admin. Create it with `./bigip/create-participant-user.sh all` from the client before the snapshot. The game's own checks keep using the admin account.
+
+## What participants see after a fix, and safeguards
+
+- **What happened card.** When a ticket is resolved, the page shows what was wrong, what fixed it and why it matters (also when a resolved ticket is selected again). Use it as the debrief cue. The wording is in `game/game.py` (`debrief` for each scenario).
+- **Hint confirmation.** Ask a senior engineer asks "This costs N points. Continue?" before it spends points.
+- **Resets verify themselves.** Each `scenarios/sN/reset.sh` reads the setting back from the BIG-IP and exits non-zero with a message (for example `S3 reset: could not change the TLS 1.3 cipher rule`, or `verify: ... is 'X', expected 'Y'`) if a change was refused or did not take effect. Before, a wrong password could still print ok. `prepare-snapshot.sh` and Start over now report these failures.
+

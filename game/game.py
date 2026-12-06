@@ -50,6 +50,7 @@ SCENARIOS = {
         "title": "Login fails or hangs every third time I try",
         "customer": 'I try to log in to my online banking account and about one time in three I get an error page instead of my accounts. Press the button again and it works. Is your bank broken, or is it me?',
         "analysis": 'Customer Care sees the same thing across many customers, yet every monitoring light is green. Find out why, and make sure it is fixed for good, without anyone having to step in. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
+        "debrief": {"wrong": "The pool health check only tested that the port was open (TCP). One member's application was hung but its port stayed open, so it stayed green and took one request in three.", "fix": 'An HTTP monitor on /health that expects a 200 took the hung member out of rotation.', "why": 'A health check must test the application, not the port. Green lights that do not mean the service works hide real outages.'},
         "hints": [
             "The pool says every member is up, but customers are failing. Somebody is lying, and it is not the customers. What exactly is the pool checking?",
             "Look at the monitor assigned to the DC1 login pool, then curl each member's /health URL "
@@ -63,6 +64,7 @@ SCENARIOS = {
         "title": "I cannot send money, every transfer fails",
         "customer": 'I have tried to pay my landlord three times and every transfer ends in an error.',
         "analysis": 'Operations confirms transfers are failing completely. Two of the three transfer servers are down, but the third is healthy, well rested and completely ignored. Make sure customers are served by it automatically. To try a transfer yourself, sign in at https://login.f9f.com with the test account (user alex.tan, password demo-password), then use Transfer money.',
+        "debrief": {"wrong": 'The standby member was disabled, so when the two primary members failed there was nothing left to serve transfers.', "fix": 'Enabling the standby member let priority group activation bring it in automatically.', "why": 'Available means enabled and healthy. Standby capacity that never activates is not capacity: check it as part of DR sizing.'},
         "hints": [
             "The standby member is healthy but never receives traffic. It is basically on a paid holiday. Is it healthy, or is it also allowed to work?",
             "Open the DC1 transfer pool and look at the state of each member, not only its health. "
@@ -76,6 +78,7 @@ SCENARIOS = {
         "title": "Login works on my phone app but not on my laptop",
         "customer": 'Since the security upgrade this week my phone app logs in fine, but on my laptop browser and my old tablet I only get a connection error.',
         "analysis": "Information Security made the bank's login safe against computers that do not exist yet, and the phone app is delighted. Everybody else is locked out. Keep the phone app protected and bring every other customer back. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com. Open it in your browser to see what customers see. The network team attached sample packet captures from the login VIP (see Attachments): one from the phone app, two from clients that fail. They flagged the fields they would look at.",
+        "debrief": {"wrong": 'Both cipher rules offered only the hybrid post-quantum group. TLS 1.2 clients can never use a hybrid group, and older TLS 1.3 clients do not offer it.', "fix": 'ML-KEM stays first in the TLS 1.3 rule with classical groups after it; the TLS 1.2 rule offers classical groups only.', "why": 'A post-quantum rollout must keep older clients working. Hybrid key exchange exists only in TLS 1.3, so plan it in phases, with crypto agility.'},
         "hints": [
             "Look at who cannot connect: older browsers on TLS 1.3 and older clients on TLS 1.2, while the mobile app and "
             "current browsers are fine. Different TLS versions can need different settings.",
@@ -92,6 +95,7 @@ SCENARIOS = {
         "title": "I cannot reach online banking at all, is the bank closed?",
         "customer": 'The login page for my bank will not load. It has not loaded all morning.',
         "analysis": 'The first data centre has a problem, but the second is healthy and has been waiting by the phone. Customers who use login.f9f.com are still sent to the broken one, or get no answer at all. Make sure they are sent to the healthy one automatically. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
+        "debrief": {"wrong": 'The login wide IP held only the DC1 pool, so DNS had nowhere else to send customers when DC1 failed.', "fix": 'Adding the DC2 pool after DC1 gave DNS a healthy answer to fail over to.', "why": 'Failover between data centres is configuration, not magic. Pools and their order decide active/active versus active/standby.'},
         "hints": [
             "DC2 is healthy, but DNS has never heard of it, as far as this name is concerned. What does DNS know about DC2?",
             "On the DNS device, open the wide IP login.f9f.com and look at which pools it contains and in "
@@ -105,6 +109,7 @@ SCENARIOS = {
         "title": "The bank was down for ages before it came back",
         "customer": 'Your login was down for over an hour yesterday, and it still would not load even after your status page said you had switched to the other site.',
         "analysis": 'The switch to the second data centre does happen, but customers keep being sent to the dead one for ages, like a satnav that insists the bridge is still there. Find out why and make the switch fast. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
+        "debrief": {"wrong": 'Both login GSLB pools had a 3600 second TTL, so resolvers kept the old DC1 answer for up to an hour after DNS had switched.', "fix": 'Lowering the TTL to 30 seconds or less made resolvers pick up the new answer quickly.', "why": "Your real failover time is detection time plus TTL. TTL trades failover speed for DNS load, and the resolver is not under the bank's control."},
         "hints": [
             "DNS itself switches to DC2. So why do customers keep going to DC1? Who else remembers the old "
             "answer, and for how long?",

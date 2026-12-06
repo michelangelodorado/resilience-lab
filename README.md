@@ -8,7 +8,7 @@ A hands-on, ~90-minute workshop game for the NTT / F5 banking resilience worksho
 
 These come from the local test setup (mock BIG-IP), so they show what participants see, not a real lab run.
 
-**The game page** is a Service Desk ticket UI (runs on the client, `game web`). Each scenario is an incident ticket (INC-0101 to INC-0105) with priority, business impact, a customer description, an L1 support analysis and an activity log. Hints are work notes from a "senior engineer" (with their point cost), and the buttons are Verify fix and resolve, Ask a senior engineer, Roll back my changes and Put on hold. The network diagram is an attachment, and so are the packet captures on the S3 ticket. **Start over** (under My queue) heals the whole lab and clears the player's points and leaderboard entry.
+**The game page** is a Service Desk ticket UI (runs on the client, `game web`). Each scenario is an incident ticket (INC-0101 to INC-0105) with priority, business impact, a customer description, an L1 support analysis and an activity log. Hints are work notes from a "senior engineer" (with their point cost), and the buttons are Verify fix, Ask a senior engineer, Roll back my changes and Put on hold. The network diagram is an attachment, and so are the packet captures on the S3 ticket. **Start over** (under My queue) heals the whole lab and clears the player's points and leaderboard entry.
 
 ![Ticket in progress](docs/images/game-page.png)
 
@@ -186,7 +186,7 @@ Additional things to verify on a real VE:
 
 Run on the client VM: `python3 game/game.py <command>` (alias it to `game`).
 
-The participant interface is the **web page** (`game web`, opened automatically at login on the client): ticket queue, ticket details (customer description and L1 analysis), work notes (hints) and buttons for Verify fix and resolve, Hint, Reset and Skip. The CLI below does the same and the two share one state file, so they can be mixed. **Start over** in the page (or `game restart`) heals the whole lab and clears the player's points and leaderboard entry.
+The participant interface is the **web page** (`game web`, opened automatically at login on the client): ticket queue, ticket details (customer description and L1 analysis), work notes (hints) and buttons for Verify fix, Hint, Reset and Skip. The CLI below does the same and the two share one state file, so they can be mixed. **Start over** in the page (or `game restart`) heals the whole lab and clears the player's points and leaderboard entry.
 
 | Command | What it does |
 |---------|--------------|

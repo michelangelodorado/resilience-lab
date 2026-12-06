@@ -55,8 +55,11 @@ def snapshot():
         s = state["scenarios"].get(str(n), {})
         pts = s.get("points", 0)
         total += pts
-        scen.append({"n": n, "title": sc["title"], "status": s.get("status", "new"), "points": pts,
-                     "hints": s.get("hints", 0), "attempts": s.get("attempts", 0)})
+        item = {"n": n, "title": sc["title"], "status": s.get("status", "new"), "points": pts,
+                "hints": s.get("hints", 0), "attempts": s.get("attempts", 0)}
+        if s.get("status") == "passed":
+            item["debrief"] = sc["debrief"]
+        scen.append(item)
     out = {"name": state["name"], "needs_name": not state.get("named") and not os.environ.get("GAME_NAME"),
            "total": total, "active": active, "scenarios": scen,
            "leaderboard_url": os.environ.get("GAME_SCORE_URL"),

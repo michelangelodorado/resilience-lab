@@ -128,7 +128,7 @@ The read-only run checks: reachability, the 12 backend members, BIG-IP versions,
 
 **Verified:** `check-lab --full` on BIG-IP 21.1.0.4: S1 to S5 all fail while broken and pass after the reference fix, and the four TLS client types (mobile app, current browser, older TLS 1.3, TLS 1.2) all connect on the healthy config. On 17.5.1.3 the same run passed S1, S2 and S3's mechanics, but S3's healthy state fails there (bug 2064505) and S4 and S5 needed the two fixes described above: the checks wait for DNS to return to DC1, and the GTM pools use `fallback-mode none`. The only remaining warning is the leaderboard, which just needs the scoreboard running.
 
-Also open the game page (`game web`), take one ticket and press Verify fix and resolve, and open a VIP URL in the browser to see the bank page.
+Also open the game page (`game web`), take one ticket and press Verify fix, and open a VIP URL in the browser to see the bank page.
 
 ## 5. Day-of tasks
 - Start the scoreboard and open the board on the room screen.

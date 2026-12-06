@@ -35,6 +35,21 @@ rest_patch() {
         "$BIGIP_SCHEME://$1/mgmt/tm/$2" >/dev/null
 }
 
+# rest_get <host[:port]> <path under /mgmt/tm/>: prints the JSON
+rest_get() {
+    curl -fsSk -u "$BIGIP_USER:$BIGIP_PASS" "$BIGIP_SCHEME://$1/mgmt/tm/$2"
+}
+
+# verify_json <host> <path> <python expression on the parsed JSON "d"> <expected text>
+# Reads the setting back from the BIG-IP and fails (non-zero, message on stderr) if it is not what a reset
+# should have left. A refused or ignored patch therefore cannot pass for a healthy lab.
+verify_json() {
+    local host="$1" path="$2" expr="$3" want="$4" json got
+    json="$(rest_get "$host" "$path")" || { echo "verify: cannot read $path on $host" >&2; return 1; }
+    got="$(printf '%s' "$json" | python3 -c "import sys,json;d=json.load(sys.stdin);print($expr)" 2>/dev/null)"
+    [ "$got" = "$want" ] || { echo "verify: $path on $host is '$got', expected '$want'" >&2; return 1; }
+}
+
 harness() { python3 "$SCEN_DIR/harness.py" "$@"; }
 
 # wait_dns_serving_dc1: bring DC1 login back and wait until DNS really answers with the DC1 VIP again.

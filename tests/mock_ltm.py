@@ -181,6 +181,9 @@ class RestHandler(BaseHTTPRequestHandler):
             return self.reply(404, {"message": "not found"})
         if kind == "sslprofile":
             return self.reply(200, {"name": name})
+        if kind == "member":
+            port = int(name.rsplit(":", 1)[1])
+            return self.reply(200, {"name": name, "session": "user-disabled" if port in disabled else "monitor-enabled"})
         if kind == "ltm":
             p = pools[name]
             return self.reply(200, {"name": name, "monitor": p["monitor"], "minActiveMembers": p["minActiveMembers"]})

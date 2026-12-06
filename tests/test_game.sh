@@ -62,6 +62,16 @@ has "feed: Tester started S4"        "Tester started S4 Wide IP"    curl -s http
 has "feed: Tester skipped S4"        "Tester skipped S4 Wide IP"    curl -s http://127.0.0.1:18900/events.json
 has "per-scenario: S1 passed, S4 skipped" "\"1\": \{\"status\": \"passed\", \"points\": 70\}.*\"4\": \{\"status\": \"skipped\"" curl -s http://127.0.0.1:18900/leaderboard.json
 
+# the reset scripts must fail loudly when the BIG-IP does not do what they asked
+for n in 1 2 3 4 5; do
+    out="$(DC1_LTM=127.0.0.1:1 DC1_DNS=127.0.0.1:1 bash scenarios/s$n/reset.sh 2>&1)"; rc=$?
+    if [ "$rc" -ne 0 ] && echo "$out" | grep -q "S$n reset\|verify:"; then echo "PASS  S$n reset fails loudly when the BIG-IP is unreachable"; else echo "FAIL  S$n reset fails loudly (exit $rc)"; echo "$out" | sed 's/^/        /'; fails=$((fails + 1)); fi
+done
+for n in 1 2 3 4 5; do
+    out="$(bash scenarios/s$n/reset.sh 2>&1)"; rc=$?
+    if [ "$rc" -eq 0 ]; then echo "PASS  S$n reset succeeds and verifies against the mock"; else echo "FAIL  S$n reset (exit $rc)"; echo "$out" | sed 's/^/        /'; fails=$((fails + 1)); fi
+done
+
 echo
 if [ "$fails" -eq 0 ]; then echo "ALL GAME TESTS PASSED"; else echo "$fails GAME TEST(S) FAILED"; fi
 exit "$fails"

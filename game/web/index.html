@@ -41,7 +41,7 @@ h2{font-size:14px;margin:-12px -16px 10px;padding:10px 16px;font-weight:700;colo
 .path li:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%)}
 .path li.done{background:var(--green);color:#fff}.path li.cur{background:var(--blue);color:#fff}.path li.hold{background:#e67a00;color:#fff}
 .mid{display:flex;flex-direction:column;gap:12px;min-height:0}.mainb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.two3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .lab{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin-bottom:4px}
 .desc{white-space:pre-wrap;font-size:14px;line-height:1.5}.an{border-left:3px solid var(--blue);padding-left:12px}
 .impact{background:#fff4e5;border:1px solid #fdeacb;border-radius:4px;padding:6px 10px;margin-bottom:12px;font-size:13px}
@@ -121,6 +121,7 @@ function tid(n){return"INC-0"+(100+n)}
 function stat(st){return st==="passed"?["resolved","Resolved"]:(st==="active"?["progress","In progress"]:(st==="skipped"?["hold","On hold"]:["","New"]))}
 function pri(n){var p=TK[n]||{pri:1};return p.pri===0?["p1","P1 Critical"]:["p2","P2 High"]}
 function clean(t){return String(t||"").split("\n").filter(function(l){return!/\bgame (start|status|hint|check|skip|reset|score|list|web|name)\b/i.test(l)&&!/^=== /.test(l)&&!/Running the proof test|This takes about a minute/.test(l)}).join("\n").trim()}
+function debrief(sc){var d=sc&&sc.debrief;if(!d)return"";return'<div class="card"><h2>What happened</h2><div class="two3"><div><div class="lab">What was wrong</div><div class="desc">'+esc(d.wrong)+'</div></div><div><div class="lab">What fixed it</div><div class="desc">'+esc(d.fix)+'</div></div><div class="an"><div class="lab">Why it matters</div><div class="desc">'+esc(d.why)+"</div></div></div></div>"}
 function nextTicket(){var l=S.scenarios.filter(function(x){return x.status!=="passed"});return l.length?l[0].n:null}
 function hl(n,title,status,buttons){
  var s=stat(status),p=pri(n),t=TK[n]||{},cur=status==="passed"?3:(status==="active"?1:0),st=["New","In progress","Resolved"];
@@ -140,8 +141,8 @@ function render(){
  var m="",h="",job=S.job||{};
  if(S.active&&(sel===S.active||!picked)){
   var n=S.active,run=job.running,t=TK[n]||{};
-  var b='<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Verify fix and resolve</button>"
-   +'<button onclick="act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Ask a senior engineer"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>"
+  var b='<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Verify fix</button>"
+   +'<button onclick="if(confirm(\'Ask a senior engineer? This costs '+S.next_cost+' points.\'))act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Ask a senior engineer"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>"
    +'<button onclick="if(confirm(\'Roll back the environment to how it was when this ticket was opened?\'))act(\'reset\')"'+(run?" disabled":"")+">Roll back my changes</button>"
    +'<button onclick="if(confirm(\'Put this ticket on hold? It scores 0 for now, and you can reopen it later.\'))act(\'skip\')"'+(run?" disabled":"")+">Put on hold</button>";
   h=hl(n,S.title,"active",b);
@@ -157,14 +158,14 @@ function render(){
   var sc=picked&&S.scenarios.filter(function(x){return x.n===picked})[0];
   if(!sc){
    if(job.output&&job.passed){var nx=nextTicket();
-    m+='<div class="card"><h2>Case resolved</h2><div class="res pass">'+esc(clean(job.output)||"Resolved.")+"</div>"+(nx?'<div class="btns" style="margin-top:12px"><button class="primary" onclick="pick('+nx+')">Open next case: '+tid(nx)+"</button></div>":'<div class="msg">The queue is empty. Go and see how the others are doing on the leaderboard.</div>')+"</div>"}
+    m+='<div class="card"><h2>Case resolved</h2><div class="res pass">'+esc(clean(job.output)||"Resolved.")+"</div>"+(nx?'<div class="btns" style="margin-top:12px"><button class="primary" onclick="pick('+nx+')">Open next case: '+tid(nx)+"</button></div>":'<div class="msg">The queue is empty. Go and see how the others are doing on the leaderboard.</div>')+"</div>"+debrief(S.scenarios.filter(function(x){return x.n===job.scenario})[0])}
    else m+='<div class="card"><div class="empty">No case selected. Pick one from your list. The bank is, regrettably, already on fire.</div></div>'}
   else{
    var tt=TK[sc.n]||{};
    h=hl(sc.n,sc.title,sc.status,'<button class="primary" onclick="act(\'start\',{n:'+sc.n+'})"'+(sc.status==="passed"?" disabled":"")+">"+(sc.status==="skipped"?"Reopen ticket":"Pick up ticket")+"</button>");
    if(msg)m+='<div class="banner">'+esc(msg)+"</div>";
    m+='<div class="card"><h2>Case details</h2><div class="impact"><b>Reported by:</b> '+esc(tt.from||"")+' &nbsp;&middot;&nbsp; <b>Business impact:</b> '+esc(tt.impact||"")+"</div>"
-   +(sc.status==="passed"?'<div class="res pass">Resolved for '+sc.points+" points.</div>":'<div class="msg" style="margin-top:0">'+(sc.status==="skipped"?"This ticket is on hold. You can pick it up again, your earlier advice and attempts carry over.":"Nobody has picked this ticket up yet. Press Pick up ticket to start it.")+"</div>")+"</div>"}
+   +(sc.status==="passed"?'<div class="res pass">Resolved for '+sc.points+" points.</div>":'<div class="msg" style="margin-top:0">'+(sc.status==="skipped"?"This ticket is on hold. You can pick it up again, your earlier advice and attempts carry over.":"Nobody has picked this ticket up yet. Press Pick up ticket to start it.")+"</div>")+"</div>"+debrief(sc)}
  }
  $("hl").innerHTML=h;$("main").innerHTML=m;capAsset();
 }
