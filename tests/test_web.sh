@@ -9,7 +9,7 @@ export DC1_LOGIN_URL=http://127.0.0.1:18443/login DC1_TRANSFER_URL=http://127.0.
 export MOCK_MON_TIMEOUT=3 SETTLE=4 EVENT_AT=3 DURATION=20 CLEAN_AFTER=10
 export GAME_STATE="$WORK/state.json" GAME_SCORE_URL=http://127.0.0.1:18900
 export SCOREBOARD_TOKEN=lab-secret GAME_SCORE_TOKEN=lab-secret SCOREBOARD_STORE="$WORK/scores.json"
-export GAME_WEB_PORT=18950
+export GAME_WEB_PORT=18950 DC1_DNS=127.0.0.1:18444
 python3 app-host/bankapp.py >/dev/null 2>&1 & A=$!
 python3 tests/mock_ltm.py >/dev/null 2>&1 & M=$!
 python3 game/scoreboard.py 18900 >/dev/null 2>&1 & B=$!
