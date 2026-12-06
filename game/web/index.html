@@ -114,7 +114,7 @@ function render(){
  var m="",job=S.job||{};
  if(S.active&&(sel===S.active||!picked)){
   var n=S.active,run=job.running;
-  m+='<div class="card">'+head(n,S.title,"active")+fields(n)+'<h2>Description</h2><div class="desc">'+esc(S.alert)+"</div></div>";
+  m+='<div class="card">'+head(n,S.title,"active")+fields(n)+'<h2>Customer description</h2><div class="desc">'+esc(S.customer||S.alert)+'</div></div><div class="card"><h2>L1 Support initial analysis</h2><div class="desc">'+esc(S.analysis||"")+"</div></div>";
   m+='<div class="card"><h2>Affected service status</h2><div class="tiles">'
    +'<div class="tile"><small>Login</small><div class="v">'+lbl(H&&H.login)+"</div></div>"
    +'<div class="tile"><small>Transfer</small><div class="v">'+lbl(H&&H.transfer)+"</div></div>";
