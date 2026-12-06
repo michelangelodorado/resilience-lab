@@ -63,7 +63,7 @@ SCENARIOS = {
         "dir": "s2",
         "title": "I cannot send money, every transfer fails",
         "customer": 'I have tried to pay my landlord three times and every transfer ends in an error.',
-        "analysis": 'Operations confirms transfers are failing completely. Two of the three transfer servers are down, but the third is healthy, well rested and completely ignored. Make sure customers are served by it automatically. To try a transfer yourself, sign in at https://login.f9f.com with the test account (user alex.tan, password demo-password), then use Transfer money.',
+        "analysis": 'Operations confirms transfers at DC1 are failing completely. Two of the three DC1 transfer servers are down, but the third is healthy, well rested and completely ignored. Make sure customers are served by it automatically. To try a transfer yourself, sign in at https://login.f9f.com with the test account (user alex.tan, password demo-password), then use Transfer money.',
         "debrief": {"wrong": 'The standby member was disabled, so when the two primary members failed there was nothing left to serve transfers.', "fix": 'Enabling the standby member let priority group activation bring it in automatically.', "why": 'Available means enabled and healthy. Standby capacity that never activates is not capacity: check it as part of DR sizing.'},
         "hints": [
             "The standby member is healthy but never receives traffic. It is basically on a paid holiday. Is it healthy, or is it also allowed to work?",
@@ -94,7 +94,7 @@ SCENARIOS = {
         "dir": "s4",
         "title": "I cannot reach online banking at all, is the bank closed?",
         "customer": 'The login page for my bank will not load. It has not loaded all morning.',
-        "analysis": 'The first data centre has a problem, but the second is healthy and has been waiting by the phone. Customers who use login.f9f.com are still sent to the broken one, or get no answer at all. Make sure they are sent to the healthy one automatically. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
+        "analysis": 'DC1 login is healthy right now, but when it fails, customers who use login.f9f.com are still sent to it, or get no answer at all, even though DC2 is healthy and has been waiting by the phone. Verify fix and resolve will fail DC1 to test your fix. Make sure customers are sent to the healthy site automatically. The DNS servers are 10.1.10.4 and 10.1.10.5. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
         "debrief": {"wrong": 'The login wide IP held only the DC1 pool, so DNS had nowhere else to send customers when DC1 failed.', "fix": 'Adding the DC2 pool after DC1 gave DNS a healthy answer to fail over to.', "why": 'Failover between data centres is configuration, not magic. Pools and their order decide active/active versus active/standby.'},
         "hints": [
             "DC2 is healthy, but DNS has never heard of it, as far as this name is concerned. What does DNS know about DC2?",
@@ -108,7 +108,7 @@ SCENARIOS = {
         "dir": "s5",
         "title": "The bank was down for ages before it came back",
         "customer": 'Your online banking login page was down for over an hour yesterday, and it kept failing even after your status page said you had switched to the other healthy site.',
-        "analysis": 'We checked the BIG-IP DNS configuration: both data centres are in the login wide IP, so DNS should fail over to DC2 automatically, and it does switch. But customers keep being sent to the failed data centre for a very long time. Management says that should not last more than about 30 seconds after DNS has switched. Find out why and fix it. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
+        "analysis": 'We checked the BIG-IP DNS configuration: both data centres are in the login wide IP, so DNS should fail over to DC2 automatically, and it does switch. But customers keep being sent to the failed data centre for a very long time. Management says that should not last more than about 30 seconds after DNS has switched. Find out why and fix it. The DNS servers are 10.1.10.4 and 10.1.10.5. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
         "debrief": {"wrong": 'Both login GSLB pools had a 3600 second TTL, so resolvers kept the old DC1 answer for up to an hour after DNS had switched.', "fix": 'Lowering the TTL to 30 seconds or less made resolvers pick up the new answer quickly.', "why": "Your real failover time is detection time plus TTL. TTL trades failover speed for DNS load, and the resolver is not under the bank's control."},
         "hints": [
             "DNS itself switches to DC2. So why do customers keep going to DC1? Who else remembers the old "
