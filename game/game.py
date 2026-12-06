@@ -48,7 +48,7 @@ SCENARIOS = {
     1: {
         "dir": "s1",
         "title": "Login fails or hangs every third time I try",
-        "customer": 'I try to log in to my online banking account and about one time in three it just spins and never gets there. Press the button again and it works. Is your bank broken, or is it me?',
+        "customer": 'I try to log in to my online banking account and about one time in three I get an error page instead of my accounts. Press the button again and it works. Is your bank broken, or is it me?',
         "analysis": 'Customer Care sees the same thing across many customers, yet every monitoring light is green. Find out why, and make sure it is fixed for good, without anyone having to step in. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
         "hints": [
             "The pool says every member is up, but customers are failing. Somebody is lying, and it is not the customers. What exactly is the pool checking?",
