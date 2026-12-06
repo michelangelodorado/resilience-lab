@@ -2,48 +2,67 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Service Desk | Five Nines Financial</title>
 <style>
-:root{--bg:#f4f4f4;--card:#fff;--ink:#000;--mute:#555;--line:#c0c6c6;--soft:#e6e6e6;--blue:#0e41aa;--tint:#b8c6e5;--green:#00712b;--red:#a71720;--amber:#8a4b00}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
-a{color:var(--blue)}a:hover{color:#61228b}
-header{background:#000;color:#fff;padding:14px 32px;display:flex;align-items:center;gap:24px;position:relative}
-header h1{font-size:18px;font-weight:800;margin:0;flex:1}header h1 span{font-weight:400;color:#e6e6e6}
-header .who{font-size:14px;color:#e6e6e6}header .who:empty{display:none}header a{color:#b8c6e5;text-decoration:none;font-size:14px}header a:hover{color:#fff;text-decoration:underline}
-.wrap{display:grid;grid-template-columns:300px 1fr;gap:24px;max-width:1280px;margin:24px auto;padding:0 24px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);padding:18px 20px}
-.card+.card{margin-top:20px}h2{font-size:16px;margin:-18px -20px 14px;padding:14px 20px;font-weight:600;color:var(--ink);border-bottom:1px solid var(--line)}
-.tk{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--line);margin-bottom:8px;cursor:pointer;background:#fff}
-.tk:hover{background:var(--soft)}.tk.act,.tk.act:hover{background:var(--tint);border-color:var(--blue)}
-.tk.p1{border-left-color:var(--red)}.tk.p2{border-left-color:#e67a00}.tk.act{border-left-color:var(--blue)}
-.tk .id{font:600 12px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}.tk .t{flex:1;font-size:14px;line-height:1.35}
-.pill{font-size:12px;padding:2px 8px;background:var(--soft);color:#000;white-space:nowrap;font-weight:600}
-.pill.progress{background:var(--tint)}.pill.resolved{background:#b2dfc4}.pill.hold{background:#f9c286}.pill.p1{background:var(--red);color:#fff}.pill.p2{background:#f9c286}
-.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}.total b{font-size:28px;font-weight:800}
-.acc{width:100%;border-collapse:collapse;font-size:13px}.acc td{padding:4px 0;border-bottom:1px solid var(--line)}.acc td{white-space:nowrap}.acc td:last-child{text-align:right;font-size:12px}.acc code,.cred code{background:var(--soft);padding:1px 5px}.cred{font-size:13px;margin-bottom:8px}.cred small{display:block;color:var(--mute);margin-top:6px}
-.asset{cursor:pointer;border:1px solid var(--line);background:#fff}.asset:hover{border-color:var(--blue)}.asset img{width:100%;display:block;border-bottom:1px solid var(--line)}.asset .al{padding:10px 12px}.asset small{display:block;color:var(--mute);font-size:12px}
-.th{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.th .id{font:700 14px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}
-h3{margin:0 0 14px;font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.15}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:16px}
-.fields small{display:block;color:var(--mute);font-size:12px;font-weight:600}.fields div div{font-weight:600;font-size:14px}
-.desc{white-space:pre-wrap;font-size:16px;line-height:1.5;max-width:820px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
-.tile{border:1px solid var(--line);padding:16px 18px}.tile small{color:#000;display:block;font-size:13px;font-weight:600}
-.tile .v{font-weight:800;font-size:24px;margin-top:4px;line-height:1.2}.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
-.tl{margin:0;padding:0;list-style:none;position:relative}.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
-.tl li{position:relative;padding:0 0 16px 30px;font-size:14px}.tl li:last-child{padding-bottom:0}
-.tl li:before{content:"";position:absolute;left:1px;top:5px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--line)}
+:root{--bg:#f3f3f3;--card:#fff;--ink:#181818;--mute:#5c5c5c;--line:#dddbda;--soft:#f3f3f3;--blue:#0176d3;--blued:#014486;--tint:#eef4ff;--green:#2e844a;--red:#ba0517;--amber:#a86403;--nav:#032d60}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:"Salesforce Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.gh{background:#fff;border-bottom:1px solid var(--line);height:48px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px;border-top:3px solid var(--blue)}
+.logo{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.gh .brand{font-weight:700;font-size:14px}.gh .sp{flex:1}
+.search{flex:0 1 460px;height:30px;border:1px solid var(--line);border-radius:15px;background:var(--bg);color:var(--mute);padding:0 14px;display:flex;align-items:center;font-size:13px}
+.me{display:flex;align-items:center;gap:8px;font-weight:600}.av{width:28px;height:28px;border-radius:50%;background:#5867e8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.pts{background:var(--tint);color:var(--blued);border-radius:12px;padding:2px 10px;font-weight:700}
+.nav{background:#fff;border-bottom:1px solid var(--line);height:40px;flex:none;display:flex;align-items:stretch;padding:0 16px;box-shadow:0 2px 2px rgba(0,0,0,.05)}
+.nav .app{font-size:16px;font-weight:700;display:flex;align-items:center;padding-right:20px;margin-right:6px;border-right:1px solid var(--line)}
+.nav a,.nav span.tab{display:flex;align-items:center;padding:0 14px;color:var(--ink);font-size:13px;border-bottom:3px solid transparent;cursor:pointer}.nav a:hover{background:var(--bg);text-decoration:none}.nav .on{border-bottom-color:var(--blue);color:var(--blue);font-weight:700}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr) 340px;gap:12px;padding:12px}
+.col{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.08);padding:12px 16px}
+h2{font-size:14px;margin:-12px -16px 10px;padding:10px 16px;font-weight:700;color:var(--ink);border-bottom:1px solid var(--line);background:#fafaf9;border-radius:4px 4px 0 0}
+.tk{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);border-left:3px solid var(--line);cursor:pointer;background:#fff}
+.tk:last-child{border-bottom:0}.tk:hover{background:var(--bg)}.tk.act,.tk.act:hover{background:var(--tint);border-left-color:var(--blue)}
+.tk.p1{border-left-color:var(--red)}.tk.p2{border-left-color:#e67a00}
+.tk .id{font:600 11px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}.tk .t{flex:1;font-size:13px;line-height:1.3}
+.lst{margin:-2px -16px 0}
+.pill{font-size:11px;padding:1px 8px;border-radius:10px;background:#e5e5e5;color:var(--ink);white-space:nowrap;font-weight:700}
+.pill.progress{background:#cfe6fb;color:var(--blued)}.pill.resolved{background:#cdefc4;color:#194e31}.pill.hold{background:#fdeacb;color:#7a4b00}.pill.p1{background:var(--red);color:#fff}.pill.p2{background:#fdeacb;color:#7a4b00}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}.total b{font-size:24px;font-weight:700}
+.acc{width:100%;border-collapse:collapse;font-size:12px}.acc td{padding:3px 0;border-bottom:1px solid var(--line);white-space:nowrap}.acc td:last-child{text-align:right}.acc code,.cred code{background:var(--bg);padding:1px 5px;border-radius:3px}.cred{font-size:12px;margin-bottom:6px}.cred small{display:block;color:var(--mute);margin-top:6px}
+.asset{cursor:pointer;border:1px solid var(--line);border-radius:4px;background:#fff;overflow:hidden}.asset:hover{border-color:var(--blue)}.asset img{width:100%;display:block;border-bottom:1px solid var(--line)}.asset .al{padding:8px 10px}.asset small{display:block;color:var(--mute);font-size:12px}
+.hl{background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.08);padding:12px 16px 14px;flex:none}
+.hr{display:flex;align-items:flex-start;gap:8px 12px;flex-wrap:wrap}.ic{width:36px;height:36px;border-radius:4px;background:#ea7600;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.ht{flex:1 1 360px;min-width:0}.ht small{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.ht h1{margin:0;font-size:20px;font-weight:700;line-height:1.25}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}
+.hf{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 16px;margin:10px 0 12px}
+.hf small{display:block;color:var(--mute);font-size:11px}.hf div div{font-size:13px;font-weight:600}
+.path{list-style:none;display:flex;margin:0;padding:0;gap:2px}
+.path li{flex:1;height:32px;line-height:32px;text-align:center;background:#ecebea;color:var(--mute);font-weight:600;font-size:13px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);padding:0 14px}
+.path li:first-child{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);border-radius:16px 0 0 16px}
+.path li:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%)}
+.path li.done{background:var(--green);color:#fff}.path li.cur{background:var(--blue);color:#fff}.path li.hold{background:#e67a00;color:#fff}
+.mid{display:flex;flex-direction:column;gap:12px;min-height:0}.mainb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.lab{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin-bottom:4px}
+.desc{white-space:pre-wrap;font-size:14px;line-height:1.5}.an{border-left:3px solid var(--blue);padding-left:12px}
+.impact{background:#fff4e5;border:1px solid #fdeacb;border-radius:4px;padding:6px 10px;margin-bottom:12px;font-size:13px}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+.tl{margin:0;padding:0;list-style:none;position:relative}.tl:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:0 0 12px 26px;font-size:13px}.tl li:last-child{padding-bottom:0}
+.tl li:before{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--line)}
 .tl li.note:before{border-color:var(--blue)}.tl li.ok2:before{border-color:var(--green)}.tl li.bad2:before{border-color:var(--red)}
 .tl .who{font-size:12px;color:var(--mute);font-weight:600}.tl .cost{color:var(--amber)}
-.note-box{background:var(--tint);border-left:4px solid var(--blue);padding:10px 14px;margin-top:4px}
-.res{padding:12px 16px;white-space:pre-wrap;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;margin-top:4px}
-.res.pass{background:#b2dfc4;border:1px solid var(--green)}.res.fail{background:#f8b2bf;border:1px solid var(--red)}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-button{font:inherit;font-weight:600;padding:12px 22px;min-height:46px;border:1px solid #000;background:#fff;color:#000;cursor:pointer}
-button:hover{background:var(--soft)}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button.primary:hover{background:#0a2f7d}
-button:focus-visible,input:focus-visible{outline:3px solid #000;outline-offset:2px}
+.note-box{background:var(--tint);border-left:3px solid var(--blue);padding:8px 12px;margin-top:4px;border-radius:0 4px 4px 0}
+.res{padding:10px 14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;margin-top:4px;border-radius:4px}
+.res.pass{background:#cdefc4;border:1px solid var(--green)}.res.fail{background:#fde9e9;border:1px solid var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;padding:0 14px;height:32px;border:1px solid #c9c7c5;border-radius:4px;background:#fff;color:var(--blue);cursor:pointer;white-space:nowrap}
+button:hover{background:var(--bg)}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button.primary:hover{background:var(--blued)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 button:disabled{opacity:.5;cursor:default}
-.bar{height:6px;background:var(--soft);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:30%;background:var(--blue);animation:m 1.4s ease-in-out infinite}
+.bar{height:4px;background:#e5e5e5;overflow:hidden;margin-top:8px;border-radius:2px}.bar i{display:block;height:100%;width:30%;background:var(--blue);animation:m 1.4s ease-in-out infinite}
 @keyframes m{0%{margin-left:-30%}100%{margin-left:100%}}
-.msg{color:var(--mute);font-size:13px;margin-top:12px;white-space:pre-wrap}.empty{color:var(--mute);padding:30px 10px;text-align:center}
+.msg{color:var(--mute);font-size:12px;margin-top:8px;white-space:pre-wrap}.banner{background:#fff4e5;border:1px solid #fdeacb;border-radius:4px;padding:8px 12px;white-space:pre-wrap}.empty{color:var(--mute);padding:30px 10px;text-align:center}
+.modal .card{width:400px}
 .modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center}.modal .card{width:400px}.modal.map{align-items:flex-start;overflow:auto;padding:24px 0}.modal.map .card{width:min(1100px,94vw);position:relative}.modal.map .x{position:absolute;top:8px;right:12px;background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:#000;min-height:0;padding:4px 10px}.maphint{color:var(--mute);font-size:13px;margin:0 0 10px}.maphint a{color:var(--blue)}
 .asset.cap .pc{background:#000;color:#fff;font:700 15px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;padding:22px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.asset.cap .pc i{font-style:normal;color:var(--red)}
 .modal.cap{align-items:flex-start;overflow:auto;padding:24px 0}.modal.cap .card{width:min(1180px,96vw);position:relative}.modal.cap .x{position:absolute;top:8px;right:12px;background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:#000;min-height:0;padding:0 6px}
@@ -53,15 +72,20 @@ button:disabled{opacity:.5;cursor:default}
 .pk td{padding:3px 8px;border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}.pk tr{cursor:pointer;background:#fff}.pk tr.tls{background:#e8edf8}.pk tr.alert{background:#f8b2bf}.pk tr.sel td{outline:2px solid #000;outline-offset:-2px}
 .cdet{margin-top:12px;border:1px solid var(--line);padding:10px 12px;background:#fff;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto}.cdet ul{list-style:none;margin:0;padding-left:16px}.cdet>ul{padding-left:0}.cdet li.hl>details>summary,.cdet li.hl{background:#f9c286}.cdet summary{cursor:pointer}
 .cleg{font-size:12px;color:var(--mute);margin:8px 0}.cleg b{background:#f9c286;color:#000;padding:0 6px}.ctip{font-size:13px;color:var(--mute);margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.ctip code{background:var(--soft);padding:1px 5px}
-input{font:inherit;padding:10px 12px;border:1px solid #000;width:100%;margin:8px 0 12px;background:#fff;color:#000}
-@media(max-width:800px){.wrap{grid-template-columns:1fr}header{flex-wrap:wrap}}
+
+.modal.cap .x,.modal.map .x{color:#000}
+input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;width:100%;margin:8px 0 12px;background:#fff;color:#000}
+@media(max-width:1000px){html,body{height:auto}body{overflow:auto}.body{grid-template-columns:1fr}.col,.mainb{overflow:visible}.search{display:none}}
 </style></head><body>
-<header><h1>Five Nines Financial <span>&middot; Service Desk</span></h1><span class="who" id="who"></span><a id="net" href="#" onclick="showMap(true);return false">Network diagram</a><a id="lb" href="#" target="_blank" style="display:none">Hall of Uptime</a></header>
-<div class="wrap">
- <div>
-  <div class="card"><h2>My queue</h2><div id="list"></div>
-   <div class="total"><span>Points earned</span><b id="total">0</b></div>
+<div class="gh"><div class="logo">59</div><div class="brand">Five Nines Financial</div><div class="sp"></div><div class="search">Search cases and more...</div><div class="sp"></div><div class="me"><span class="pts">Points <span id="total">0</span></span><span class="av" id="av">?</span><span id="who"></span></div></div>
+<div class="nav"><div class="app">Service Desk</div><span class="tab on">Cases</span><a id="net" href="#" onclick="showMap(true);return false">Network diagram</a><a id="lb" href="#" target="_blank" style="display:none">Hall of Uptime</a></div>
+<div class="body">
+ <div class="col">
+  <div class="card"><h2>My open cases</h2><div class="lst" id="list"></div>
    <div class="btns" style="margin-top:12px"><button id="rst" onclick="restartAll()">Start over</button></div><div class="msg" id="rmsg"></div></div>
+ </div>
+ <div class="mid"><div id="hl"></div><div class="mainb" id="main"></div></div>
+ <div class="col">
   <div class="card"><h2>Attachments</h2>
    <div class="asset" onclick="showMap(true)" title="Click to enlarge"><img src="/architecture.svg" alt="Network diagram"><div class="al"><b>Network diagram</b><small>Click to enlarge. Trace the path from customer to server.</small></div></div><div id="capasset"></div></div>
   <div class="card"><h2>BIG-IP access</h2>
@@ -69,7 +93,6 @@ input{font:inherit;padding:10px 12px;border:1px solid #000;width:100%;margin:8px
    <table class="acc"><tr><td>DC1 DNS</td><td><code>dc1-dns.f9f.internal</code></td></tr><tr><td>DC2 DNS</td><td><code>dc2-dns.f9f.internal</code></td></tr><tr><td>DC1 LTM</td><td><code>dc1-ltm.f9f.internal</code></td></tr><tr><td>DC2 LTM</td><td><code>dc2-ltm.f9f.internal</code></td></tr></table>
    <div class="cred"><small>Open <code>https://name</code> for the web interface, or SSH to the name for tmsh. The browser shows a certificate warning: accept it.</small></div></div>
  </div>
- <div id="main"></div>
 </div>
 <div class="modal" id="nm" style="display:none"><div class="card"><h2>Service Desk sign-in</h2>
  <div style="color:var(--mute);font-size:14px">Welcome to the on-call rota. Enter the name that will appear on the leaderboard. Choose wisely, your colleagues will read it.</div>
@@ -93,53 +116,57 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function api(path,body){return fetch(path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){return r.json()})}
 function act(name,body){if(busy)return;busy=true;msg="";api("/api/"+name,body||{}).then(function(r){if(r.ok===false&&r.message&&name!=="check")msg=r.message;if(name==="start")picked=null;busy=false;return load()}).catch(function(){busy=false;msg="Could not reach the service desk."})}
 function load(){return api("/api/state").then(function(s){S=s;render()})}
-function loadHealth(){api("/api/health").then(function(h){if(!h.paused){H=h;render()}}).catch(function(){})}
-function lbl(h){if(!h)return"...";var c=h.ok===h.total?"ok":(h.ok===0?"bad":"warn");return'<span class="'+c+'">'+esc(h.label)+"</span>"}
+function loadHealth(){api("/api/health").then(function(h){if(!h.paused){H=h}}).catch(function(){})}
 function tid(n){return"INC-0"+(100+n)}
 function stat(st){return st==="passed"?["resolved","Resolved"]:(st==="active"?["progress","In progress"]:(st==="skipped"?["hold","On hold"]:["","New"]))}
 function pri(n){var p=TK[n]||{pri:1};return p.pri===0?["p1","P1 Critical"]:["p2","P2 High"]}
 function clean(t){return String(t||"").split("\n").filter(function(l){return!/\bgame (start|status|hint|check|skip|reset|score|list|web|name)\b/i.test(l)&&!/^=== /.test(l)&&!/Running the proof test|This takes about a minute/.test(l)}).join("\n").trim()}
 function nextTicket(){var l=S.scenarios.filter(function(x){return x.status!=="passed"});return l.length?l[0].n:null}
-function head(n,title,status){var s=stat(status),p=pri(n);return'<div class="th"><span class="id">'+tid(n)+'</span><span class="pill '+s[0]+'">'+s[1]+'</span><span class="pill '+p[0]+'">'+p[1]+"</span></div><h3>"+esc(title)+"</h3>"}
-function fields(n){var t=TK[n]||{};return'<div class="fields"><div><small>Affected service</small><div>'+esc(t.svc||"")+'</div></div><div><small>Reported by</small><div>'+esc(t.from||"")+'</div></div><div><small>Assigned to</small><div>'+esc(S.name)+'</div></div><div style="grid-column:1/-1"><small>Business impact</small><div>'+esc(t.impact||"")+"</div></div></div>"}
+function hl(n,title,status,buttons){
+ var s=stat(status),p=pri(n),t=TK[n]||{},cur=status==="passed"?3:(status==="active"?1:0),st=["New","In progress","Resolved"];
+ var path=st.map(function(x,i){return'<li class="'+(i<cur?"done":(i===cur?(status==="skipped"?"hold":"cur"):""))+'">'+(i<cur?"✓ ":"")+x+"</li>"}).join("");
+ return'<div class="hl"><div class="hr"><div class="ic">!</div><div class="ht"><small>Case &middot; '+tid(n)+"</small><h1>"+esc(title)+'</h1></div><div class="acts">'+buttons+'</div></div>'
+  +'<div class="hf"><div><small>Status</small><div><span class="pill '+s[0]+'">'+s[1]+'</span></div></div><div><small>Priority</small><div><span class="pill '+p[0]+'">'+p[1]+'</span></div></div><div><small>Affected service</small><div>'+esc(t.svc||"")+'</div></div><div><small>Case owner</small><div>'+esc(S.name)+"</div></div></div>"
+  +'<ul class="path">'+path+"</ul></div>"}
 function render(){
  if(!S)return;
- $("who").textContent=S.name;$("total").textContent=S.total;
+ $("who").textContent=S.name;$("av").textContent=(S.name||"?").trim().charAt(0).toUpperCase()||"?";$("total").textContent=S.total;
  if(S.leaderboard_url){$("lb").style.display="";$("lb").href=S.leaderboard_url}
  $("nm").style.display=S.needs_name?"flex":"none";
  var sel=picked||S.active;
  $("list").innerHTML=S.scenarios.map(function(s){var st=stat(s.status),p=pri(s.n);
   var chip='<span class="pill '+st[0]+'">'+(s.status==="passed"?"+"+s.points:st[1])+"</span>";
-  return'<div class="tk '+p[0].replace("p","p")+(sel===s.n?" act":"")+'" onclick="pick('+s.n+')"><div class="t"><div class="id">'+tid(s.n)+"</div>"+esc(s.title)+"</div>"+chip+"</div>"}).join("");
- var m="",job=S.job||{};
+  return'<div class="tk '+p[0]+(sel===s.n?" act":"")+'" onclick="pick('+s.n+')"><div class="t"><div class="id">'+tid(s.n)+"</div>"+esc(s.title)+"</div>"+chip+"</div>"}).join("");
+ var m="",h="",job=S.job||{};
  if(S.active&&(sel===S.active||!picked)){
-  var n=S.active,run=job.running;
-  m+='<div class="card">'+head(n,S.title,"active")+fields(n)+'<h2>Customer description</h2><div class="desc">'+esc(S.customer||S.alert)+'</div></div><div class="card"><h2>L1 Support initial analysis</h2><div class="desc">'+esc(S.analysis||"")+"</div></div>";
+  var n=S.active,run=job.running,t=TK[n]||{};
+  var b='<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Verify fix and resolve</button>"
+   +'<button onclick="act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Ask a senior engineer"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>"
+   +'<button onclick="if(confirm(\'Roll back the environment to how it was when this ticket was opened?\'))act(\'reset\')"'+(run?" disabled":"")+">Roll back my changes</button>"
+   +'<button onclick="if(confirm(\'Put this ticket on hold? It scores 0 for now, and you can reopen it later.\'))act(\'skip\')"'+(run?" disabled":"")+">Put on hold</button>";
+  h=hl(n,S.title,"active",b);
+  if(msg)m+='<div class="banner">'+esc(msg)+"</div>";
+  m+='<div class="card"><h2>Case details</h2><div class="impact"><b>Reported by:</b> '+esc(t.from||"")+' &nbsp;&middot;&nbsp; <b>Business impact:</b> '+esc(t.impact||"")+'</div><div class="two"><div><div class="lab">Customer description</div><div class="desc">'+esc(S.customer||S.alert)+'</div></div><div class="an"><div class="lab">L1 Support initial analysis</div><div class="desc">'+esc(S.analysis||"")+"</div></div></div></div>";
   m+='<div class="card"><h2>Activity</h2><ul class="tl"><li><div class="who">Customer Care</div>Ticket opened and assigned to you. Good luck.</li>';
-  S.hints_used.forEach(function(h,i){m+='<li class="note"><div class="who">Senior engineer &middot; work note <span class="cost">(advice cost '+S.hint_costs[i]+' points)</span></div><div class="note-box">'+esc(h)+'</div></li>';});
+  S.hints_used.forEach(function(x,i){m+='<li class="note"><div class="who">Senior engineer &middot; work note <span class="cost">(advice cost '+S.hint_costs[i]+' points)</span></div><div class="note-box">'+esc(x)+'</div></li>';});
   if(S.attempts)m+='<li class="bad2"><div class="who">Verification</div>'+S.attempts+" failed verification"+(S.attempts>1?"s":"")+" so far. The ticket is still open.</li>";
   if(!run&&job.output&&job.scenario===n){var o=clean(job.output);if(o)m+='<li class="bad2"><div class="who">Latest verification result</div><div class="res fail">'+esc(o)+"</div></li>"}
   if(run)m+='<li class="note"><div class="who">Verification in progress</div>Sending customer traffic and breaking a server mid-stream. This takes about a minute.<div class="bar"><i></i></div></li>';
   m+="</ul></div>";
-  m+='<div class="card"><div class="btns">'
-   +'<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Verify fix and resolve</button>"
-   +'<button onclick="act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Ask a senior engineer"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>"
-   +'<button onclick="if(confirm(\'Roll back the environment to how it was when this ticket was opened?\'))act(\'reset\')"'+(run?" disabled":"")+">Roll back my changes</button>"
-   +'<button onclick="if(confirm(\'Put this ticket on hold? It scores 0 for now, and you can reopen it later.\'))act(\'skip\')"'+(run?" disabled":"")+">Put on hold</button></div>"
-   +(msg?'<div class="msg">'+esc(msg)+"</div>":"")+"</div>";
  }else{
   var sc=picked&&S.scenarios.filter(function(x){return x.n===picked})[0];
   if(!sc){
    if(job.output&&job.passed){var nx=nextTicket();
-    m+='<div class="card"><h2>Ticket resolved</h2><div class="res pass">'+esc(clean(job.output)||"Resolved.")+"</div>"+(nx?'<div class="btns" style="margin-top:12px"><button class="primary" onclick="pick('+nx+')">Open next ticket: '+tid(nx)+"</button></div>":'<div class="msg">The queue is empty. Go and see how the others are doing on the leaderboard.</div>')+"</div>"}
-   else m+='<div class="card"><div class="empty">No ticket selected. Pick one from your queue. The bank is, regrettably, already on fire.</div></div>'}
+    m+='<div class="card"><h2>Case resolved</h2><div class="res pass">'+esc(clean(job.output)||"Resolved.")+"</div>"+(nx?'<div class="btns" style="margin-top:12px"><button class="primary" onclick="pick('+nx+')">Open next case: '+tid(nx)+"</button></div>":'<div class="msg">The queue is empty. Go and see how the others are doing on the leaderboard.</div>')+"</div>"}
+   else m+='<div class="card"><div class="empty">No case selected. Pick one from your list. The bank is, regrettably, already on fire.</div></div>'}
   else{
-   m+='<div class="card">'+head(sc.n,sc.title,sc.status)+fields(sc.n)
-   +(sc.status==="passed"?'<div class="res pass">Resolved for '+sc.points+" points.</div>":'<div class="msg" style="margin-top:0">'+(sc.status==="skipped"?"This ticket is on hold. You can pick it up again, your earlier advice and attempts carry over.":"Nobody has picked this ticket up yet.")+"</div>")
-   +'<div class="btns" style="margin-top:12px"><button class="primary" onclick="act(\'start\',{n:'+sc.n+'})"'+(sc.status==="passed"?" disabled":"")+">"+(sc.status==="skipped"?"Reopen ticket":"Pick up ticket")+"</button></div>"
-   +(msg?'<div class="msg">'+esc(msg)+"</div>":"")+"</div>"}
+   var tt=TK[sc.n]||{};
+   h=hl(sc.n,sc.title,sc.status,'<button class="primary" onclick="act(\'start\',{n:'+sc.n+'})"'+(sc.status==="passed"?" disabled":"")+">"+(sc.status==="skipped"?"Reopen ticket":"Pick up ticket")+"</button>");
+   if(msg)m+='<div class="banner">'+esc(msg)+"</div>";
+   m+='<div class="card"><h2>Case details</h2><div class="impact"><b>Reported by:</b> '+esc(tt.from||"")+' &nbsp;&middot;&nbsp; <b>Business impact:</b> '+esc(tt.impact||"")+"</div>"
+   +(sc.status==="passed"?'<div class="res pass">Resolved for '+sc.points+" points.</div>":'<div class="msg" style="margin-top:0">'+(sc.status==="skipped"?"This ticket is on hold. You can pick it up again, your earlier advice and attempts carry over.":"Nobody has picked this ticket up yet. Press Pick up ticket to start it.")+"</div>")+"</div>"}
  }
- $("main").innerHTML=m;capAsset();
+ $("hl").innerHTML=h;$("main").innerHTML=m;capAsset();
 }
 var CAP=null,capI=0,capN=null;
 function showCap(on){$("cap").style.display=on?"flex":"none";if(!on)return;
