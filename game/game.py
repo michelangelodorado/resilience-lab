@@ -107,8 +107,8 @@ SCENARIOS = {
     5: {
         "dir": "s5",
         "title": "The bank was down for ages before it came back",
-        "customer": 'Your login was down for over an hour yesterday, and it still would not load even after your status page said you had switched to the other site.',
-        "analysis": 'The switch to the second data centre does happen, but customers keep being sent to the dead one for ages, like a satnav that insists the bridge is still there. Find out why and make the switch fast. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
+        "customer": 'Your online banking login page was down for over an hour yesterday, and it kept failing even after your status page said you had switched to the other site.',
+        "analysis": 'We checked the BIG-IP DNS configuration: both data centres are in the login wide IP, so DNS should fail over to DC2 automatically, and it does switch. But customers keep being sent to the failed data centre for a very long time. Management says that should not last more than about 30 seconds after DNS has switched. Find out why and fix it. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
         "debrief": {"wrong": 'Both login GSLB pools had a 3600 second TTL, so resolvers kept the old DC1 answer for up to an hour after DNS had switched.', "fix": 'Lowering the TTL to 30 seconds or less made resolvers pick up the new answer quickly.', "why": "Your real failover time is detection time plus TTL. TTL trades failover speed for DNS load, and the resolver is not under the bank's control."},
         "hints": [
             "DNS itself switches to DC2. So why do customers keep going to DC1? Who else remembers the old "
