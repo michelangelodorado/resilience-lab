@@ -115,11 +115,6 @@ function render(){
  if(S.active&&(sel===S.active||!picked)){
   var n=S.active,run=job.running;
   m+='<div class="card">'+head(n,S.title,"active")+fields(n)+'<h2>Customer description</h2><div class="desc">'+esc(S.customer||S.alert)+'</div></div><div class="card"><h2>L1 Support initial analysis</h2><div class="desc">'+esc(S.analysis||"")+"</div></div>";
-  m+='<div class="card"><h2>Affected service status</h2><div class="tiles">'
-   +'<div class="tile"><small>Login</small><div class="v">'+lbl(H&&H.login)+"</div></div>"
-   +'<div class="tile"><small>Transfer</small><div class="v">'+lbl(H&&H.transfer)+"</div></div>";
-  if(S.dns){var d=H&&H.dns;m+='<div class="tile"><small>DNS answer for '+esc(d?d.name:"")+'</small><div class="v">'+(d?esc(d.answer)+(d.ttl!=null?" (TTL "+d.ttl+"s)":""):"...")+"</div></div>"}
-  m+="</div></div>";
   m+='<div class="card"><h2>Activity</h2><ul class="tl"><li><div class="who">Customer Care</div>Ticket opened and assigned to you. Good luck.</li>';
   S.hints_used.forEach(function(h,i){m+='<li class="note"><div class="who">Senior engineer &middot; work note <span class="cost">(advice cost '+S.hint_costs[i]+' points)</span></div><div class="note-box">'+esc(h)+'</div></li>';});
   if(S.attempts)m+='<li class="bad2"><div class="who">Verification</div>'+S.attempts+" failed verification"+(S.attempts>1?"s":"")+" so far. The ticket is still open.</li>";
