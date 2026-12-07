@@ -52,11 +52,9 @@ SCENARIOS = {
         "analysis": 'Customer Care sees the same thing across many customers, yet every monitoring light is green. Find out why, and make sure it is fixed for good, without anyone having to step in. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
         "debrief": {"wrong": "The pool health check only tested that the port was open (TCP). One member's application was hung but its port stayed open, so it stayed green and took one request in three.", "fix": 'An HTTP monitor on /health that expects a 200 took the hung member out of rotation.', "why": 'A health check must test the application, not the port. Green lights that do not mean the service works hide real outages.'},
         "hints": [
-            "The pool says every member is up, but customers are failing. Somebody is lying, and it is not the customers. What exactly is the pool checking?",
-            "Look at the monitor assigned to the DC1 login pool, then curl each member's /health URL "
-            "directly (app host, ports 8101 to 8103) and compare with what the monitor sees.",
-            "Replace the TCP-only monitor with an HTTP monitor that requests /health and expects a 200 "
-            "response, and assign it to the pool.",
+            "The pool says every member is up, yet customers are failing. Somebody is lying, and it is not the customers. Green only means the front door is open, not that anyone is home. What exactly is this pool checking?",
+            "Look at the monitor on the DC1 login pool, then curl each member's /health directly (app host, ports 8101 to 8103) and compare with what the monitor sees. One of them smiles and nods in every meeting, but never answers an email.",
+            "Swap the TCP-only monitor for an HTTP monitor that requests /health and expects a 200, and assign it to the pool. The lab already has one ready. Stop asking whether the door is open and start asking whether somebody answers.",
         ],
     },
     2: {
@@ -67,10 +65,8 @@ SCENARIOS = {
         "debrief": {"wrong": 'The standby member was disabled, so when the two primary members failed there was nothing left to serve transfers.', "fix": 'Enabling the standby member let priority group activation bring it in automatically.', "why": 'Available means enabled and healthy. Standby capacity that never activates is not capacity: check it as part of DR sizing. Failover to the other data centre had hidden the fault, so test each site on its own.'},
         "hints": [
             "The standby member is healthy but never receives traffic. It is basically on a paid holiday. Is it healthy, or is it also allowed to work?",
-            "Open the DC1 transfer pool and look at the state of each member, not only its health. "
-            "One member is not enabled.",
-            "Enable the standby member (10.1.20.8:8113). The pool's priority group activation already "
-            "brings it in when no primary member is up.",
+            "Open the DC1 transfer pool and read the state of each member, not only its health. A green circle says it is fit for work, not that it is on the roster. One member has a 'do not disturb' sign on the door.",
+            "Enable the standby member (10.1.20.8:8113). Priority group activation will call it in by itself once no primary member is up. It just has to be allowed to pick up the phone. Cancel the holiday.",
         ],
     },
     5: {
@@ -80,12 +76,9 @@ SCENARIOS = {
         "analysis": "Information Security recently made the bank's login safe against quantum computers by implementing PQC in BIG-IP LTM. The mobile app still works after the change, but some browsers fail. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com. Chrome on this machine is current and will still work, so use the Old Browser (no PQC) and Old Client (TLS 1.2) icons on the desktop (both are Firefox) to see what the affected customers see. The network team attached sample packet captures from the login VIP (see Attachments): one from the working phone app, two from clients that fail. They flagged the fields they would look at.",
         "debrief": {"wrong": 'Both cipher rules offered only the hybrid post-quantum group. TLS 1.2 clients can never use a hybrid group, and older TLS 1.3 clients do not offer it.', "fix": 'ML-KEM stays first in the TLS 1.3 rule with classical groups after it; the TLS 1.2 rule offers classical groups only.', "why": 'A post-quantum rollout must keep older clients working. Hybrid key exchange exists only in TLS 1.3, so plan it in phases, with crypto agility.'},
         "hints": [
-            "Look at who cannot connect: older browsers on TLS 1.3 and older clients on TLS 1.2, while the mobile app and "
-            "current browsers are fine. Different TLS versions can need different settings.",
-            "Open the client SSL profile on the DC1 login VIP and follow it to its cipher group. It holds two cipher rules, "
-            "one per TLS version. Look at the key exchange (DH) groups each rule offers.",
-            "TLS 1.3 rule: keep X25519MLKEM768 first and add classical groups after it (X25519MLKEM768:X25519:P256:P384). "
-            "TLS 1.2 rule: classical groups only (X25519:P256:P384), because a hybrid post-quantum group cannot be used with TLS 1.2.",
+            "Look at who cannot connect: older browsers on TLS 1.3 and older clients on TLS 1.2, while the mobile app and current browsers are fine. The server is being a bit of a snob about who it talks to. Different TLS versions can need different settings.",
+            "Open the client SSL profile on the DC1 login VIP and follow it to its cipher group. It holds two cipher rules, one per TLS version. Look at the key exchange (DH) groups each rule offers: that is the guest list at the door.",
+            "TLS 1.3 rule: keep X25519MLKEM768 first and add classical groups after it (X25519MLKEM768:X25519:P256:P384). TLS 1.2 rule: classical groups only (X25519:P256:P384), because a hybrid post-quantum group cannot be used with TLS 1.2. Let the quantum-ready in, and the old guard too.",
         ],
         "static": True,
         "intro": "calling customers on the mobile app, a current browser, an older browser and an older client and asking them to retry.",
@@ -97,10 +90,9 @@ SCENARIOS = {
         "analysis": 'DC1 login is in planned maintenance mode, so it is down on purpose. Please do not try to bring it back. DC2 is healthy and has been waiting by the phone, and it was supposed to take over automatically, but customers who use login.f9f.com are still sent to DC1, or get no answer at all. Find out why DNS does not send them to DC2 and fix it, so customers are sent to the healthy site automatically. Verify fix runs its own failover test, so you do not need to touch DC1. The DNS servers are 10.1.10.4 and 10.1.10.5. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
         "debrief": {"wrong": 'The login wide IP held only the DC1 pool, so DNS had nowhere else to send customers when DC1 failed.', "fix": 'Adding the DC2 pool after DC1 gave DNS a healthy answer to fail over to.', "why": 'Failover between data centres is configuration, not magic. Pools and their order decide active/active versus active/standby.'},
         "hints": [
-            "DC2 is healthy, but DNS has never heard of it, as far as this name is concerned. What does DNS know about DC2?",
-            "On the DNS device, open the wide IP login.f9f.com and look at which pools it contains and in "
-            "what order. Compare with the wide IP transfer.f9f.com.",
-            "Add the DC2 login pool to the wide IP, after the DC1 pool, so DC2 is used when DC1 is unavailable.",
+            "DC2 is healthy and sitting by the phone, but as far as this name is concerned, DNS has never heard of it. Nobody calls because nobody has its number. What does DNS know about DC2?",
+            "On the DNS device, open the wide IP login.f9f.com and look at which pools it contains and in what order. Then compare with transfer.f9f.com, its well-behaved sibling.",
+            "Add the DC2 login pool to the wide IP, after the DC1 pool, so DC2 is used when DC1 is unavailable. Order matters: even backup plans have to queue in the right order.",
         ],
         "dns": True,
     },
@@ -111,10 +103,9 @@ SCENARIOS = {
         "analysis": 'Both LTM virtual servers (DC1 and DC2) are in the login wide IP. When the DC1 virtual server goes down, BIG-IP DNS should switch its answer to DC2. But customers keep going to the failed DC1 for up to an hour. Management wants this to last no more than about 30 seconds after the switch.\nFind out why customers stay on the failed data centre for so long, and fix it.\n\nDetails:\n• DNS servers: 10.1.10.4 and 10.1.10.5\n• URL: https://login.f9f.com\n• Test account: alex.tan / demo-password',
         "debrief": {"wrong": 'Both login GSLB pools had a 3600 second TTL, so resolvers kept the old DC1 answer for up to an hour after DNS had switched.', "fix": 'Lowering the TTL to 30 seconds or less made resolvers pick up the new answer quickly.', "why": "Your real failover time is detection time plus TTL. TTL trades failover speed for DNS load, and the resolver is not under the bank's control."},
         "hints": [
-            "DNS itself switches to DC2. So why do customers keep going to DC1? Who else remembers the old "
-            "answer, and for how long?",
-            "Query the wide IP and look at the TTL in the answer. Then find where that TTL is set (the GSLB pools).",
-            "Lower the TTL on the login GSLB pools to 30 seconds or less.",
+            "DNS itself switches to DC2 just fine. So why do customers keep going to DC1? Somebody out there has an excellent memory and no sense of urgency. Who remembers the old answer, and for how long?",
+            "Query the wide IP and read the TTL in the answer. Then find where it is set (the GSLB pools). It is a very polite number: it tells everyone how long they may keep the answer before asking again.",
+            "Lower the TTL on the login GSLB pools to 30 seconds or less. Do both pools, or one side keeps its elephant memory. Teach the resolvers to forget faster.",
         ],
         "dns": True,
     },
