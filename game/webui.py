@@ -82,7 +82,8 @@ def snapshot():
            "total": total, "active": active, "scenarios": scen,
            "briefed": bool(state.get("briefed")), "complete": g.all_passed(state), "max_points": 100 * len(g.SCENARIOS),
            "leaderboard_url": os.environ.get("GAME_SCORE_URL"),
-           "hint_costs": g.HINT_COST, "job": dict(job)}
+           "hint_costs": g.HINT_COST,
+           "job": dict(job, elapsed=(round(time.time() - job["started"], 1) if job.get("running") and job.get("started") else 0))}
     if active:
         sc = g.SCENARIOS[active]
         used = state["scenarios"].get(str(active), {}).get("hints", 0)
@@ -116,7 +117,7 @@ def start_check():
         n = job["scenario"]
         passed = state["scenarios"].get(str(n), {}).get("status") == "passed"
         job.update(running=False, output=text, passed=passed)
-    job.update(running=True, output="", passed=None, scenario=g.load_state().get("active"))
+    job.update(running=True, output="", passed=None, scenario=g.load_state().get("active"), started=time.time())
     threading.Thread(target=worker, daemon=True).start()
 
 
