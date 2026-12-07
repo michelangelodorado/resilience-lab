@@ -61,10 +61,10 @@ SCENARIOS = {
     },
     2: {
         "dir": "s2",
-        "title": "I cannot send money, every transfer fails",
-        "customer": 'I have tried to pay my landlord three times and every transfer ends in an error.',
-        "analysis": 'Operations confirms transfers at DC1 are failing completely. Two of the three DC1 transfer servers are down, but the third is healthy, well rested and completely ignored. Make sure customers are served by it automatically. To try a transfer yourself, sign in at https://login.f9f.com with the test account (user alex.tan, password demo-password), then use Transfer money.',
-        "debrief": {"wrong": 'The standby member was disabled, so when the two primary members failed there was nothing left to serve transfers.', "fix": 'Enabling the standby member let priority group activation bring it in automatically.', "why": 'Available means enabled and healthy. Standby capacity that never activates is not capacity: check it as part of DR sizing.'},
+        "title": "My payment only worked on the third try",
+        "customer": 'I tried to pay my landlord and it only went through on the third try. The app also said the bank is running on its backup site. Should I be worried?',
+        "analysis": 'Operations confirms transfers at DC1 are failing completely. Two of the three DC1 transfer servers are down, but the third is healthy, well rested and completely ignored. DNS is sending customers to DC2 for now, which hides the problem from most of them, but the bank is one failure away from a real outage. Make sure DC1 serves transfers on its own, automatically. To test DC1 directly, open https://10.1.10.112/transfer. Test account for the bank pages if you want it: user alex.tan, password demo-password.',
+        "debrief": {"wrong": 'The standby member was disabled, so when the two primary members failed there was nothing left to serve transfers.', "fix": 'Enabling the standby member let priority group activation bring it in automatically.', "why": 'Available means enabled and healthy. Standby capacity that never activates is not capacity: check it as part of DR sizing. Failover to the other data centre had hidden the fault, so test each site on its own.'},
         "hints": [
             "The standby member is healthy but never receives traffic. It is basically on a paid holiday. Is it healthy, or is it also allowed to work?",
             "Open the DC1 transfer pool and look at the state of each member, not only its health. "

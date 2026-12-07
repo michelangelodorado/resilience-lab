@@ -36,7 +36,7 @@ Scoring in one line for the room: 100 points per scenario, minus 10 / 20 / 30 fo
 
 ## 3. Scenario notes
 
-The tickets are written in the customer's voice, so participants see symptoms, not product terms. The headings below are the facilitator's names for them; the ticket titles are: S1 "Login fails or hangs every third time I try", S2 "I cannot send money, every transfer fails", S3 "I cannot reach online banking at all, is the bank closed?", S4 "The bank was down for ages before it came back", S5 "Login works on my phone app but not on my laptop" (the post-quantum ticket, last on purpose: it is the hardest).
+The tickets are written in the customer's voice, so participants see symptoms, not product terms. The headings below are the facilitator's names for them; the ticket titles are: S1 "Login fails or hangs every third time I try", S2 "My payment only worked on the third try", S3 "I cannot reach online banking at all, is the bank closed?", S4 "The bank was down for ages before it came back", S5 "Login works on my phone app but not on my laptop" (the post-quantum ticket, last on purpose: it is the hardest).
 
 Each entry gives the story to tell, the expected fix, other fixes that also pass, and common mistakes.
 
@@ -51,7 +51,7 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 - **Debrief hook:** monitors must test the application, not the port. Tie to NTT's application-level health design and F5's advanced monitors.
 
 ### S2: Transfer backup never activates
-- **Story:** "Two transfer servers are down. The third is healthy and idle."
+- **Story:** "Two transfer servers are down. The third is healthy and idle." DNS is already sending customers to DC2, so the Transfer money button on the bank page still works: that is why the ticket tells players to test DC1 directly at `https://10.1.10.112/transfer`. Use it in the debrief: a working failover can hide a failed data centre.
 - **What is broken:** the warm standby member (`10.1.20.8:8113`) in `dc1_transfer_pool` is disabled (session user-disabled), so when the two primaries (priority 10) go down there is nothing left to serve. The pool keeps `min-active-members 1`, which is correct.
 - **Expected fix:** enable the standby member.
   - tmsh: `modify ltm pool dc1_transfer_pool members modify { 10.1.20.8:8113 { session user-enabled } }`

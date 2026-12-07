@@ -45,7 +45,7 @@ has "check fails on broken lab"      "NOT YET"                      $G check
 bash scenarios/s1/fix.sh
 has "s1 check passes: 100 - 30 hints = 70" "Points: 70" $G check
 has "score table shows 70 for s1"   "Login fails or hangs every third time I try +passed +70" $G score
-has "start 2"                        "ALERT): I have tried to pay"        $G start 2
+has "start 2"                        "ALERT): I tried to pay my landlord"        $G start 2
 bash scenarios/s2/fix.sh
 has "s2 check passes, no hints"      "Points: 100"                  $G check
 has "score table total"              "Total: 170 points"            $G score

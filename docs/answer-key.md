@@ -7,7 +7,7 @@ Scoring reminder: 100 points per ticket, minus 10, 20 and 30 for hints one to th
 | Ticket | Participant sees | Root cause | Fix in one line |
 |--------|------------------|------------|-----------------|
 | S1 Login fails or hangs every third time I try | Every third login hangs; pool all green | Pool monitor is TCP only; one member's application is hung but its port is open | Assign an HTTP monitor for `/health` (expects 200) to `dc1_login_pool` |
-| S2 I cannot send money, every transfer fails | Transfers fail when two servers are down; the third is healthy | Standby member `10.1.20.8:8113` is disabled | Enable that member |
+| S2 My payment only worked on the third try | Transfers fail when two servers are down; the third is healthy | Standby member `10.1.20.8:8113` is disabled | Enable that member |
 | S3 I cannot reach online banking at all, is the bank closed? | DNS keeps answering with the DC1 address after DC1 fails | Wide IP `login.f9f.com` has only the DC1 pool | Add `dc2_login_gpool` after `dc1_login_gpool` |
 | S4 The bank was down for ages before it came back | DNS switches, but customers keep going to the dead DC1 | GSLB login pools have a 3600 second TTL | Set TTL to 30 or less on both login GSLB pools |
 | S5 Login works on my phone app but not on my laptop | Phone app logs in; browsers and old clients fail | Both cipher rules offer only the hybrid post-quantum group | TLS 1.3 rule `X25519MLKEM768:X25519:P256:P384`, TLS 1.2 rule `X25519:P256:P384` |
@@ -40,9 +40,11 @@ Scoring reminder: 100 points per ticket, minus 10, 20 and 30 for hints one to th
 
 ---
 
-## S2: I cannot send money, every transfer fails
+## S2: My payment only worked on the third try
 
 **Root cause.** `dc1_transfer_pool` has priority groups: members a and b at priority 10, standby member c (`10.1.20.8:8113`) as the fallback, with `min-active-members 1`. Member c is disabled (`session user-disabled`). When a and b go down there is nothing left to serve.
+
+**Why the bank page looks fine.** DNS already sends customers to DC2 while the DC1 transfer virtual server is down, so Transfer money on the account page still works. The ticket tells players to test DC1 directly at `https://10.1.10.112/transfer`, which fails until the standby is enabled.
 
 **How to find it.**
 1. `tmsh show ltm pool dc1_transfer_pool members` shows c as "disabled" even though its monitor is green.
