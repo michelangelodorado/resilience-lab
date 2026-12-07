@@ -221,6 +221,7 @@ function drawCap(){var c=CAP.captures[capI],fr=c.frames.filter(function(x){retur
  $("capbody").innerHTML=b}
 function capAsset(){var el=$("capasset");if(!el)return;
  el.innerHTML=(picked||(S&&S.active))===5?'<div class="asset cap" onclick="showCap(true)" title="Click to open" style="margin-top:12px"><div class="pc"><span>.PCAP</span><i>TLS</i></div><div class="al"><b>Sample packet captures</b><small>Phone app (works), laptop browser and older client (fail). Click to open.</small></div></div>':""}
+function pick(n){if(S.active&&n===S.active){picked=null}else{picked=n}render()}
 function endGame(){
  if(busy||(S.job&&S.job.running))return;
  if(!confirm("End the game? This puts the whole lab back to healthy and clears everything on this client: your progress and your name. Your final score stays on the leaderboard."))return;

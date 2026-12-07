@@ -36,6 +36,12 @@ if shutil.which("node"):
     tf = tempfile.NamedTemporaryFile("w", suffix=".js", delete=False); tf.write(js); tf.close()
     chk = subprocess.run(["node", "--check", tf.name], capture_output=True, text=True)
     ok("page script has no syntax errors", chk.returncode == 0, chk.stderr[:300])
+    _names = set()
+    for h in re.findall(r'on(?:click|input|change)=\\?"([^"]*)', html):
+        _names |= set(re.findall(r'\b([A-Za-z_]\w*)\(', h))
+    _names -= {"if", "confirm", "return", "stopPropagation"}
+    _missing = sorted(n for n in _names if not re.search(r'function\s+' + n + r'\s*\(', js))
+    ok("every function used by a click handler exists (%d checked)" % len(_names), not _missing, _missing)
 r = urllib.request.urlopen(base + "/architecture.svg"); svg = r.read().decode()
 ok("network diagram is served", "svg" in r.headers.get("Content-Type", "") and "<svg" in svg and "dc1-ltm" in svg)
 s = call("/api/state"); ok("needs a name first", s["needs_name"] and len(s["scenarios"]) == 5, s)
