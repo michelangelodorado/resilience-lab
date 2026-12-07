@@ -194,6 +194,7 @@ The participant interface is the **web page** (`game web`, opened automatically 
 | `game list` | Lists the scenarios and your status. |
 
 | `game start N` | Resets the lab, puts scenario N into its broken state, shows the alert. |
+| `game end` | End the game: heals the lab and clears everything on the client, but keeps the final score on the leaderboard. (`game restart` also removes the leaderboard entry.) |
 | `game status` | The alert, your hints used and failed checks, and live DC1 login/transfer health (OK, DEGRADED, DOWN). |
 | `game hint` | Next hint (three per scenario), costing 10, 20 and 30 points. |
 | `game check` | Runs the proof test (about a minute), then reports pass/fail and the revenue lost during the test. |

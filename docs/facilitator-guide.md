@@ -103,6 +103,7 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 |-----------|--------|
 | Participant stuck or lab in a strange state | `game reset` (restores the scenario's start state) |
 | Participant wants a clean slate (or you are re-testing) | **Start over** button under My queue in the Service Desk page, or `game restart`. It heals all five scenarios and the backend, clears the player's points and name, and removes only that player from the leaderboard. Takes about a minute and asks to confirm |
+| End of the workshop, tidy the client | **End game** button under My open cases (or `game end`). It heals all five scenarios and the backend and clears the player's progress, name and briefing, but **keeps their final score on the leaderboard**. Asks to confirm. Use it before handing machines back or re-using an environment |
 | Participant wants to move on | **Put on hold** on the ticket (or `game skip`): 0 points, healthy lab. The scenario can be retried at any time (hints already used still count), and the page and the terminal both say so |
 | Backend members misbehaving | On the app-host: `curl http://localhost:9000/reset` |
 | Backend container died | `docker restart bankapp` (or `systemctl restart bankapp`) |

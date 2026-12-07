@@ -100,6 +100,14 @@ r = call("/api/restart", {}); ok("start over after completion", r["ok"], r)
 s = call("/api/state"); ok("start over clears progress, asks for a name", s["needs_name"] and s["total"] == 0 and s["active"] is None and s["briefed"] is False, s)
 lb = json.load(urllib.request.urlopen("http://127.0.0.1:18900/leaderboard.json"))
 ok("start over removes the leaderboard entry", "WebTester" not in json.dumps(lb), lb)
+r = call("/api/name", {"name": "EndTester"}); call("/api/briefed", {})
+_pid = json.load(open(os.environ["GAME_STATE"]))["player_id"]
+urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:18900/score", data=json.dumps({"name": "EndTester", "player_id": _pid, "scenario": 1, "title": "t", "points": 80, "hints": 1, "attempts": 0, "revenue_lost": 0}).encode(), headers={"Content-Type": "application/json", "X-Game-Token": "lab-secret"}), timeout=5).read()
+lb1 = json.load(urllib.request.urlopen("http://127.0.0.1:18900/leaderboard.json")); had = "EndTester" in json.dumps(lb1)
+r = call("/api/end", {}); ok("end game succeeds", r["ok"] and "final score stays" in r["message"], r)
+s = call("/api/state"); ok("end game clears progress, name and briefing", s["needs_name"] and s["total"] == 0 and s["active"] is None and s["briefed"] is False, s)
+lb2 = json.load(urllib.request.urlopen("http://127.0.0.1:18900/leaderboard.json"))
+ok("end game keeps the leaderboard entry", had and "EndTester" in json.dumps(lb2), lb2)
 raise SystemExit(fails)
 PY
 rc=$?

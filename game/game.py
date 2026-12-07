@@ -387,10 +387,11 @@ def cmd_reset(args):
     print("The lab is back to how scenario %d began." % n)
 
 
-def cmd_restart(args):
-    """Start over: healthy lab, no saved progress, and no entry left on the leaderboard."""
+def cmd_restart(args, keep_score=False):
+    """Start over: healthy lab, no saved progress, and no entry left on the leaderboard.
+    With keep_score (End game) the final score stays on the leaderboard."""
     state = load_state()
-    if os.environ.get("GAME_SCORE_URL"):
+    if os.environ.get("GAME_SCORE_URL") and not keep_score:
         try:
             score_request("/forget", json.dumps({"player_id": state["player_id"]}).encode()).read()
             print("Your leaderboard entry was removed.")
@@ -408,7 +409,15 @@ def cmd_restart(args):
         sys.exit("Could not fully reset (%s). Your progress was kept. Try again, or ask the facilitator." % ", ".join(failed))
     if STATE_PATH.exists():
         STATE_PATH.unlink()
-    print("Started over. The lab is healthy and your progress is cleared.")
+    if keep_score:
+        print("Game ended. The lab is healthy and everything on this client is cleared. Your final score stays on the leaderboard.")
+    else:
+        print("Started over. The lab is healthy and your progress is cleared.")
+
+
+def cmd_end(args):
+    """End game: same clean-up as restart, but the final score stays on the leaderboard."""
+    cmd_restart(args, keep_score=True)
 
 
 def cmd_skip(args):
@@ -454,6 +463,7 @@ def main():
     sub.add_parser("reset").set_defaults(fn=cmd_reset)
     sub.add_parser("skip").set_defaults(fn=cmd_skip)
     sub.add_parser("restart").set_defaults(fn=cmd_restart)
+    sub.add_parser("end").set_defaults(fn=cmd_end)
     sub.add_parser("score").set_defaults(fn=cmd_score)
     p = sub.add_parser("web"); p.add_argument("--port", type=int, default=None)
     p.add_argument("--no-open", action="store_true"); p.set_defaults(fn=cmd_web)

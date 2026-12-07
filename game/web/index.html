@@ -83,7 +83,7 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
 <div class="body">
  <div class="col">
   <div class="card"><h2>My open cases</h2><div class="lst" id="list"></div>
-   <div class="btns" style="margin-top:12px"><button id="rst" onclick="restartAll()">Start over</button></div><div class="msg" id="rmsg"></div></div>
+   <div class="btns" style="margin-top:12px"><button id="rst" onclick="restartAll()">Start over</button> <button id="end" onclick="endGame()">End game</button></div><div class="msg" id="rmsg"></div></div>
  </div>
  <div class="mid"><div id="hl"></div><div class="mainb" id="main"></div></div>
  <div class="col">
@@ -217,6 +217,11 @@ function drawCap(){var c=CAP.captures[capI],fr=c.frames.filter(function(x){retur
  $("capbody").innerHTML=b}
 function capAsset(){var el=$("capasset");if(!el)return;
  el.innerHTML=(picked||(S&&S.active))===5?'<div class="asset cap" onclick="showCap(true)" title="Click to open" style="margin-top:12px"><div class="pc"><span>.PCAP</span><i>TLS</i></div><div class="al"><b>Sample packet captures</b><small>Phone app (works), laptop browser and older client (fail). Click to open.</small></div></div>':""}
+function endGame(){
+ if(busy||(S.job&&S.job.running))return;
+ if(!confirm("End the game? This puts the whole lab back to healthy and clears everything on this client: your progress and your name. Your final score stays on the leaderboard."))return;
+ busy=true;$("end").disabled=true;$("rst").disabled=true;$("rmsg").textContent="Ending the game and resetting the lab, this takes about a minute...";
+ api("/api/end",{}).then(function(r){busy=false;$("end").disabled=false;$("rst").disabled=false;picked=null;briefChecked=false;doneSeen=false;$("rmsg").textContent=r.ok===false?(r.message||"Could not end the game."):"";return load()}).catch(function(){busy=false;$("end").disabled=false;$("rst").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
 function restartAll(){
  if(busy||(S.job&&S.job.running))return;
  if(!confirm("Start over? This puts the whole lab back to healthy, clears your points and removes you from the leaderboard. This cannot be undone."))return;
