@@ -62,6 +62,7 @@ def snapshot():
         scen.append(item)
     out = {"name": state["name"], "needs_name": not state.get("named") and not os.environ.get("GAME_NAME"),
            "total": total, "active": active, "scenarios": scen,
+           "complete": g.all_passed(state), "max_points": 100 * len(g.SCENARIOS),
            "leaderboard_url": os.environ.get("GAME_SCORE_URL"),
            "hint_costs": g.HINT_COST, "job": dict(job)}
     if active:

@@ -62,6 +62,27 @@ has "feed: Tester started S3"        "Tester started S3 Wide IP"    curl -s http
 has "feed: Tester skipped S3"        "Tester skipped S3 Wide IP"    curl -s http://127.0.0.1:18900/events.json
 has "per-scenario: S1 passed, S3 skipped" "\"1\": \{\"status\": \"passed\", \"points\": 70\}.*\"3\": \{\"status\": \"skipped\"" curl -s http://127.0.0.1:18900/leaderboard.json
 
+# game completion: not complete while a ticket is open or on hold, congratulations when all are resolved
+python3 - <<PYEOF
+import sys, json
+sys.path.insert(0, "$ROOT/game")
+import io, contextlib
+import game as g
+st = {"name": "Tester", "scenarios": {str(n): {"status": "passed", "points": 100, "hints": 0} for n in g.SCENARIOS}}
+ok = g.all_passed(st)
+st["scenarios"]["3"]["status"] = "skipped"
+not_ok = not g.all_passed(st)
+st["scenarios"]["3"]["status"] = "passed"
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    g.print_congratulations(st)
+out = buf.getvalue()
+good = ok and not_ok and "CONGRATULATIONS, Tester" in out and "500 of 500" in out and "game is complete" in out
+print(("PASS" if good else "FAIL") + "  completion: all resolved = congratulations, on hold does not count")
+sys.exit(0 if good else 1)
+PYEOF
+[ $? -eq 0 ] || fails=$((fails + 1))
+
 # the reset scripts must fail loudly when the BIG-IP does not do what they asked
 for n in 1 2 3 4 5; do
     out="$(DC1_LTM=127.0.0.1:1 DC1_DNS=127.0.0.1:1 bash scenarios/s$n/reset.sh 2>&1)"; rc=$?

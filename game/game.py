@@ -148,6 +148,24 @@ def sc_state(state, n):
         "points": 0, "revenue_lost": None})
 
 
+def all_passed(state):
+    """True when every ticket is resolved (a ticket on hold does not count)."""
+    return all(state["scenarios"].get(str(n), {}).get("status") == "passed" for n in SCENARIOS)
+
+
+def print_congratulations(state):
+    total = sum(state["scenarios"].get(str(n), {}).get("points", 0) for n in SCENARIOS)
+    hints = sum(state["scenarios"].get(str(n), {}).get("hints", 0) for n in SCENARIOS)
+    best = 100 * len(SCENARIOS)
+    print()
+    print("=" * 62)
+    print("  CONGRATULATIONS, %s!" % state.get("name", "engineer"))
+    print("  You resolved all %d tickets. The game is complete." % len(SCENARIOS))
+    print("  Five Nines Financial stayed online, and so did your reputation.")
+    print("  Final score: %d of %d points   Hints used: %d" % (total, best, hints))
+    print("=" * 62)
+
+
 # ------------------------------------------------------------------ helpers
 def run_script(n, script, capture=False):
     path = SCEN_DIR / SCENARIOS[n]["dir"] / script
@@ -339,6 +357,8 @@ def cmd_check(args):
               (s["hints"], s["attempts"], format(revenue, ",.0f")))
         print("  Points: %d" % points)
         post_score(state, n, s)
+        if all_passed(state):
+            print_congratulations(state)
     else:
         s["attempts"] += 1
         save_state(state)

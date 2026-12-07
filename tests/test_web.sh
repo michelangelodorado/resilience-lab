@@ -85,6 +85,15 @@ r = call("/api/start", {"n": 3}); ok("start 3 (GSLB scenario)", r["ok"], r)
 h = call("/api/health"); ok("dns answer shown for GSLB scenario", "dns" in h, h)
 r = call("/api/skip", {}); ok("skip", r["ok"] and "skipped" in r["message"], r)
 r = call("/api/restart", {}); ok("start over", r["ok"] and "Started over" in r["message"], r)
+import json as _j
+_st = {"name": "Tester", "named": True, "scenarios": {}, "active": None}
+_st["scenarios"] = {str(n): {"status": "passed", "points": 100, "hints": 0, "attempts": 0, "revenue_lost": 0} for n in range(1, 6)}
+_st["active"] = None
+_j.dump(_st, open(os.environ["GAME_STATE"], "w"))
+r = call("/api/state"); ok("complete when all five tickets are resolved", r["complete"] is True and r["total"] == 500 and r["max_points"] == 500, r.get("complete"))
+_st["scenarios"]["3"]["status"] = "skipped"; _j.dump(_st, open(os.environ["GAME_STATE"], "w"))
+r = call("/api/state"); ok("not complete while a ticket is on hold", r["complete"] is False, r.get("complete"))
+r = call("/api/restart", {}); ok("start over after completion", r["ok"], r)
 s = call("/api/state"); ok("start over clears progress, asks for a name", s["needs_name"] and s["total"] == 0 and s["active"] is None, s)
 lb = json.load(urllib.request.urlopen("http://127.0.0.1:18900/leaderboard.json"))
 ok("start over removes the leaderboard entry", "WebTester" not in json.dumps(lb), lb)
