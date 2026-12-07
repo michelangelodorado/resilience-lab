@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page{size:A4;margin:18mm 16mm}
+body{font-family:Helvetica,Arial,sans-serif;color:#1d2433;font-size:11pt;line-height:1.45}
+.bar{height:5px;background:#0176d3;margin-bottom:14px}
+h1{font-size:24pt;margin:0 0 4px}.sub{color:#5a6577;font-size:12pt;margin:0 0 16px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b{border:1px solid #d8dde6;border-radius:6px;padding:10px 12px;background:#fafbfc;break-inside:avoid}
+.b h2{font-size:11.5pt;margin:0 0 4px}.b p,.b ul{margin:0;font-size:10.5pt}.b ul{padding-left:16px}
+.foot{margin-top:16px;color:#5a6577;font-size:9.5pt;border-top:1px solid #d8dde6;padding-top:8px}
+table{border-collapse:collapse;width:100%;font-size:10.5pt;margin-top:4px}td{padding:3px 0;border-bottom:1px solid #e5e9f0}td:last-child{text-align:right;font-weight:600}
+</style></head><body><div class="bar"></div>
+<h1>Welcome to the Resilience Lab</h1>
+<p class="sub">Five Nines Financial is a bank in Singapore. You are the on-call engineer and the BIG-IP expert. Customers are calling in, and five tickets are waiting for you.</p>
+<div class="g">
+<div class="b"><h2>Your mission</h2><p>Read the ticket, find the root cause on the BIG-IPs and fix the configuration. Then click Verify fix. A ticket is resolved only when the proof check passes.</p></div>
+<div class="b"><h2>How a ticket reads</h2><p><u>Customer description</u> is what the customer saw. <u>L1 support initial analysis</u> is what first-line support already checked. The real cause is still yours to find.</p></div>
+<div class="b"><h2>Scoring</h2><table><tr><td>Each ticket</td><td>100 points</td></tr><tr><td>Hint 1 / 2 / 3</td><td>-10 / -20 / -30</td></tr><tr><td>Time, failed checks</td><td>no cost</td></tr></table><p style="margin-top:6px">The Hall of Uptime ranks points, then fewer hints. You confirm before each hint.</p></div>
+<div class="b"><h2>Your workstation</h2><p>You work from the client machine. The network diagram and the BIG-IP access details are on the right of the Service Desk. Open the BIG-IPs by name in the browser, or use SSH for tmsh.</p></div>
+<div class="b"><h2>Safe to experiment</h2><p>Nothing is permanent. Verify fix checks the live service, and every ticket can be put back to its broken starting point.</p></div>
+<div class="b"><h2>Tips</h2><ul><li>Reproduce the problem first</li><li>Change one thing at a time</li><li>Check both data centres</li><li>Stuck on the lab itself? Ask the facilitator</li></ul></div>
+</div>
+<div class="foot">Open the briefing again at any time from the Briefing link in the Service Desk header.</div>
+</body></html>

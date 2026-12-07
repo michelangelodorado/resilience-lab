@@ -112,13 +112,7 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
   <div class="bx"><b>Safe to experiment</b>Nothing is permanent. Verify fix checks the live service, and every ticket can be put back to its broken starting point.</div>
   <div class="bx"><b>Tips</b><ul><li>Reproduce the problem first</li><li>Change one thing at a time</li><li>Check both data centres</li><li>Stuck on the lab itself? Ask the facilitator</li></ul></div>
  </div>
- <details><summary>Terms used in the tickets</summary><dl>
-  <dt>Health monitor</dt><dd>The probe a BIG-IP uses to decide whether a server or pool member is up.</dd>
-  <dt>Priority group</dt><dd>Keeps standby members idle until the primary members fail, then brings them in.</dd>
-  <dt>Wide IP</dt><dd>A DNS name on BIG-IP DNS that answers with an address from one of several pools or data centres.</dd>
-  <dt>TTL</dt><dd>How long a client may keep a DNS answer before asking again.</dd>
-  <dt>PQC</dt><dd>Post-quantum cryptography: TLS key exchange that resists future quantum computers.</dd></dl></details>
- <div class="btns"><button class="primary" id="bok" onclick="closeBrief()">Start my shift</button></div></div></div>
+ <div class="btns"><button class="primary" id="bok" onclick="closeBrief()">Start my shift</button><a href="/briefing.pdf" target="_blank" style="padding:7px 12px;color:var(--blue)">Download as PDF</a></div></div></div>
 <div class="modal" id="nm" style="display:none"><div class="card"><h2>Service Desk sign-in</h2>
  <div style="color:var(--mute);font-size:14px">Welcome to the on-call rota. Enter the name that will appear on the leaderboard. Choose wisely, your colleagues will read it.</div>
  <input id="nin" maxlength="40" placeholder="Your name"><div class="bad" id="nerr" style="font-size:13px;margin:-6px 0 8px"></div>
@@ -130,9 +124,7 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
 <script>
 var S=null,H=null,msg="",picked=null,busy=false,doneSeen=false,briefChecked=false;
 function showBrief(v){$("brief").style.display=v?"flex":"none"}
-function briefKey(){return"rl-brief:"+(S&&S.name||"")}
-function closeBrief(){showBrief(false);try{localStorage.setItem(briefKey(),"1")}catch(e){}}
-function briefSeen(){try{return localStorage.getItem(briefKey())==="1"}catch(e){return true}}
+function closeBrief(){showBrief(false);if(S&&!S.briefed){S.briefed=true;api("/api/briefed",{}).catch(function(){})}}
 function closeDone(){doneSeen=true;$("done").style.display="none"}
 var TK={1:{pri:1,svc:"Customer login (DC1)",from:"A customer, via Customer Care (and one very loud tweet)",impact:"About a third of customers cannot log in"},
  2:{pri:0,svc:"Fund transfers (DC1)",from:"A customer, via Payments Operations",impact:"Customers cannot move money. Money is not amused"},
@@ -164,7 +156,7 @@ function render(){
  $("who").textContent=S.name;$("av").textContent=(S.name||"?").trim().charAt(0).toUpperCase()||"?";$("total").textContent=S.total;
  if(S.leaderboard_url){$("lb").style.display="";$("lb").href=S.leaderboard_url}
  $("nm").style.display=S.needs_name?"flex":"none";
- if(!S.needs_name&&!briefChecked){briefChecked=true;if(!briefSeen())showBrief(true)}
+ if(!S.needs_name&&!briefChecked){briefChecked=true;if(!S.briefed)showBrief(true)}
  var sel=picked||S.active;
  $("list").innerHTML=S.scenarios.map(function(s){var st=stat(s.status),p=pri(s.n);
   var chip='<span class="pill '+st[0]+'">'+(s.status==="passed"?"+"+s.points:st[1])+"</span>";
@@ -229,7 +221,7 @@ function restartAll(){
  if(busy||(S.job&&S.job.running))return;
  if(!confirm("Start over? This puts the whole lab back to healthy, clears your points and removes you from the leaderboard. This cannot be undone."))return;
  busy=true;$("rst").disabled=true;$("rmsg").textContent="Resetting the lab, this takes about a minute...";
- try{localStorage.removeItem(briefKey())}catch(e){}briefChecked=false;api("/api/restart",{}).then(function(r){busy=false;$("rst").disabled=false;picked=null;$("rmsg").textContent=r.ok===false?(r.message||"Reset failed."):"";return load()}).catch(function(){busy=false;$("rst").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
+ briefChecked=false;api("/api/restart",{}).then(function(r){busy=false;$("rst").disabled=false;picked=null;$("rmsg").textContent=r.ok===false?(r.message||"Reset failed."):"";return load()}).catch(function(){busy=false;$("rst").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
 function pick(n){if(S.active&&n===S.active){picked=null}else{picked=n}render()}
 $("nok").onclick=function(){var v=$("nin").value.trim();if(!v){$("nerr").textContent="Enter a name first.";return}
  api("/api/name",{name:v}).then(function(r){if(r.ok){$("nerr").textContent="";return load()}$("nerr").textContent=r.message||"That name is not available."})};

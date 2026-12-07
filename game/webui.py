@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import game as g  # noqa: E402
 
 PAGE = (Path(__file__).resolve().parent / "web" / "index.html")
+BRIEF_PDF = (Path(__file__).resolve().parent / "web" / "briefing.pdf")
 ARCH = (Path(__file__).resolve().parent / "web" / "architecture.svg")
 CAPS = Path(__file__).resolve().parent / "captures"
 CAP_FILES = ("s5.json", "s5-working.pcap", "s5-failing-browser.pcap", "s5-failing-legacy.pcap")
@@ -62,7 +63,7 @@ def snapshot():
         scen.append(item)
     out = {"name": state["name"], "needs_name": not state.get("named") and not os.environ.get("GAME_NAME"),
            "total": total, "active": active, "scenarios": scen,
-           "complete": g.all_passed(state), "max_points": 100 * len(g.SCENARIOS),
+           "briefed": bool(state.get("briefed")), "complete": g.all_passed(state), "max_points": 100 * len(g.SCENARIOS),
            "leaderboard_url": os.environ.get("GAME_SCORE_URL"),
            "hint_costs": g.HINT_COST, "job": dict(job)}
     if active:
@@ -118,6 +119,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
             return self.send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+        if self.path == "/briefing.pdf" and BRIEF_PDF.is_file():
+            return self.send(200, BRIEF_PDF.read_bytes(), "application/pdf")
         if self.path == "/architecture.svg":
             return self.send(200, ARCH.read_bytes(), "image/svg+xml")
         if self.path.startswith("/captures/"):
@@ -151,6 +154,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not name:
                     return self.send(400, {"ok": False, "message": "Enter a name."})
                 ok, text = run_cmd(g.cmd_name, name=name)
+            elif action == "briefed":
+                st = g.load_state()
+                st["briefed"] = True
+                g.save_state(st)
+                return self.send(200, {"ok": True, "message": ""})
             elif action == "start":
                 ok, text = run_cmd(g.cmd_start, n=int(body.get("n", 0)))
             elif action == "hint":
