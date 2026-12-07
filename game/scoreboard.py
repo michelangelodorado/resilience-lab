@@ -5,6 +5,7 @@
 
   POST /score                 from `game check` (JSON: name, player_id, scenario, points,
                               hints, attempts, revenue_lost)
+  GET  /health                200 {"ok":true,"token_ok":bool}; the client uses it to see the board is up
   GET  /check-name?name=&player_id=   200 if the name is free or already yours, 409 if taken.
                               A new name is reserved and the player shows on the board at once (no points yet)
   POST /event                 from `game start` and `game skip` (JSON: name, player_id, scenario,
@@ -312,6 +313,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urllib.parse.urlparse(self.path)
         with lock:
+            if url.path == "/health":
+                tok = self.headers.get("X-Game-Token")
+                return self.send(200, json.dumps({"ok": True, "token_ok": (not TOKEN) or tok == TOKEN}).encode())
             if url.path == "/check-name":
                 if not self.authorised():
                     return self.send(403, b'{"error":"bad token"}')

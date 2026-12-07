@@ -83,6 +83,31 @@ sys.exit(0 if good else 1)
 PYEOF
 [ $? -eq 0 ] || fails=$((fails + 1))
 
+# leaderboard health check: pending scores and the name are sent again when the board is back
+python3 - <<PYEOF
+import os, sys, json, urllib.request
+sys.path.insert(0, "$ROOT/game")
+import game as g
+live = os.environ["GAME_SCORE_URL"]
+st = {"name": "Retry Tester", "named": True, "player_id": "retry-1", "active": None,
+      "scenarios": {"1": {"status": "passed", "points": 90, "hints": 1, "attempts": 0, "revenue_lost": 0}}}
+g.STATE_PATH = type(g.STATE_PATH)("$WORK/retry-state.json")
+os.environ["GAME_SCORE_URL"] = "http://127.0.0.1:1"
+down = g.sync_board(st)
+os.environ["GAME_SCORE_URL"] = live
+up = g.sync_board(st)
+lb = json.load(urllib.request.urlopen(live + "/leaderboard.json"))
+mine = [p for p in lb if p["name"] == "Retry Tester"]
+os.environ["GAME_SCORE_TOKEN"] = "wrong"
+badtok = g.sync_board(dict(st))
+good = (down["status"] == "down" and down["pending"] == 1 and up["status"] == "ok" and up["pending"] == 0
+        and st["scenarios"]["1"].get("posted") and st.get("registered") and mine and mine[0]["total"] == 90
+        and badtok["status"] == "token")
+print(("PASS" if good else "FAIL") + "  leaderboard down: pending score and name are sent when it is back; bad token is reported", down, up, badtok)
+sys.exit(0 if good else 1)
+PYEOF
+[ $? -eq 0 ] || fails=$((fails + 1))
+
 # the reset scripts must fail loudly when the BIG-IP does not do what they asked
 for n in 1 2 3 4 5; do
     out="$(DC1_LTM=127.0.0.1:1 DC1_DNS=127.0.0.1:1 bash scenarios/s$n/reset.sh 2>&1)"; rc=$?

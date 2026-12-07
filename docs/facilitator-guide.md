@@ -116,6 +116,8 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 | Room screen shows the board | Per-scenario columns S1 to S5 (points, a blinking dot for "working on it", `skip`, or `-`) and a progress feed on the right. Use the dots to see who is stuck on which scenario, and read the feed aloud when someone fixes one. |
 | Leaderboard shows nothing | Check `GAME_SCORE_URL` and `GAME_SCORE_TOKEN` on the client and that the scoreboard host is reachable. The CLI keeps scores locally and says when posting failed. |
 
+**Leaderboard outages:** each client checks the board's `/health` every 10 seconds. While the board is unreachable the Service Desk shows an amber notice ("Leaderboard unreachable, your points are saved on this machine and are sent automatically when it is back"), the game carries on, and `game status` says so. When the board answers again, the client registers the name if that did not go through and sends every passed ticket that is still unsent, so nobody loses a score to a short outage. If the board refuses the client's token the page says so and the facilitator must fix `GAME_SCORE_TOKEN`. If the name was taken by someone else in the meantime, the page asks for a new name. Start and on-hold notices (the "working on it" dots) are not resent. Leaderboard health on the board host itself: `curl -s https://leaderboard.f5-hackathon.com/health`.
+
 **Name clashes:** the first player to use a name owns it. A second player with the same name is refused with a message and must pick another.
 
 ## 5. Debrief map (last 20 minutes)

@@ -31,6 +31,7 @@ ARCH = (Path(__file__).resolve().parent / "web" / "architecture.svg")
 CAPS = Path(__file__).resolve().parent / "captures"
 CAP_FILES = ("s5.json", "s5-working.pcap", "s5-failing-browser.pcap", "s5-failing-legacy.pcap")
 lock = threading.Lock()          # one game command at a time
+board = {"status": "off", "pending": 0}
 job = {"running": False, "output": "", "passed": None, "scenario": None}
 
 
@@ -48,6 +49,21 @@ def run_cmd(fn, **kw):
     return ok, buf.getvalue().strip()
 
 
+def board_loop():
+    """Every few seconds: is the leaderboard reachable? When it is, register the name and send anything pending."""
+    while True:
+        try:
+            if not job["running"] and lock.acquire(blocking=False):
+                try:
+                    st = g.load_state()
+                    board.update(g.sync_board(st))
+                finally:
+                    lock.release()
+        except Exception:
+            pass
+        time.sleep(10)
+
+
 def snapshot():
     state = g.load_state()
     active = state.get("active")
@@ -61,7 +77,8 @@ def snapshot():
         if s.get("status") == "passed":
             item["debrief"] = sc["debrief"]
         scen.append(item)
-    out = {"name": state["name"], "needs_name": not state.get("named") and not os.environ.get("GAME_NAME"),
+    out = {"name": state["name"], "needs_name": (not state.get("named") and not os.environ.get("GAME_NAME")) or bool(state.get("board_conflict")),
+           "board": dict(board, conflict=bool(state.get("board_conflict"))),
            "total": total, "active": active, "scenarios": scen,
            "briefed": bool(state.get("briefed")), "complete": g.all_passed(state), "max_points": 100 * len(g.SCENARIOS),
            "leaderboard_url": os.environ.get("GAME_SCORE_URL"),
@@ -240,6 +257,7 @@ def serve(port=None, open_browser=True):
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(*tls)
         srv.socket = ctx.wrap_socket(srv.socket, server_side=True, do_handshake_on_connect=False)  # handshake happens in the request thread
+    threading.Thread(target=board_loop, daemon=True).start()
     print("Resilience lab game: %s  (Ctrl+C to stop)" % url, flush=True)
     if open_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()

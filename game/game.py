@@ -225,27 +225,81 @@ def post_event(state, n, kind):
         pass
 
 
-def post_score(state, n, record):
+def post_score(state, n, record, quiet=False):
+    """Send a passed ticket's score. Returns True when the board accepted it (and remembers that)."""
     if not os.environ.get("GAME_SCORE_URL"):
-        return
+        return False
     body = json.dumps({
         "name": state["name"], "player_id": state["player_id"], "scenario": n,
         "title": SCENARIOS[n]["title"], "points": record["points"], "hints": record["hints"],
         "attempts": record["attempts"], "revenue_lost": record["revenue_lost"],
     }).encode()
+    say = (lambda *a: None) if quiet else print
     try:
         score_request("/score", body).read()
-        print("Score sent to the leaderboard.")
+        record["posted"] = True
+        state["registered"] = True
+        save_state(state)
+        say("Score sent to the leaderboard.")
+        return True
     except urllib.error.HTTPError as e:
         if e.code == 409:
-            print("The name '%s' is already taken on the leaderboard by another player." % state["name"])
-            print("Choose another with: game name \"<new name>\"   (your score is saved locally)")
+            state["board_conflict"] = True
+            save_state(state)
+            say("The name '%s' is already taken on the leaderboard by another player." % state["name"])
+            say("Choose another with: game name \"<new name>\"   (your score is saved locally)")
         elif e.code == 403:
-            print("(The leaderboard refused the score: bad token. Ask the facilitator. Saved locally.)")
+            say("(The leaderboard refused the score: bad token. Ask the facilitator. Saved locally, it will be sent again.)")
         else:
-            print("(The leaderboard returned an error; your score is saved locally.)")
+            say("(The leaderboard returned an error; your score is saved locally and will be sent again.)")
     except Exception:
-        print("(Could not reach the leaderboard; your score is saved locally.)")
+        say("(Could not reach the leaderboard; your score is saved locally and will be sent again.)")
+    return False
+
+
+def board_health():
+    """'ok', 'down' (unreachable) or 'token' (the board refused this client's token)."""
+    try:
+        r = json.loads(score_request("/health").read().decode())
+    except Exception:
+        return "down"
+    return "ok" if r.get("token_ok", True) else "token"
+
+
+def sync_board(state):
+    """Health check of the leaderboard. When it is reachable, register the name and send any scores
+    that did not get through. Returns {"status": off|ok|down|token|name_taken, "pending": n}."""
+    if not os.environ.get("GAME_SCORE_URL"):
+        return {"status": "off", "pending": 0}
+    def pending():
+        return [n for n, sc in SCENARIOS.items()
+                if state["scenarios"].get(str(n), {}).get("status") == "passed"
+                and not state["scenarios"][str(n)].get("posted")]
+    st = board_health()
+    if st != "ok":
+        return {"status": st, "pending": len(pending())}
+    if state.get("board_conflict"):
+        return {"status": "name_taken", "pending": len(pending())}
+    if (state.get("named") or os.environ.get("GAME_NAME")) and not state.get("registered"):
+        query = urllib.parse.urlencode({"name": state["name"], "player_id": state["player_id"]})
+        try:
+            score_request("/check-name?" + query).read()
+            state["registered"] = True
+            save_state(state)
+        except urllib.error.HTTPError as e:
+            if e.code == 409:
+                state["board_conflict"] = True
+                save_state(state)
+                return {"status": "name_taken", "pending": len(pending())}
+            return {"status": "down", "pending": len(pending())}
+        except Exception:
+            return {"status": "down", "pending": len(pending())}
+    for n in pending():
+        if not post_score(state, n, state["scenarios"][str(n)], quiet=True):
+            if state.get("board_conflict"):
+                return {"status": "name_taken", "pending": len(pending())}
+            return {"status": "down", "pending": len(pending())}
+    return {"status": "ok", "pending": 0}
 
 
 def active_or_exit(state):
@@ -258,17 +312,25 @@ def active_or_exit(state):
 # ------------------------------------------------------------------ commands
 def cmd_name(args):
     state = load_state()
+    registered = False
     if os.environ.get("GAME_SCORE_URL"):
         query = urllib.parse.urlencode({"name": args.name, "player_id": state["player_id"]})
         try:
             score_request("/check-name?" + query).read()
+            registered = True
         except urllib.error.HTTPError as e:
             if e.code == 409:
                 sys.exit("The name '%s' is already taken. Please choose another." % args.name)
+            print("(The leaderboard did not accept the name yet; the game will keep trying in the background.)")
         except Exception:
-            print("(Could not reach the leaderboard to check the name; continuing.)")
+            print("(Could not reach the leaderboard to register the name; the game will keep trying.)")
+    if state.get("name") != args.name:
+        for sc in state["scenarios"].values():
+            sc.pop("posted", None)                  # scores must be sent again under the new name
     state["name"] = args.name
     state["named"] = True
+    state["registered"] = registered
+    state.pop("board_conflict", None)
     save_state(state)
     print("Hello, %s." % args.name)
 
@@ -314,6 +376,11 @@ def cmd_status(args):
     print("Scenario %d: %s" % (n, SCENARIOS[n]["title"]))
     print("Hints used: %d   Failed checks: %d" % (s["hints"], s["attempts"]))
     print("\nCUSTOMER (ALERT): " + SCENARIOS[n]["customer"] + "\nL1 SUPPORT INITIAL ANALYSIS: " + SCENARIOS[n]["analysis"])
+    if os.environ.get("GAME_SCORE_URL"):
+        b = sync_board(load_state())
+        print("\nLeaderboard: %s" % {"ok": "connected", "down": "unreachable (scores are kept and sent when it is back)",
+                                      "token": "refused this client (bad token, ask the facilitator)",
+                                      "name_taken": "your name was taken by another player, choose another with: game name \"<new name>\""}.get(b["status"], b["status"]))
     print("\nLive service health (DC1):")
     print("  Login     %s" % health_label(*probe(LOGIN_URL)))
     print("  Transfer  %s" % health_label(*probe(TRANSFER_URL)))
