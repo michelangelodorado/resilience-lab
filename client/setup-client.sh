@@ -14,7 +14,7 @@ LAB_DIR=/opt/resilience-lab
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
 [ "$(id -u)" -eq 0 ] || { echo "Run as root (sudo)."; exit 1; }
-: "${SCORE_URL:=https://leaderboard.f5aseanlab.com}"
+: "${SCORE_URL:=https://leaderboard.f5-hackathon.com}"
 # On a re-run, reuse the settings already saved by an earlier run (the environment still wins if you set it).
 PROFILE=/etc/profile.d/resilience-lab.sh
 if [ -f "$PROFILE" ]; then
