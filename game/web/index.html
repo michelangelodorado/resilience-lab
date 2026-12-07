@@ -185,7 +185,7 @@ function render(){
   S.hints_used.forEach(function(x,i){m+='<li class="note"><div class="who">Senior engineer &middot; work note <span class="cost">(advice cost '+S.hint_costs[i]+' points)</span></div><div class="note-box">'+esc(x)+'</div></li>';});
   if(S.attempts)m+='<li class="bad2"><div class="who">Verification</div>'+S.attempts+" failed verification"+(S.attempts>1?"s":"")+" so far. The ticket is still open.</li>";
   if(!run&&job.output&&job.scenario===n){var o=clean(job.output);if(o)m+='<li class="bad2"><div class="who">Latest verification result</div><div class="res fail">'+esc(o)+"</div></li>"}
-  if(run)m+='<li class="note"><div class="who">Verification in progress</div>Sending customer traffic and breaking a server mid-stream. This takes about a minute.<div class="bar"><i></i></div></li>';
+  if(run)m+='<li class="note"><div class="who">Verification in progress</div>Calling the customer and asking them to retry, to see if the issue is resolved. This takes about a minute.<div class="bar"><i></i></div></li>';
   m+="</ul></div>";
  }else{
   var sc=picked&&S.scenarios.filter(function(x){return x.n===picked})[0];

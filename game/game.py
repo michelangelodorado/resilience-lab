@@ -88,7 +88,7 @@ SCENARIOS = {
             "TLS 1.2 rule: classical groups only (X25519:P256:P384), because a hybrid post-quantum group cannot be used with TLS 1.2.",
         ],
         "static": True,
-        "intro": "Connecting as the mobile app, a current browser, an older browser and an older client.",
+        "intro": "calling customers on the mobile app, a current browser, an older browser and an older client and asking them to retry.",
     },
     3: {
         "dir": "s3",
@@ -412,7 +412,7 @@ def cmd_check(args):
     n = active_or_exit(state)
     s = sc_state(state, n)
     print("Running the proof test: " + SCENARIOS[n].get(
-        "intro", "sending customer traffic and breaking a server mid-stream."))
+        "intro", "calling the customer and asking them to retry, to see if the issue is resolved."))
     print("This takes about a minute. Please wait...\n")
     res = run_script(n, "check.sh", capture=True)
     lines = [ln for ln in (res.stdout or "").splitlines() if ln.startswith("{")]
