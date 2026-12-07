@@ -54,6 +54,7 @@ h2{font-size:14px;margin:-12px -16px 10px;padding:10px 16px;font-weight:700;colo
 .note-box{background:var(--tint);border-left:3px solid var(--blue);padding:8px 12px;margin-top:4px;border-radius:0 4px 4px 0}
 .res{padding:10px 14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;margin-top:4px;border-radius:4px}
 .res.pass{background:#cdefc4;border:1px solid var(--green)}.res.fail{background:#fde9e9;border:1px solid var(--red)}
+.tip{position:relative;display:inline-block}.tip:hover:after,.tip:focus-within:after{content:attr(data-tip);position:absolute;top:calc(100% + 9px);left:0;width:270px;background:#032d60;color:#fff;font-size:12px;line-height:1.45;font-weight:400;padding:9px 11px;border-radius:5px;z-index:60;box-shadow:0 4px 14px #0003;pointer-events:none;white-space:normal;animation:tipin .15s ease .35s both}.tip:hover:before,.tip:focus-within:before{content:"";position:absolute;top:calc(100% + 3px);left:18px;border:6px solid transparent;border-bottom-color:#032d60;border-top:0;z-index:61;pointer-events:none;animation:tipin .15s ease .35s both}@keyframes tipin{from{opacity:0}to{opacity:1}}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 button{font:inherit;font-weight:600;padding:0 14px;height:32px;border:1px solid #c9c7c5;border-radius:4px;background:#fff;color:var(--blue);cursor:pointer;white-space:nowrap}
 button:hover{background:var(--bg)}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button.primary:hover{background:var(--blued)}
@@ -137,9 +138,10 @@ function showMap(on){$("map").style.display=on?"flex":"none"}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")showMap(false)});
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function api(path,body){return fetch(path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){return r.json()})}
-function act(name,body){if(busy)return;busy=true;msg="";api("/api/"+name,body||{}).then(function(r){if(r.ok===false&&r.message&&name!=="check")msg=r.message;if(name==="start")picked=null;busy=false;return load()}).catch(function(){busy=false;msg="Could not reach the service desk."})}
-function load(){return api("/api/state").then(function(s){S=s;render()})}
-function loadHealth(){api("/api/health").then(function(h){if(!h.paused){H=h}}).catch(function(){})}
+function act(name,body){if(busy)return;busy=true;msg="";api("/api/"+name,body||{}).then(function(r){if(r.ok===false&&r.message&&name!=="check")msg=r.message;if(name==="start")picked=null;busy=false;lastS="";return load()}).catch(function(){busy=false;msg="Could not reach the service desk."})}
+var lastS="",lastH="";
+function load(){return api("/api/state").then(function(s){var j=JSON.stringify(s);S=s;if(j!==lastS){lastS=j;render()}})}
+function loadHealth(){api("/api/health").then(function(h){if(!h.paused){var j=JSON.stringify(h);H=h;if(j!==lastH){lastH=j;if(S)render()}}}).catch(function(){})}
 function tid(n){return"INC-0"+(100+n)}
 function stat(st){return st==="passed"?["resolved","Resolved"]:(st==="active"?["progress","In progress"]:(st==="skipped"?["hold","On hold"]:["","New"]))}
 function pri(n){var p=TK[n]||{pri:1};return p.pri===0?["p1","P1 Critical"]:["p2","P2 High"]}
@@ -175,10 +177,12 @@ function render(){
  if(S.complete)m+='<div class="win"><span><b>Game complete.</b> Congratulations, all '+S.scenarios.length+' tickets are resolved: '+S.total+" of "+S.max_points+" points.</span><button onclick=\"doneSeen=false;render()\">Show congratulations</button></div>";
  if(S.active&&(sel===S.active||!picked)){
   var n=S.active,run=job.running,t=TK[n]||{};
-  var b='<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Verify fix</button>"
-   +'<button onclick="if(confirm(\'Ask a senior engineer? This costs '+S.next_cost+' points.\'))act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Ask a senior engineer"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>"
-   +'<button onclick="if(confirm(\'Roll back the environment to how it was when this ticket was opened?\'))act(\'reset\')"'+(run?" disabled":"")+">Roll back my changes</button>"
-   +'<button onclick="if(confirm(\'Put this ticket on hold? It scores 0 for now, and you can reopen it later.\'))act(\'skip\')"'+(run?" disabled":"")+">Put on hold</button>";
+  function tip(txt,html){return'<span class="tip" data-tip="'+esc(txt)+'">'+html+"</span>"}
+  var hintTip=S.next_cost==null?"You have used all three hints for this ticket.":"Get a hint from a senior engineer. It costs "+S.next_cost+" points off this ticket and you are asked to confirm first. Each ticket has up to three hints.";
+  var b=tip("Run the proof test. The game calls the customer and asks them to retry. If it works, the ticket is resolved and you earn the points. Takes about a minute.",'<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Verify fix</button>")
+   +tip(hintTip,'<button onclick="if(confirm(\'Ask a senior engineer? This costs '+S.next_cost+' points.\'))act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Ask a senior engineer"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>")
+   +tip("Undo all your changes and put this ticket back to its broken starting point. Hints you already used stay counted.",'<button onclick="if(confirm(\'Roll back the environment to how it was when this ticket was opened?\'))act(\'reset\')"'+(run?" disabled":"")+">Roll back my changes</button>")
+   +tip("Park this ticket for now. The lab is put back to healthy, you score 0 for it, and you can reopen it later. Hints already used still count.",'<button onclick="if(confirm(\'Put this ticket on hold? It scores 0 for now, and you can reopen it later.\'))act(\'skip\')"'+(run?" disabled":"")+">Put on hold</button>");
   h=hl(n,S.title,"active",b);
   if(msg)m+='<div class="banner">'+esc(msg)+"</div>";
   m+='<div class="card"><h2>Case details</h2><div class="impact"><b>Reported by:</b> '+esc(t.from||"")+' &nbsp;&middot;&nbsp; <b>Business impact:</b> '+esc(t.impact||"")+'</div><div class="two"><div><div class="lab">Customer description</div><div class="desc">'+esc(S.customer||S.alert)+'</div></div><div class="an"><div class="lab">L1 Support initial analysis</div><div class="desc">'+esc(S.analysis||"")+"</div></div></div></div>";
@@ -227,9 +231,9 @@ function endGame(){
  if(busy||(S.job&&S.job.running))return;
  if(!confirm("End the game? This puts the whole lab back to healthy and clears everything on this client: your progress and your name. Your final score stays on the leaderboard."))return;
  busy=true;$("end").disabled=true;$("rmsg").textContent="Ending the game and resetting the lab, this takes about a minute...";
- api("/api/end",{}).then(function(r){busy=false;$("end").disabled=false;picked=null;briefChecked=false;doneSeen=false;$("rmsg").textContent=r.ok===false?(r.message||"Could not end the game."):"";return load()}).catch(function(){busy=false;$("end").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
+ api("/api/end",{}).then(function(r){busy=false;$("end").disabled=false;picked=null;briefChecked=false;doneSeen=false;$("rmsg").textContent=r.ok===false?(r.message||"Could not end the game."):"";lastS="";return load()}).catch(function(){busy=false;$("end").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
 $("nok").onclick=function(){var v=$("nin").value.trim();if(!v){$("nerr").textContent="Enter a name first.";return}
- api("/api/name",{name:v}).then(function(r){if(r.ok){$("nerr").textContent="";return load()}$("nerr").textContent=r.message||"That name is not available."})};
+ api("/api/name",{name:v}).then(function(r){if(r.ok){$("nerr").textContent="";lastS="";return load()}$("nerr").textContent=r.message||"That name is not available."})};
 $("nin").oninput=function(){$("nerr").textContent=""};
 load();loadHealth();setInterval(load,2000);setInterval(loadHealth,5000);
 </script></body></html>
