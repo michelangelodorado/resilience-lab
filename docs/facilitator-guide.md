@@ -30,6 +30,8 @@ Roles: one presenter, one or two floor helpers (about 1 per 8 participants), one
 
 **Workshop countdown:** the room screen shows a countdown. Open the board as `https://leaderboard.f5-hackathon.com/admin` on your own laptop (not the projector: the room screen at `/` shows no controls). The browser asks for a login: any user name, and the admin password as the password (the token unless you set `SCOREBOARD_ADMIN_PASS`). Nothing secret appears in the address bar to get the Start, Pause, Resume, +5, -5 and Reset buttons, set the minutes (for example 90, or the time left for the scenarios) and press Start. The clock is stored on the scoreboard server, so a page reload or a second screen shows the same time. It turns amber at 10 minutes and red at 2 minutes. It is only a clock for the room and never changes scores. The board also shows the current leader (names, if tied). The same admin page has a **Clear scores** button (it asks to confirm) that wipes all scores, the progress feed and player names, for example after a test run; it leaves the timer alone. From a terminal: `curl -X POST -u admin:<password> https://leaderboard.f5-hackathon.com/admin/reset`.
 
+A player appears on the board (with no points yet) and in the progress feed as "joined" the moment they set their name in the Service Desk, so you can watch the room fill up before the first ticket. If they change their name before doing anything else, the old name disappears. The list of signed-in names is kept across scoreboard restarts and is cleared by **Clear scores**.
+
 Scoring in one line for the room: 100 points per scenario, minus 10 / 20 / 30 for hints one to three. Time is not scored. Ties are broken by fewer hints, then fewer failed checks.
 
 ## 3. Scenario notes

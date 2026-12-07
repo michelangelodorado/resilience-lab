@@ -5,7 +5,8 @@
 
   POST /score                 from `game check` (JSON: name, player_id, scenario, points,
                               hints, attempts, revenue_lost)
-  GET  /check-name?name=&player_id=   200 if the name is free or already yours, 409 if taken
+  GET  /check-name?name=&player_id=   200 if the name is free or already yours, 409 if taken.
+                              A new name is reserved and the player shows on the board at once (no points yet)
   POST /event                 from `game start` and `game skip` (JSON: name, player_id, scenario,
                               type = started | skipped), for the progress feed
   GET  /                      live leaderboard page for the projector: per-scenario columns and a
@@ -50,9 +51,14 @@ EVENTS_STORE = STORE.with_name(STORE.name + ".events")
 events = json.loads(EVENTS_STORE.read_text()) if EVENTS_STORE.exists() else []   # oldest first
 SHORT = {1: "Login", 2: "Transfer", 3: "Wide IP", 4: "TTL", 5: "PQC"}
 N_SCEN = 5
-claimed = {}                                                       # name -> player_id (from /check-name)
+CLAIMED_STORE = STORE.with_name(STORE.name + ".players")
+claimed = json.loads(CLAIMED_STORE.read_text()) if CLAIMED_STORE.exists() else {}   # name -> player_id (signed in)
 for _rec in scores.values():
     claimed.setdefault(_rec["name"], _rec.get("player_id"))
+
+
+def save_claimed():
+    CLAIMED_STORE.write_text(json.dumps(claimed))
 
 
 TIMER_STORE = STORE.with_name(STORE.name + ".timer")
@@ -106,6 +112,8 @@ def leaderboard():
     def player(name):
         return players.setdefault(name, {"name": name, "total": 0, "solved": 0, "hints": 0, "attempts": 0,
                                          "revenue_lost": 0, "scenarios": {}, "current": None})
+    for name in claimed:                                # signed in, even before the first ticket
+        player(name)
     for rec in scores.values():
         p = player(rec["name"])
         p["total"] += rec["points"]
@@ -115,6 +123,8 @@ def leaderboard():
         p["revenue_lost"] += rec.get("revenue_lost") or 0
         p["scenarios"][str(rec["scenario"])] = {"status": "passed", "points": rec["points"]}
     for ev in events:                                   # oldest first, so the last event wins
+        if ev["type"] == "joined":
+            continue
         p = player(ev["name"])
         key = str(ev["scenario"])
         if ev["type"] == "started":
@@ -134,6 +144,9 @@ def leaderboard():
 def feed(limit=14):
     out = []
     for ev in reversed(events[-limit:]):
+        if ev["type"] == "joined":
+            out.append({"seq": ev["seq"], "type": "joined", "text": "%s joined" % ev["name"]})
+            continue
         label = SHORT.get(ev["scenario"], "S%d" % ev["scenario"])
         verb = {"started": "started", "skipped": "skipped", "passed": "fixed"}.get(ev["type"], ev["type"])
         text = "%s %s S%d %s" % (ev["name"], verb, ev["scenario"], label)
@@ -180,7 +193,7 @@ tr:last-child td{border-bottom:0}tbody tr:hover td{background:#111}
 .tot{font-size:26px;font-weight:800}.lead .tot{color:var(--amber)}
 .feed{max-height:760px;overflow:hidden}.f{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);font-size:20px;line-height:1.35}
 .f:last-child{border-bottom:0}.ic{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;margin-top:1px;color:#000}
-.f.passed .ic{background:var(--green)}.f.skipped .ic{background:var(--amber)}.f.started .ic{background:var(--blue)}
+.f.passed .ic{background:var(--green)}.f.skipped .ic{background:var(--amber)}.f.started .ic{background:var(--blue)}.f.joined .ic{background:var(--dim)}
 .f .pts{color:var(--green);font-weight:600}.f b{font-weight:600}.f .t{color:var(--mute)}
 .empty{color:var(--mute);padding:34px 22px;text-align:center;font-size:20px}
 @media(max-width:1100px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.card{overflow-x:auto}header{padding:24px}main{padding:8px 24px 32px}}
@@ -207,6 +220,7 @@ function cell(p,n){var s=p.scenarios[String(n)];
  if(s.status==="working")return'<td class=c><span class="pill work">live</span></td>';
  return'<td class=c><span class="pill skip">skipped</span></td>'}
 function feedItem(e){
+ if(e.type==="joined")return'<div class="f joined"><span class=ic>+</span><div><b>'+esc(e.text.replace(/ joined$/,""))+'</b> <span class=t>joined</span></div></div>';
  var m=/^(.*?) (started|skipped|fixed) (S\\d+ .*?)(?: \\(\\+(\\d+)\\))?$/.exec(e.text),ic=e.type==="passed"?"&#10003;":(e.type==="skipped"?"&#8631;":"&#9654;");
  var body=m?'<b>'+esc(m[1])+'</b> <span class=t>'+m[2]+'</span> '+esc(m[3])+(m[4]?' <span class=pts>+'+m[4]+'</span>':''):esc(e.text);
  return'<div class="f '+e.type+'"><span class=ic>'+ic+'</span><div>'+body+'</div></div>'}
@@ -307,7 +321,14 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(400, b'{"error":"name required"}')
                 if name_taken(name, pid):
                     return self.send(409, b'{"error":"name taken"}')
-                claimed.setdefault(name, pid)
+                if name not in claimed:
+                    used = {r["name"] for r in scores.values()} | {e["name"] for e in events if e["type"] != "joined"}
+                    for old in [n for n, o in claimed.items() if o == pid and pid and n not in used]:
+                        claimed.pop(old)             # the player changed name before doing anything
+                        events[:] = [e for e in events if not (e["type"] == "joined" and e["name"] == old)]
+                    claimed[name] = pid
+                    add_event(name, 0, "joined")
+                    save_claimed()
                 return self.send(200, b'{"ok":true}')
             if url.path == "/leaderboard.json":
                 return self.send(200, json.dumps(leaderboard()).encode())
@@ -334,6 +355,7 @@ class Handler(BaseHTTPRequestHandler):
                 scores.clear()
                 events.clear()
                 claimed.clear()
+                save_claimed()
                 STORE.write_text(json.dumps(scores))
                 EVENTS_STORE.write_text(json.dumps(events))
             return self.send(200, b'{"ok":true}')
@@ -355,6 +377,7 @@ class Handler(BaseHTTPRequestHandler):
                 events[:] = [e for e in events if e["name"] not in names]
                 for n in names:
                     claimed.pop(n, None)
+                save_claimed()
                 STORE.write_text(json.dumps(scores, indent=2))
                 EVENTS_STORE.write_text(json.dumps(events))
             return self.send(200, b'{"ok":true}')
@@ -393,7 +416,9 @@ class Handler(BaseHTTPRequestHandler):
         with lock:
             if name_taken(name, pid):
                 return self.send(409, b'{"error":"name taken"}')
-            claimed.setdefault(name, pid)
+            if name not in claimed:
+                claimed[name] = pid
+                save_claimed()
             if self.path == "/score":
                 scores["%s|%d" % (name, scenario)] = rec
                 STORE.write_text(json.dumps(scores, indent=2))
