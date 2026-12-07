@@ -105,14 +105,14 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
 <div class="modal brief" id="brief" style="display:none"><div class="card"><h1>Welcome to the Resilience Lab</h1>
  <p class="sub">Five Nines Financial is a bank in Singapore. You are the on-call engineer and the BIG-IP expert. Customers are calling in, and five tickets are waiting for you.</p>
  <div class="g3">
-  <div class="bx"><b>Your mission</b>Read the ticket, find the root cause on the BIG-IPs and fix the configuration. Then click Verify fix. A ticket is resolved only when the proof check passes.</div>
+  <div class="bx"><b>Your mission</b>Read the ticket, find the root cause on the BIG-IPs and fix the configuration. Then click Verify fix. A ticket is resolved only when the proof check passes. <b style="display:inline;margin:0">You do not need to create anything new:</b> every object you need already exists, so modify the existing configuration.</div>
   <div class="bx"><b>How a ticket reads</b><u>Customer description</u> is what the customer saw. <u>L1 support initial analysis</u> is what first-line support already checked. The real cause is still yours to find.</div>
   <div class="bx"><b>Scoring</b>Each ticket is worth 100 points. Hints cost 10, 20 and 30 points, and you confirm before each one. Time and failed checks cost nothing. The Hall of Uptime ranks points, then fewer hints.</div>
  </div>
  <div class="g3">
   <div class="bx"><b>Your workstation</b>You work from this client machine. The network diagram and the BIG-IP access details are on the right of the Service Desk. Open the BIG-IPs by name in the browser or with SSH for tmsh.</div>
   <div class="bx"><b>Safe to experiment</b>Nothing is permanent. Verify fix checks the live service, and every ticket can be put back to its broken starting point.</div>
-  <div class="bx"><b>Tips</b><ul><li>Reproduce the problem first</li><li>Change one thing at a time</li><li>Check both data centres</li><li>Stuck on the lab itself? Ask the facilitator</li></ul></div>
+  <div class="bx"><b>Tips</b><ul><li>Reproduce the problem first</li><li>Change one thing at a time</li><li>Modify existing objects, do not create new ones</li><li>Check both data centres</li><li>Stuck on the lab itself? Ask the facilitator</li></ul></div>
  </div>
  <div class="btns"><button class="primary" id="bok" onclick="closeBrief()">Start my shift</button><a href="/briefing.pdf" target="_blank" style="padding:7px 12px;color:var(--blue)">Download as PDF</a></div></div></div>
 <div class="modal" id="nm" style="display:none"><div class="card"><h2>Service Desk sign-in</h2>
