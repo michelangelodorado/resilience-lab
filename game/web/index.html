@@ -97,7 +97,7 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
 <div class="modal done" id="done" style="display:none"><div class="card"><div style="font-size:44px;line-height:1">&#127881;</div><h1>Congratulations, <span id="dname"></span>!</h1>
  <p>You resolved every ticket. The game is complete.</p><p>Five Nines Financial stayed online, and so did your reputation.</p>
  <div class="big"><span id="dscore"></span> / <span id="dmax"></span></div><p style="color:var(--mute)">points &middot; <span id="dhints"></span> hints used</p>
- <table class="bk"><thead><tr><th>Ticket</th><th class="n">Hints</th><th class="n">Failed checks</th><th class="n">Hint cost</th><th class="n">Points</th></tr></thead><tbody id="dbk"></tbody><tfoot id="dft"></tfoot></table>
+ <table class="bk"><thead><tr><th>Ticket</th><th class="n">Hints</th><th class="n">Hint cost</th><th class="n">Points</th></tr></thead><tbody id="dbk"></tbody><tfoot id="dft"></tfoot></table>
  <div class="btns"><a id="dlb" class="primary" style="display:none;padding:7px 14px;border-radius:4px;background:var(--blue);color:#fff;font-weight:600" href="#" target="_blank">See the Hall of Uptime</a><button onclick="closeDone()">Close</button></div></div></div>
 <div class="modal" id="nm" style="display:none"><div class="card"><h2>Service Desk sign-in</h2>
  <div style="color:var(--mute);font-size:14px">Welcome to the on-call rota. Enter the name that will appear on the leaderboard. Choose wisely, your colleagues will read it.</div>
@@ -146,8 +146,8 @@ function render(){
   return'<div class="tk '+p[0]+(sel===s.n?" act":"")+'" onclick="pick('+s.n+')"><div class="t"><div class="id">'+tid(s.n)+"</div>"+esc(s.title)+"</div>"+chip+"</div>"}).join("");
  var m="",h="",job=S.job||{};
  if(S.complete){var hu=S.scenarios.reduce(function(a,x){return a+x.hints},0);$("dname").textContent=S.name;$("dscore").textContent=S.total;$("dmax").textContent=S.max_points;$("dhints").textContent=hu;
-  var pen=0,att=0;$("dbk").innerHTML=S.scenarios.map(function(x){var c=100-x.points;pen+=c;att+=x.attempts;return"<tr><td class=t>"+tid(x.n)+" &middot; "+esc(x.title)+'</td><td class="n">'+x.hints+'</td><td class="n">'+x.attempts+'</td><td class="n'+(c?" neg":"")+'">'+(c?"-"+c:"0")+'</td><td class="n"><b>'+x.points+"</b></td></tr>"}).join("");
-  $("dft").innerHTML='<tr><td>Total</td><td class="n">'+hu+'</td><td class="n">'+att+'</td><td class="n neg">'+(pen?"-"+pen:"0")+'</td><td class="n">'+S.total+" / "+S.max_points+"</td></tr>";
+  var pen=0,att=0;$("dbk").innerHTML=S.scenarios.map(function(x){var c=100-x.points;pen+=c;att+=x.attempts;return"<tr><td class=t>"+tid(x.n)+" &middot; "+esc(x.title)+'</td><td class="n">'+x.hints+'</td><td class="n'+(c?" neg":"")+'">'+(c?"-"+c:"0")+'</td><td class="n"><b>'+x.points+"</b></td></tr>"}).join("");
+  $("dft").innerHTML='<tr><td>Total</td><td class="n">'+hu+'</td><td class="n neg">'+(pen?"-"+pen:"0")+'</td><td class="n">'+S.total+" / "+S.max_points+"</td></tr>";
   if(S.leaderboard_url){$("dlb").style.display="";$("dlb").href=S.leaderboard_url}
   if(!doneSeen&&!busy){$("done").style.display="flex"}}else{$("done").style.display="none";doneSeen=false}
  if(S.complete)m+='<div class="win"><span><b>Game complete.</b> Congratulations, all '+S.scenarios.length+' tickets are resolved: '+S.total+" of "+S.max_points+" points.</span><button onclick=\"doneSeen=false;render()\">Show congratulations</button></div>";
