@@ -67,6 +67,8 @@ Scoring reminder: 100 points per ticket, minus 10, 20 and 30 for hints one to th
 
 **Root cause.** Wide IP `login.f9f.com` contains only `dc1_login_gpool`. When DC1 login fails, there is no second pool for DNS to use.
 
+**Context given to the player.** DC1 login is down on purpose (planned maintenance) and the ticket says not to bring it back. The only fault they should chase is why DNS does not send customers to DC2.
+
 **How to find it.**
 1. On dc1-dns: `tmsh list gtm wideip a login.f9f.com` shows one pool. Compare with `tmsh list gtm wideip a transfer.f9f.com`, which has both. [DNS, GSLB, Wide IPs, `login.f9f.com`, Pools]
 2. From the client: `dig +short @10.1.10.4 login.f9f.com` keeps returning `10.1.10.111` after DC1 login is down.

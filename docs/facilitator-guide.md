@@ -60,7 +60,7 @@ Each entry gives the story to tell, the expected fix, other fixes that also pass
 - **Debrief hook:** warm standby capacity and what "available" means; how it maps to DR design.
 
 ### S3: Wide IP has no DC2 pool
-- **Story:** "DC1 login is down, DC2 is fine, but DNS keeps pointing customers at DC1."
+- **Story:** "DC1 login is in planned maintenance, so it is down on purpose. DC2 is fine and should take over, but DNS keeps pointing customers at DC1." The ticket says so in plain words, so players do not spend time asking why DC1 is down or trying to bring it back (they cannot fix the app from the BIG-IPs anyway: the fault is in DNS).
 - **What is broken:** wide IP `login.f9f.com` has only the DC1 pool.
 - **Expected fix:** add `dc2_login_gpool` to the wide IP after `dc1_login_gpool`.
   - tmsh: `modify gtm wideip a login.f9f.com pools replace-all-with { dc1_login_gpool { order 0 } dc2_login_gpool { order 1 } }` [VERIFY]

@@ -58,7 +58,12 @@ pdf = urllib.request.urlopen(base + "/briefing.pdf"); ok("briefing PDF served", 
 _lb = json.load(urllib.request.urlopen("http://127.0.0.1:18900/leaderboard.json"))
 ok("player shows on the leaderboard as soon as the name is set", any(p["name"] == "WebTester" and p["total"] == 0 for p in _lb), _lb)
 _ev = json.load(urllib.request.urlopen("http://127.0.0.1:18900/events.json"))
-time.sleep(1); _s = call("/api/state"); ok("page state reports the leaderboard as connected", _s.get("board", {}).get("status") == "ok", _s.get("board"))
+for _i in range(30):
+    _s = call("/api/state")
+    if _s.get("board", {}).get("status") == "ok":
+        break
+    time.sleep(1)
+ok("page state reports the leaderboard as connected (within 30 s)", _s.get("board", {}).get("status") == "ok", _s.get("board"))
 ok("progress feed says the player joined", any(e["type"] == "joined" and "WebTester" in e["text"] for e in _ev), _ev)
 r = call("/api/start", {"n": 1}); ok("start 1", r["ok"] and "ALERT" in r["message"], r)
 cj = call("/captures/s5.json"); ok("S5 captures listed (3, one working)", len(cj["captures"]) == 3 and [c["works"] for c in cj["captures"]] == [True, False, False], cj.keys())

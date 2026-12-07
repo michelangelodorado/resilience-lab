@@ -129,7 +129,7 @@ function closeDone(){doneSeen=true;$("done").style.display="none"}
 var TK={1:{pri:1,svc:"Customer login (DC1)",from:"A customer, via Customer Care (and one very loud tweet)",impact:"About a third of customers cannot log in"},
  2:{pri:0,svc:"Fund transfers (DC1)",from:"A customer, via Payments Operations",impact:"Customers cannot move money. Money is not amused"},
  5:{pri:1,svc:"Customer login (DC1, security)",from:"A customer, via Information Security",impact:"Browsers and older clients cannot connect. The mobile app is fine and smug about it"},
- 3:{pri:0,svc:"Customer login (both data centres)",from:"A customer, via Network Operations",impact:"DC1 login is down and customers are not being sent to DC2"},
+ 3:{pri:0,svc:"Customer login (both data centres)",from:"A customer, via Network Operations",impact:"DC1 login is in maintenance (on purpose) and customers are not being sent to DC2"},
  4:{pri:1,svc:"Customer login (both data centres)",from:"A customer, via Customer Care",impact:"Failover happens, eventually. Customers have noticed the eventually"}};
 function $(i){return document.getElementById(i)}
 function showMap(on){$("map").style.display=on?"flex":"none"}
