@@ -77,7 +77,7 @@ buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     g.print_congratulations(st)
 out = buf.getvalue()
-good = ok and not_ok and "CONGRATULATIONS, Tester" in out and "500 of 500" in out and "game is complete" in out
+good = ok and not_ok and "CONGRATULATIONS, Tester" in out and "500 of 500" in out and "game is complete" in out and "Score breakdown" in out and "INC-0105" in out
 print(("PASS" if good else "FAIL") + "  completion: all resolved = congratulations, on hold does not count")
 sys.exit(0 if good else 1)
 PYEOF

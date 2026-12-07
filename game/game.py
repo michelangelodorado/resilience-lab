@@ -164,6 +164,12 @@ def print_congratulations(state):
     print("  Five Nines Financial stayed online, and so did your reputation.")
     print("  Final score: %d of %d points   Hints used: %d" % (total, best, hints))
     print("=" * 62)
+    print("\nScore breakdown (100 points per ticket, minus the cost of hints):")
+    print("  %-8s %-34s %5s %7s %7s" % ("Ticket", "", "Hints", "Failed", "Points"))
+    for n, sc in SCENARIOS.items():
+        s = state["scenarios"].get(str(n), {})
+        print("  INC-0%d  %-34s %5d %7d %7d" % (100 + n, sc["title"][:34], s.get("hints", 0), s.get("attempts", 0), s.get("points", 0)))
+    print("  %-8s %-34s %5d %7s %7d" % ("Total", "", hints, "", total))
 
 
 # ------------------------------------------------------------------ helpers
