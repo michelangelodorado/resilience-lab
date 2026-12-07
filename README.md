@@ -186,7 +186,7 @@ Additional things to verify on a real VE:
 
 Run on the client VM: `python3 game/game.py <command>` (alias it to `game`).
 
-The participant interface is the **web page** (`game web`, opened automatically at login on the client): ticket queue, ticket details (customer description and L1 analysis), work notes (hints) and buttons for Verify fix, Hint, Reset and Skip. The CLI below does the same and the two share one state file, so they can be mixed. **Start over** in the page (or `game restart`) heals the whole lab and clears the player's points and leaderboard entry.
+The participant interface is the **web page** (`game web`, opened automatically at login on the client): ticket queue, ticket details (customer description and L1 analysis), work notes (hints) and buttons for Verify fix, Hint, Reset and Skip. The CLI below does the same and the two share one state file, so they can be mixed. **End game** in the page header (or `game end`) heals the whole lab and clears the player's progress but keeps the final score on the leaderboard; `game restart` also removes the leaderboard entry.
 
 | Command | What it does |
 |---------|--------------|
