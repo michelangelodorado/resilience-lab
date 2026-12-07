@@ -65,6 +65,7 @@ button:disabled{opacity:.5;cursor:default}
 .modal .card{width:400px}.modal.done .card{width:620px;max-width:94vw;text-align:center;border-top:4px solid var(--green)}.done h1{margin:4px 0 6px;font-size:26px}.done .big{font-size:40px;font-weight:700;color:var(--green);margin:8px 0 2px}.done p{margin:6px 0;font-size:14px}.bk{width:100%;border-collapse:collapse;font-size:13px;text-align:left;margin-top:10px}.bk th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:4px 6px;border-bottom:1px solid var(--line)}.bk td{padding:6px;border-bottom:1px solid var(--line)}.bk td.n,.bk th.n{text-align:right;white-space:nowrap}.bk td.t{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bk tfoot td{font-weight:700;border-bottom:0}.bk .neg{color:var(--red)}.done .btns{justify-content:center;margin-top:16px}.win{background:#e7f6ec;border:1px solid #b5e2c4;border-radius:4px;padding:10px 14px;display:flex;align-items:center;gap:12px;justify-content:space-between}
 .modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center}.modal .card{width:400px}.modal.map{align-items:flex-start;overflow:auto;padding:24px 0}.modal.map .card{width:min(1100px,94vw);position:relative}.modal.map .x{position:absolute;top:8px;right:12px;background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:#000;min-height:0;padding:4px 10px}.maphint{color:var(--mute);font-size:13px;margin:0 0 10px}.maphint a{color:var(--blue)}
 .asset.cap .pc{background:#000;color:#fff;font:700 15px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;padding:22px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.asset.cap .pc i{font-style:normal;color:var(--red)}
+.modal.brief{align-items:flex-start;overflow:auto;padding:24px 0}.modal.brief .card{width:min(860px,94vw);position:relative}.brief h1{margin:0 0 4px;font-size:24px}.brief .sub{color:var(--mute);font-size:14px;margin:0 0 12px}.brief .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.brief .bx{border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px;background:#fafbfc}.brief .bx b{display:block;margin-bottom:4px;font-size:13px}.brief ul{margin:4px 0 0;padding-left:18px;font-size:13px}.brief li{margin:2px 0}.brief details{margin:8px 0;font-size:13px}.brief summary{cursor:pointer;font-weight:600}.brief dl{margin:6px 0 0;display:grid;grid-template-columns:130px 1fr;gap:4px 10px}.brief dt{font-weight:600}.brief dd{margin:0;color:var(--mute)}
 .modal.cap{align-items:flex-start;overflow:auto;padding:24px 0}.modal.cap .card{width:min(1180px,96vw);position:relative}.modal.cap .x{position:absolute;top:8px;right:12px;background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:#000;min-height:0;padding:0 6px}
 .ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.ctabs button.on{background:#000;color:#fff;border-color:#000}
 .cmeta{color:var(--mute);font-size:13px;margin:0 0 10px}.cres{display:inline-block;padding:2px 8px;font-size:12px;font-weight:700;margin-left:8px}.cres.ok{background:#b2dfc4}.cres.no{background:#f8b2bf}
@@ -78,7 +79,7 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
 @media(max-width:1000px){html,body{height:auto}body{overflow:auto}.body{grid-template-columns:1fr}.col,.mainb{overflow:visible}.search{display:none}}
 </style></head><body>
 <div class="gh"><div class="logo">59</div><div class="brand">Five Nines Financial</div><div class="sp"></div><div class="search">Search cases and more...</div><div class="sp"></div><div class="me"><span class="pts">Points <span id="total">0</span></span><span class="av" id="av">?</span><span id="who"></span></div></div>
-<div class="nav"><div class="app">Service Desk</div><span class="tab on">Cases</span><a id="net" href="#" onclick="showMap(true);return false">Network diagram</a><a id="lb" href="#" target="_blank" style="display:none">Hall of Uptime</a></div>
+<div class="nav"><div class="app">Service Desk</div><span class="tab on">Cases</span><a id="net" href="#" onclick="showMap(true);return false">Network diagram</a><a id="bn" href="#" onclick="showBrief(true);return false">Briefing</a><a id="lb" href="#" target="_blank" style="display:none">Hall of Uptime</a></div>
 <div class="body">
  <div class="col">
   <div class="card"><h2>My open cases</h2><div class="lst" id="list"></div>
@@ -99,6 +100,25 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
  <div class="big"><span id="dscore"></span> / <span id="dmax"></span></div><p style="color:var(--mute)">points &middot; <span id="dhints"></span> hints used</p>
  <table class="bk"><thead><tr><th>Ticket</th><th class="n">Hints</th><th class="n">Hint cost</th><th class="n">Points</th></tr></thead><tbody id="dbk"></tbody><tfoot id="dft"></tfoot></table>
  <div class="btns"><a id="dlb" class="primary" style="display:none;padding:7px 14px;border-radius:4px;background:var(--blue);color:#fff;font-weight:600" href="#" target="_blank">See the Hall of Uptime</a><button onclick="closeDone()">Close</button></div></div></div>
+<div class="modal brief" id="brief" style="display:none"><div class="card"><h1>Welcome to the Resilience Lab</h1>
+ <p class="sub">Five Nines Financial is a bank in Singapore. You are the on-call engineer and the BIG-IP expert. Customers are calling in, and five tickets are waiting for you.</p>
+ <div class="g3">
+  <div class="bx"><b>Your mission</b>Read the ticket, find the root cause on the BIG-IPs and fix the configuration. Then click Verify fix. A ticket is resolved only when the proof check passes.</div>
+  <div class="bx"><b>How a ticket reads</b><u>Customer description</u> is what the customer saw. <u>L1 support initial analysis</u> is what first-line support already checked. The real cause is still yours to find.</div>
+  <div class="bx"><b>Scoring</b>Each ticket is worth 100 points. Hints cost 10, 20 and 30 points, and you confirm before each one. Time and failed checks cost nothing. The Hall of Uptime ranks points, then fewer hints.</div>
+ </div>
+ <div class="g3">
+  <div class="bx"><b>Your workstation</b>You work from this client machine. The network diagram and the BIG-IP access details are on the right of the Service Desk. Open the BIG-IPs by name in the browser or with SSH for tmsh.</div>
+  <div class="bx"><b>Safe to experiment</b>Nothing is permanent. Verify fix checks the live service, and every ticket can be put back to its broken starting point.</div>
+  <div class="bx"><b>Tips</b><ul><li>Reproduce the problem first</li><li>Change one thing at a time</li><li>Check both data centres</li><li>Stuck on the lab itself? Ask the facilitator</li></ul></div>
+ </div>
+ <details><summary>Terms used in the tickets</summary><dl>
+  <dt>Health monitor</dt><dd>The probe a BIG-IP uses to decide whether a server or pool member is up.</dd>
+  <dt>Priority group</dt><dd>Keeps standby members idle until the primary members fail, then brings them in.</dd>
+  <dt>Wide IP</dt><dd>A DNS name on BIG-IP DNS that answers with an address from one of several pools or data centres.</dd>
+  <dt>TTL</dt><dd>How long a client may keep a DNS answer before asking again.</dd>
+  <dt>PQC</dt><dd>Post-quantum cryptography: TLS key exchange that resists future quantum computers.</dd></dl></details>
+ <div class="btns"><button class="primary" id="bok" onclick="closeBrief()">Start my shift</button></div></div></div>
 <div class="modal" id="nm" style="display:none"><div class="card"><h2>Service Desk sign-in</h2>
  <div style="color:var(--mute);font-size:14px">Welcome to the on-call rota. Enter the name that will appear on the leaderboard. Choose wisely, your colleagues will read it.</div>
  <input id="nin" maxlength="40" placeholder="Your name"><div class="bad" id="nerr" style="font-size:13px;margin:-6px 0 8px"></div>
@@ -108,7 +128,11 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
 </div></div>
 <div class="modal cap" id="cap" style="display:none" onclick="if(event.target===this)showCap(false)"><div class="card"><button class="x" onclick="showCap(false)" aria-label="Close">&times;</button><h2>Sample packet captures: login VIP</h2><div id="capbody"><div class="empty">Loading captures...</div></div></div></div>
 <script>
-var S=null,H=null,msg="",picked=null,busy=false,doneSeen=false;
+var S=null,H=null,msg="",picked=null,busy=false,doneSeen=false,briefChecked=false;
+function showBrief(v){$("brief").style.display=v?"flex":"none"}
+function briefKey(){return"rl-brief:"+(S&&S.name||"")}
+function closeBrief(){showBrief(false);try{localStorage.setItem(briefKey(),"1")}catch(e){}}
+function briefSeen(){try{return localStorage.getItem(briefKey())==="1"}catch(e){return true}}
 function closeDone(){doneSeen=true;$("done").style.display="none"}
 var TK={1:{pri:1,svc:"Customer login (DC1)",from:"A customer, via Customer Care (and one very loud tweet)",impact:"About a third of customers cannot log in"},
  2:{pri:0,svc:"Fund transfers (DC1)",from:"A customer, via Payments Operations",impact:"Customers cannot move money. Money is not amused"},
@@ -140,6 +164,7 @@ function render(){
  $("who").textContent=S.name;$("av").textContent=(S.name||"?").trim().charAt(0).toUpperCase()||"?";$("total").textContent=S.total;
  if(S.leaderboard_url){$("lb").style.display="";$("lb").href=S.leaderboard_url}
  $("nm").style.display=S.needs_name?"flex":"none";
+ if(!S.needs_name&&!briefChecked){briefChecked=true;if(!briefSeen())showBrief(true)}
  var sel=picked||S.active;
  $("list").innerHTML=S.scenarios.map(function(s){var st=stat(s.status),p=pri(s.n);
   var chip='<span class="pill '+st[0]+'">'+(s.status==="passed"?"+"+s.points:st[1])+"</span>";
@@ -204,7 +229,7 @@ function restartAll(){
  if(busy||(S.job&&S.job.running))return;
  if(!confirm("Start over? This puts the whole lab back to healthy, clears your points and removes you from the leaderboard. This cannot be undone."))return;
  busy=true;$("rst").disabled=true;$("rmsg").textContent="Resetting the lab, this takes about a minute...";
- api("/api/restart",{}).then(function(r){busy=false;$("rst").disabled=false;picked=null;$("rmsg").textContent=r.ok===false?(r.message||"Reset failed."):"";return load()}).catch(function(){busy=false;$("rst").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
+ try{localStorage.removeItem(briefKey())}catch(e){}briefChecked=false;api("/api/restart",{}).then(function(r){busy=false;$("rst").disabled=false;picked=null;$("rmsg").textContent=r.ok===false?(r.message||"Reset failed."):"";return load()}).catch(function(){busy=false;$("rst").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
 function pick(n){if(S.active&&n===S.active){picked=null}else{picked=n}render()}
 $("nok").onclick=function(){var v=$("nin").value.trim();if(!v){$("nerr").textContent="Enter a name first.";return}
  api("/api/name",{name:v}).then(function(r){if(r.ok){$("nerr").textContent="";return load()}$("nerr").textContent=r.message||"That name is not available."})};
