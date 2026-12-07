@@ -57,9 +57,9 @@ has "skip scores zero"               "skipped \(0 points\)"         $G skip
 has "unavailable scenario refused"   "not available yet"            $G start 9
 has "leaderboard has the player"     "\"name\": \"Tester\".*\"total\": 170" curl -s http://127.0.0.1:18900/leaderboard.json
 has "leaderboard page renders"       "events.json"        curl -s http://127.0.0.1:18900/
-has "feed: Tester fixed S1"          "Tester fixed S1 Login \(\+70\)"  curl -s http://127.0.0.1:18900/events.json
-has "feed: Tester started S3"        "Tester started S3 Wide IP"    curl -s http://127.0.0.1:18900/events.json
-has "feed: Tester skipped S3"        "Tester skipped S3 Wide IP"    curl -s http://127.0.0.1:18900/events.json
+has "feed: Tester fixed S1"          "Tester fixed S1 \(\+70\)"  curl -s http://127.0.0.1:18900/events.json
+has "feed: Tester started S3"        "Tester started S3\b"    curl -s http://127.0.0.1:18900/events.json
+has "feed: Tester skipped S3"        "Tester skipped S3\b"    curl -s http://127.0.0.1:18900/events.json
 has "per-scenario: S1 passed, S3 skipped" "\"1\": \{\"status\": \"passed\", \"points\": 70\}.*\"3\": \{\"status\": \"skipped\"" curl -s http://127.0.0.1:18900/leaderboard.json
 
 # game completion: not complete while a ticket is open or on hold, congratulations when all are resolved

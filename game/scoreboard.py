@@ -50,7 +50,8 @@ lock = threading.Lock()
 scores = json.loads(STORE.read_text()) if STORE.exists() else {}   # "name|scenario" -> record
 EVENTS_STORE = STORE.with_name(STORE.name + ".events")
 events = json.loads(EVENTS_STORE.read_text()) if EVENTS_STORE.exists() else []   # oldest first
-SHORT = {1: "Login", 2: "Transfer", 3: "Wide IP", 4: "TTL", 5: "PQC"}
+# Topic names are deliberately not shown: the board is visible to all players and would hint at the root cause.
+SHORT = {}
 N_SCEN = 5
 CLAIMED_STORE = STORE.with_name(STORE.name + ".players")
 claimed = json.loads(CLAIMED_STORE.read_text()) if CLAIMED_STORE.exists() else {}   # name -> player_id (signed in)
@@ -148,9 +149,8 @@ def feed(limit=14):
         if ev["type"] == "joined":
             out.append({"seq": ev["seq"], "type": "joined", "text": "%s joined" % ev["name"]})
             continue
-        label = SHORT.get(ev["scenario"], "S%d" % ev["scenario"])
         verb = {"started": "started", "skipped": "skipped", "passed": "fixed"}.get(ev["type"], ev["type"])
-        text = "%s %s S%d %s" % (ev["name"], verb, ev["scenario"], label)
+        text = "%s %s S%d" % (ev["name"], verb, ev["scenario"])
         if ev["type"] == "passed" and ev.get("points") is not None:
             text += " (+%d)" % ev["points"]
         out.append({"seq": ev["seq"], "type": ev["type"], "text": text})
