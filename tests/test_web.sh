@@ -108,6 +108,7 @@ r = call("/api/end", {}); ok("end game succeeds", r["ok"] and "final score stays
 s = call("/api/state"); ok("end game clears progress, name and briefing", s["needs_name"] and s["total"] == 0 and s["active"] is None and s["briefed"] is False, s)
 lb2 = json.load(urllib.request.urlopen("http://127.0.0.1:18900/leaderboard.json"))
 ok("end game keeps the leaderboard entry", had and "EndTester" in json.dumps(lb2), lb2)
+r = call("/api/name", {"name": "EndTester"}); ok("same name can be used again after end game", r["ok"], r)
 raise SystemExit(fails)
 PY
 rc=$?

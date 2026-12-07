@@ -216,7 +216,7 @@ Player progress is stored in `~/.game/state.json` (override with `GAME_STATE`).
 ### Tests
 
 - `tests/run_tests.sh`: scenario scripts S1, S2, S3 and S4 against the mock (LTM pools, GSLB wide IP and TTL, and a UDP DNS server). For each: the broken lab must fail the check, the reference fix must pass it, reset must restore health. About 4 minutes.
-- `tests/test_web.sh`: the web page through its HTTP API (name, ticket, hint, failing and passing check, Start over, the captures, HTTPS with a certificate, plain http refused). All pass.
+- `tests/test_web.sh`: the web page through its HTTP API (name, ticket, hint, failing and passing check, End game and restart, the captures, HTTPS with a certificate, plain http refused). All pass.
 - `tests/test_game.sh`: the full participant flow through the CLI (name, start, status, hints, failing check, fix, passing check, scoring, duplicate-name and token refusal, a skipped GSLB scenario, leaderboard). All pass. As with the scenario tests, the mock is not BIG-IP.
 
 ## S5 (PQC) notes

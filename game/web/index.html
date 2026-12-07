@@ -83,7 +83,7 @@ input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;w
 <div class="body">
  <div class="col">
   <div class="card"><h2>My open cases</h2><div class="lst" id="list"></div>
-   <div class="btns" style="margin-top:12px"><button id="rst" onclick="restartAll()">Start over</button></div><div class="msg" id="rmsg"></div></div>
+   <div class="msg" id="rmsg"></div></div>
  </div>
  <div class="mid"><div id="hl"></div><div class="mainb" id="main"></div></div>
  <div class="col">
@@ -220,14 +220,8 @@ function capAsset(){var el=$("capasset");if(!el)return;
 function endGame(){
  if(busy||(S.job&&S.job.running))return;
  if(!confirm("End the game? This puts the whole lab back to healthy and clears everything on this client: your progress and your name. Your final score stays on the leaderboard."))return;
- busy=true;$("end").disabled=true;$("rst").disabled=true;$("rmsg").textContent="Ending the game and resetting the lab, this takes about a minute...";
- api("/api/end",{}).then(function(r){busy=false;$("end").disabled=false;$("rst").disabled=false;picked=null;briefChecked=false;doneSeen=false;$("rmsg").textContent=r.ok===false?(r.message||"Could not end the game."):"";return load()}).catch(function(){busy=false;$("end").disabled=false;$("rst").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
-function restartAll(){
- if(busy||(S.job&&S.job.running))return;
- if(!confirm("Start over? This puts the whole lab back to healthy, clears your points and removes you from the leaderboard. This cannot be undone."))return;
- busy=true;$("rst").disabled=true;$("rmsg").textContent="Resetting the lab, this takes about a minute...";
- briefChecked=false;api("/api/restart",{}).then(function(r){busy=false;$("rst").disabled=false;picked=null;$("rmsg").textContent=r.ok===false?(r.message||"Reset failed."):"";return load()}).catch(function(){busy=false;$("rst").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
-function pick(n){if(S.active&&n===S.active){picked=null}else{picked=n}render()}
+ busy=true;$("end").disabled=true;$("rmsg").textContent="Ending the game and resetting the lab, this takes about a minute...";
+ api("/api/end",{}).then(function(r){busy=false;$("end").disabled=false;picked=null;briefChecked=false;doneSeen=false;$("rmsg").textContent=r.ok===false?(r.message||"Could not end the game."):"";return load()}).catch(function(){busy=false;$("end").disabled=false;$("rmsg").textContent="Could not reach the service desk."})}
 $("nok").onclick=function(){var v=$("nin").value.trim();if(!v){$("nerr").textContent="Enter a name first.";return}
  api("/api/name",{name:v}).then(function(r){if(r.ok){$("nerr").textContent="";return load()}$("nerr").textContent=r.message||"That name is not available."})};
 $("nin").oninput=function(){$("nerr").textContent=""};

@@ -410,8 +410,12 @@ def cmd_restart(args, keep_score=False):
     if STATE_PATH.exists():
         STATE_PATH.unlink()
     if keep_score:
+        # Keep the player id so the same name can be used again and a replay updates the same leaderboard entry.
+        save_state({"name": os.environ.get("GAME_NAME") or os.environ.get("USER", "player"),
+                    "active": None, "scenarios": {}, "player_id": state["player_id"]})
         print("Game ended. The lab is healthy and everything on this client is cleared. Your final score stays on the leaderboard.")
     else:
+        STATE_PATH.exists() and STATE_PATH.unlink()
         print("Started over. The lab is healthy and your progress is cleared.")
 
 
