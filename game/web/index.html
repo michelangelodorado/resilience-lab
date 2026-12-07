@@ -8,7 +8,7 @@ body{margin:0;font-family:"Salesforce Sans",-apple-system,BlinkMacSystemFont,"Se
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .gh{background:#fff;border-bottom:1px solid var(--line);height:48px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px;border-top:3px solid var(--blue)}
 .logo{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
-.gh .brand{font-weight:700;font-size:14px}.gh .sp{flex:1}
+.endg{margin-left:28px;padding:3px 10px;font-size:12px;background:#fff;color:#a61a14;border:1px solid #d9b0ad;border-radius:4px;cursor:pointer}.endg:hover{background:#fdf2f1}.endg:disabled{opacity:.5;cursor:default}.gh .brand{font-weight:700;font-size:14px}.gh .sp{flex:1}
 .search{flex:0 1 460px;height:30px;border:1px solid var(--line);border-radius:15px;background:var(--bg);color:var(--mute);padding:0 14px;display:flex;align-items:center;font-size:13px}
 .me{display:flex;align-items:center;gap:8px;font-weight:600}.av{width:28px;height:28px;border-radius:50%;background:#5867e8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .pts{background:var(--tint);color:var(--blued);border-radius:12px;padding:2px 10px;font-weight:700}
@@ -78,12 +78,12 @@ button:disabled{opacity:.5;cursor:default}
 input{font:inherit;padding:8px 10px;border:1px solid #c9c7c5;border-radius:4px;width:100%;margin:8px 0 12px;background:#fff;color:#000}
 @media(max-width:1000px){html,body{height:auto}body{overflow:auto}.body{grid-template-columns:1fr}.col,.mainb{overflow:visible}.search{display:none}}
 </style></head><body>
-<div class="gh"><div class="logo">59</div><div class="brand">Five Nines Financial</div><div class="sp"></div><div class="search">Search cases and more...</div><div class="sp"></div><div class="me"><span class="pts">Points <span id="total">0</span></span><span class="av" id="av">?</span><span id="who"></span></div></div>
+<div class="gh"><div class="logo">59</div><div class="brand">Five Nines Financial</div><div class="sp"></div><div class="search">Search cases and more...</div><div class="sp"></div><div class="me"><span class="pts">Points <span id="total">0</span></span><span class="av" id="av">?</span><span id="who"></span></div><button id="end" class="endg" onclick="endGame()" title="Reset the lab and clear this client">End game</button></div>
 <div class="nav"><div class="app">Service Desk</div><span class="tab on">Cases</span><a id="net" href="#" onclick="showMap(true);return false">Network diagram</a><a id="bn" href="#" onclick="showBrief(true);return false">Briefing</a><a id="lb" href="#" target="_blank" style="display:none">Hall of Uptime</a></div>
 <div class="body">
  <div class="col">
   <div class="card"><h2>My open cases</h2><div class="lst" id="list"></div>
-   <div class="btns" style="margin-top:12px"><button id="rst" onclick="restartAll()">Start over</button> <button id="end" onclick="endGame()">End game</button></div><div class="msg" id="rmsg"></div></div>
+   <div class="btns" style="margin-top:12px"><button id="rst" onclick="restartAll()">Start over</button></div><div class="msg" id="rmsg"></div></div>
  </div>
  <div class="mid"><div id="hl"></div><div class="mainb" id="main"></div></div>
  <div class="col">
