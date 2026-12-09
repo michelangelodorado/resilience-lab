@@ -7,4 +7,5 @@ rc=0
 verify_json "$DC1_DNS" "gtm/wideip/a/~Common~$WIDEIP_NAME?expandSubcollections=true" \
     '",".join(p["name"] for p in sorted(d.get("pools",[]), key=lambda p: p.get("order",0)))' "dc1_login_gpool,dc2_login_gpool" || rc=1
 chaos_reset || { echo "S3 reset: could not reset the backend members" >&2; rc=1; }
+heal_members || { echo "S3 reset: could not re-enable an object a participant disabled" >&2; rc=1; }
 exit $rc

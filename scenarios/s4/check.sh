@@ -4,7 +4,9 @@
 # Pass needs: DNS detection (up to about 55s on a real pair) + TTL (30s) + margin before the answer is DC2.
 . "$(dirname "$0")/../lib.sh"
 : "${SETTLE:=3}" "${EVENT_AT:=5}" "${DURATION:=130}" "${CLEAN_AFTER:=110}"
-wait_dns_serving_dc1   # GTM state left over from the previous run must not leak into this one
+# GTM state left over from the previous run must not leak into this one. If DNS will not go back to
+# DC1 the test cannot tell "failed over to DC2" from "was on DC2 all along", so abort instead.
+wait_dns_serving_dc1 || abort_not_ready "$DNS_NOT_READY_MSG"
 harness --dns-name "$WIDEIP_NAME" --dns-server "$DNS_SERVER" --dns-port "$DNS_PORT" \
     --dns-cache on --expect-ip "$DC2_LOGIN_IP" --rate 5 \
     --chaos-api "$CHAOS_API" --tx-value "$TX_VALUE" \

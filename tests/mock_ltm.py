@@ -52,6 +52,15 @@ wideips = {
 ciphers = {"bank_pqc_tls13_rule": {"dhGroups": "X25519MLKEM768:X25519:P256:P384"},
            "bank_pqc_tls12_rule": {"dhGroups": "X25519:P256:P384"}}
 cgroups = {"bank_pqc_group": {"allow": ["bank_pqc_tls12_rule", "bank_pqc_tls13_rule"]}}
+# Objects a participant can disable by hand. Nothing in the scenarios touches these except S2's
+# standby member; they exist so the tests can prove reset.sh puts back a disable left behind
+# (scenarios/heal_members.py).
+virtuals = {"vs_onlinebanking_login": {"disabled": False},
+            "vs_onlinebanking_transfer": {"disabled": False}}
+gmembers = {"dc1_login_gpool": {"DC1-LTM:~Common~vs_onlinebanking_login": {"disabled": False}},
+            "dc2_login_gpool": {"DC2-LTM:~Common~vs_onlinebanking_login": {"disabled": False}}}
+MEMBER_IP = "10.1.20.8"
+
 up, fail_since = {}, {}
 disabled = set()   # members set to session user-disabled (ports)
 rr = {name: itertools.count() for name in pools}
@@ -141,6 +150,13 @@ def vip_handler(pool_name):
     return VipHandler
 
 
+def _enabled(body):
+    """BIG-IP accepts either {"enabled": true} or {"disabled": true} on these objects."""
+    if "enabled" in body:
+        return bool(body["enabled"])
+    return not bool(body.get("disabled"))
+
+
 class RestHandler(BaseHTTPRequestHandler):
     PREFIXES = {
         "/mgmt/tm/ltm/pool/~Common~": ("ltm", pools),
@@ -162,12 +178,49 @@ class RestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def collection(self):
+        """The REST collections heal_members.py lists. Returns the items, or None if not a collection."""
+        path = self.path.split("?")[0].rstrip("/")
+        if path == "/mgmt/tm/ltm/pool":
+            return [{"name": n, "fullPath": "/Common/" + n} for n in pools]
+        if path == "/mgmt/tm/ltm/virtual":
+            return [{"name": n, "fullPath": "/Common/" + n, "disabled": v["disabled"],
+                     "enabled": not v["disabled"]} for n, v in virtuals.items()]
+        if path == "/mgmt/tm/gtm/pool/a":
+            return [{"name": n, "fullPath": "/Common/" + n} for n in gpools]
+        base = "/mgmt/tm/ltm/pool/~Common~"
+        if path.startswith(base) and path.endswith("/members"):
+            pool = path[len(base):-len("/members")]
+            if pool in pools:
+                return [{"name": "%s:%d" % (MEMBER_IP, port),
+                         "fullPath": "/Common/%s:%d" % (MEMBER_IP, port),
+                         "session": "user-disabled" if port in disabled else "monitor-enabled"}
+                        for port, _ in pools[pool]["members"]]
+        gbase = "/mgmt/tm/gtm/pool/a/~Common~"
+        if path.startswith(gbase) and path.endswith("/members"):
+            gpool = path[len(gbase):-len("/members")]
+            if gpool in gmembers:
+                return [{"name": k.split(":~Common~")[-1], "fullPath": "/Common/" + k.replace("~Common~", "/Common/"),
+                         "disabled": v["disabled"], "enabled": not v["disabled"]}
+                        for k, v in gmembers[gpool].items()]
+        return None
+
     def target(self):
         base = "/mgmt/tm/ltm/pool/~Common~"
         if self.path.startswith(base) and "/members/~Common~" in self.path:
             pool, member = self.path[len(base):].split("/members/~Common~", 1)
             if pool in pools:
                 return "member", member.split("?")[0]
+        gbase = "/mgmt/tm/gtm/pool/a/~Common~"
+        if self.path.startswith(gbase) and "/members/~Common~" in self.path:
+            gpool, member = self.path[len(gbase):].split("/members/~Common~", 1)
+            if gpool in gmembers and member.split("?")[0] in gmembers[gpool]:
+                return "gmember", (gpool, member.split("?")[0])
+        vbase = "/mgmt/tm/ltm/virtual/~Common~"
+        if self.path.startswith(vbase):
+            name = self.path[len(vbase):].split("?")[0]
+            if name in virtuals:
+                return "virtual", name
         for prefix, (kind, store) in self.PREFIXES.items():
             if self.path.startswith(prefix):
                 name = self.path[len(prefix):].split("?")[0]
@@ -176,9 +229,19 @@ class RestHandler(BaseHTTPRequestHandler):
         return None, None
 
     def do_GET(self):
+        listed = self.collection()
+        if listed is not None:
+            return self.reply(200, {"items": listed})
         kind, name = self.target()
         if not kind:
             return self.reply(404, {"message": "not found"})
+        if kind == "gmember":
+            gpool, member = name
+            v = gmembers[gpool][member]
+            return self.reply(200, {"name": member, "disabled": v["disabled"], "enabled": not v["disabled"]})
+        if kind == "virtual":
+            v = virtuals[name]
+            return self.reply(200, {"name": name, "disabled": v["disabled"], "enabled": not v["disabled"]})
         if kind == "sslprofile":
             return self.reply(200, {"name": name})
         if kind == "member":
@@ -200,6 +263,13 @@ class RestHandler(BaseHTTPRequestHandler):
         if not kind:
             return self.reply(404, {"message": "not found"})
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if kind == "gmember":
+            gpool, member = name
+            gmembers[gpool][member]["disabled"] = not _enabled(body)
+            return self.reply(200, {"name": member})
+        if kind == "virtual":
+            virtuals[name]["disabled"] = not _enabled(body)
+            return self.reply(200, {"name": name})
         if kind == "sslprofile":
             return self.reply(200, {"name": name})
         if kind == "member":

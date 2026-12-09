@@ -9,6 +9,7 @@ ROOT="$(pwd)"
 export APP_HOST=127.0.0.1
 export CHAOS_API=http://127.0.0.1:9000
 export DC1_LTM=127.0.0.1:18444
+export DC2_LTM=127.0.0.1:18444   # the mock stands in for both LTMs, so reset's heal step stays local
 export BIGIP_SCHEME=http
 export DC1_LOGIN_URL=http://127.0.0.1:18443/login
 export DC1_TRANSFER_URL=http://127.0.0.1:18080/transfer
@@ -65,6 +66,34 @@ run_scenario s5
 
 DURATION=16 CLEAN_AFTER=10 run_scenario s3
 DURATION=24 CLEAN_AFTER=14 run_scenario s4
+
+# A participant may disable an object by hand while investigating (docs/answer-key.md predicts exactly
+# that for S1), and every reset must put it back. Until scenarios/heal_members.py existed, a disabled
+# object survived "Roll back my changes", "Put on hold", End game and `game restart`, all reporting
+# success; a disabled DC1 login GSLB member kept dc1_login_gpool offline, so DNS answered with DC2 for
+# good and the S3 and S4 checks passed without the ticket being fixed.
+echo "=== reset heals objects a participant disabled by hand ==="
+mock_patch() { curl -sS -o /dev/null -X PATCH -H 'Content-Type: application/json' -d "$2" "http://$DC1_LTM/mgmt/tm/$1"; }
+M_MEMBER='ltm/pool/~Common~dc1_login_pool/members/~Common~10.1.20.8:8102'
+M_VIRTUAL='ltm/virtual/~Common~vs_onlinebanking_login'
+M_GMEMBER='gtm/pool/a/~Common~dc1_login_gpool/members/~Common~DC1-LTM:~Common~vs_onlinebanking_login'
+mock_patch "$M_MEMBER"  '{"session":"user-disabled"}'
+mock_patch "$M_VIRTUAL" '{"disabled":true}'
+mock_patch "$M_GMEMBER" '{"disabled":true}'
+"$ROOT/scenarios/s1/reset.sh" >/dev/null 2>&1
+
+enabled_again() {  # enabled_again <label> <rest path> <python expression on d -> enabled|disabled>
+    local got
+    got="$(curl -sS "http://$DC1_LTM/mgmt/tm/$2" | python3 -c "import sys,json;d=json.load(sys.stdin);print($3)")"
+    if [ "$got" = enabled ]; then
+        echo "PASS  reset re-enabled the $1"
+    else
+        echo "FAIL  the $1 is still disabled after reset"; fails=$((fails + 1))
+    fi
+}
+enabled_again "LTM pool member"   "$M_MEMBER"  '"enabled" if d.get("session") != "user-disabled" else "disabled"'
+enabled_again "LTM virtual server" "$M_VIRTUAL" '"enabled" if not d.get("disabled") else "disabled"'
+enabled_again "GSLB pool member"  "$M_GMEMBER" '"enabled" if not d.get("disabled") else "disabled"'
 
 echo
 if [ "$fails" -eq 0 ]; then echo "ALL TESTS PASSED"; else echo "$fails TEST(S) FAILED"; fi

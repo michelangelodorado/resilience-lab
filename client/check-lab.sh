@@ -216,7 +216,7 @@ for pair in "$DNS_SERVER dc1-dns" "$DNS2_SERVER dc2-dns"; do
         case "$a" in
             *10.1.10.111*|*10.1.10.112*) pass "$2 ($1): $name -> $a" ;;
             "no answer"|error*|"") fail "$2 ($1): $name -> ${a:-no answer}" "Check the listener address, the wide IP, and that the DNS device is licensed for GTM." ;;
-            *) warn "$2 ($1): $name -> $a" "Expected the DC1 VIP first (global availability). Check the wide IP pool order." ;;
+            *) warn "$2 ($1): $name -> $a" "Expected the DC1 VIP first (global availability). Check the wide IP pool order, and that the DC1 GSLB pool member is enabled (tmsh show gtm pool a dc1_login_gpool): a member left disabled keeps that pool offline, so DNS answers with DC2 for good and the S3 and S4 checks cannot prove a failover." ;;
         esac
     done
 done
