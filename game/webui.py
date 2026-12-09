@@ -88,6 +88,7 @@ def snapshot():
         sc = g.SCENARIOS[active]
         used = state["scenarios"].get(str(active), {}).get("hints", 0)
         out.update(alert=sc["alert"], customer=sc["customer"], analysis=sc["analysis"], title=sc["title"], dns=bool(sc.get("dns")),
+                   check_time=sc.get("check_time", "about a minute"),
                    hints_used=sc["hints"][:used], hints_total=len(sc["hints"]),
                    next_cost=g.HINT_COST[used] if used < len(sc["hints"]) else None,
                    attempts=state["scenarios"].get(str(active), {}).get("attempts", 0))

@@ -145,7 +145,7 @@ function loadHealth(){api("/api/health").then(function(h){if(!h.paused){var j=JS
 function tid(n){return"INC-0"+(100+n)}
 function stat(st){return st==="passed"?["resolved","Resolved"]:(st==="active"?["progress","In progress"]:(st==="skipped"?["hold","On hold"]:["","New"]))}
 function pri(n){var p=TK[n]||{pri:1};return p.pri===0?["p1","P1 Critical"]:["p2","P2 High"]}
-function clean(t){return String(t||"").split("\n").filter(function(l){return!/\bgame (start|status|hint|check|skip|reset|score|list|web|name)\b/i.test(l)&&!/^=== /.test(l)&&!/Running the proof test|This takes about a minute/.test(l)}).join("\n").trim()}
+function clean(t){return String(t||"").split("\n").filter(function(l){return!/\bgame (start|status|hint|check|skip|reset|score|list|web|name)\b/i.test(l)&&!/^=== /.test(l)&&!/^(Running the proof test|This takes )/.test(l)}).join("\n").trim()}
 function debrief(sc){var d=sc&&sc.debrief;if(!d)return"";return'<div class="card"><h2>What happened</h2><div class="two3"><div><div class="lab">What was wrong</div><div class="desc">'+esc(d.wrong)+'</div></div><div><div class="lab">What fixed it</div><div class="desc">'+esc(d.fix)+'</div></div><div class="an"><div class="lab">Why it matters</div><div class="desc">'+esc(d.why)+"</div></div></div></div>"}
 function nextTicket(){var l=S.scenarios.filter(function(x){return x.status!=="passed"});return l.length?l[0].n:null}
 function hl(n,title,status,buttons){
@@ -179,7 +179,7 @@ function render(){
   var n=S.active,run=job.running,t=TK[n]||{};
   function tip(txt,html){return'<span class="tip" data-tip="'+esc(txt)+'">'+html+"</span>"}
   var hintTip=S.next_cost==null?"You have used all three hints for this ticket.":"Get a hint from a senior engineer. It costs "+S.next_cost+" points off this ticket and you are asked to confirm first. Each ticket has up to three hints.";
-  var b=tip("Run the proof test. The game calls the customer and asks them to retry. If it works, the ticket is resolved and you earn the points. Takes about a minute.",'<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Verify fix</button>")
+  var b=tip("Run the proof test. The game calls the customer and asks them to retry. If it works, the ticket is resolved and you earn the points. Takes "+(S.check_time||"about a minute")+".",'<button class="primary" onclick="act(\'check\')"'+(run?" disabled":"")+">Verify fix</button>")
    +tip(hintTip,'<button onclick="if(confirm(\'Ask a senior engineer? This costs '+S.next_cost+' points.\'))act(\'hint\')"'+(run||S.next_cost==null?" disabled":"")+">Ask a senior engineer"+(S.next_cost!=null?" (-"+S.next_cost+")":"")+"</button>")
    +tip("Undo all your changes and put this ticket back to its broken starting point. Hints you already used stay counted.",'<button onclick="if(confirm(\'Roll back the environment to how it was when this ticket was opened?\'))act(\'reset\')"'+(run?" disabled":"")+">Roll back my changes</button>")
    +tip("Park this ticket for now. The lab is put back to healthy, you score 0 for it, and you can reopen it later. Hints already used still count.",'<button onclick="if(confirm(\'Put this ticket on hold? It scores 0 for now, and you can reopen it later.\'))act(\'skip\')"'+(run?" disabled":"")+">Put on hold</button>");
@@ -190,7 +190,7 @@ function render(){
   S.hints_used.forEach(function(x,i){m+='<li class="note"><div class="who">Senior engineer &middot; work note <span class="cost">(advice cost '+S.hint_costs[i]+' points)</span></div><div class="note-box">'+esc(x)+'</div></li>';});
   if(S.attempts)m+='<li class="bad2"><div class="who">Verification</div>'+S.attempts+" failed verification"+(S.attempts>1?"s":"")+" so far. The ticket is still open.</li>";
   if(!run&&job.output&&job.scenario===n){var o=clean(job.output);if(o)m+='<li class="bad2"><div class="who">Latest verification result</div><div class="res fail">'+esc(o)+"</div></li>"}
-  if(run)m+='<li class="note"><div class="who">Verification in progress</div>Calling the customer and asking them to retry, to see if the issue is resolved. This takes about a minute.<div class="bar"><i style="--d:'+(job.elapsed||0)+'s"></i></div></li>';
+  if(run)m+='<li class="note"><div class="who">Verification in progress</div>Calling the customer and asking them to retry, to see if the issue is resolved. This takes '+esc(S.check_time||"about a minute")+'.<div class="bar"><i style="--d:'+(job.elapsed||0)+'s"></i></div></li>';
   m+="</ul></div>";
  }else{
   var sc=picked&&S.scenarios.filter(function(x){return x.n===picked})[0];

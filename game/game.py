@@ -47,6 +47,8 @@ WIDEIP_NAME = os.environ.get("WIDEIP_NAME", "login.f9f.com")
 SCENARIOS = {
     1: {
         "dir": "s1",
+        "check_time": "about a minute",
+        "passed_line": "PASSED! The hung member is taken out of rotation automatically, with no customer impact. The nines live to see another day.",
         "title": "Login fails or hangs every third time I try",
         "customer": 'I try to log in to my online banking account and about one time in three I get an error page instead of my accounts. Press the button again and it works. Is your bank broken, or is it me?',
         "analysis": 'Customer Care sees the same thing across many customers, yet every monitoring light is green. Find out why, and make sure it is fixed for good, without anyone having to step in. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
@@ -59,6 +61,8 @@ SCENARIOS = {
     },
     2: {
         "dir": "s2",
+        "check_time": "about a minute",
+        "passed_line": "PASSED! The standby member takes over on its own when the primaries fail. The nines live to see another day.",
         "title": "My payment only worked on the third try",
         "customer": 'I tried to pay my landlord and it only went through on the third try. The app also said the bank is running on its backup site. Should I be worried?',
         "analysis": 'Operations confirms transfers at DC1 are failing completely. Two of the three DC1 transfer servers are down, but the third is healthy, well rested and completely ignored. DNS is sending customers to DC2 for now, which hides the problem from most of them, but the bank is one failure away from a real outage. Make sure DC1 serves transfers on its own, automatically. To test DC1 directly, open https://10.1.10.112/transfer. Test account for the bank pages if you want it: user alex.tan, password demo-password.',
@@ -71,6 +75,8 @@ SCENARIOS = {
     },
     5: {
         "dir": "s5",
+        "check_time": "under a minute",
+        "passed_line": "PASSED! Post-quantum clients and older clients can all connect. The nines live to see another day.",
         "title": "Login works on my phone app but not on my laptop",
         "customer": 'Since the security upgrade this week my phone app logs in fine, but on my laptop browser and my old tablet I only get a connection error.',
         "analysis": "Information Security recently made the bank's login safe against quantum computers by implementing PQC in BIG-IP LTM. The mobile app still works after the change, but some browsers fail. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com. Chrome on this machine is current and will still work, so use the Old Browser (no PQC) and Old Client (TLS 1.2) icons on the desktop (both are Firefox) to see what the affected customers see. The network team attached sample packet captures from the login VIP (see Attachments): one from the working phone app, two from clients that fail. They flagged the fields they would look at.",
@@ -85,6 +91,8 @@ SCENARIOS = {
     },
     3: {
         "dir": "s3",
+        "check_time": "two to four minutes",
+        "passed_line": "PASSED! DNS now sends customers to the healthy data centre automatically. The nines live to see another day.",
         "title": "I cannot reach online banking at all, is the bank closed?",
         "customer": 'The login page for my bank will not load. It has not loaded all morning.',
         "analysis": 'DC1 login is in planned maintenance mode, so it is down on purpose. Please do not try to bring it back. DC2 is healthy and has been waiting by the phone, and it was supposed to take over automatically, but customers who use login.f9f.com are still sent to DC1, or get no answer at all. Find out why DNS does not send them to DC2 and fix it, so customers are sent to the healthy site automatically. Verify fix runs its own failover test, so you do not need to touch DC1. The DNS servers are 10.1.10.4 and 10.1.10.5. Test account if you want to sign in: user alex.tan, password demo-password. This is the URL: https://login.f9f.com',
@@ -98,6 +106,8 @@ SCENARIOS = {
     },
     4: {
         "dir": "s4",
+        "check_time": "two to five minutes",
+        "passed_line": "PASSED! Customers move to the healthy data centre within seconds of the switch. The nines live to see another day.",
         "title": "The bank was down for ages before it came back",
         "customer": 'Your online banking login page was down for over an hour yesterday, and it kept failing even after your status page said you had switched to the other healthy site.',
         "analysis": 'Both LTM virtual servers (DC1 and DC2) are in the login wide IP. When the DC1 virtual server goes down, BIG-IP DNS should switch its answer to DC2. But customers keep going to the failed DC1 for up to an hour. Management wants this to last no more than about 30 seconds after the switch.\nFind out why customers stay on the failed data centre for so long, and fix it.\n\nDetails:\n• DNS servers: 10.1.10.4 and 10.1.10.5\n• URL: https://login.f9f.com\n• Test account: alex.tan / demo-password',
@@ -144,6 +154,15 @@ def all_passed(state):
     return all(state["scenarios"].get(str(n), {}).get("status") == "passed" for n in SCENARIOS)
 
 
+TITLE_W = 44          # ticket titles run to 57 characters, so the tables trim them to this
+
+
+def fit(text, width=TITLE_W):
+    """Trim a ticket title to a column width, with an ellipsis rather than a cut-off word."""
+    text = str(text)
+    return text if len(text) <= width else text[:width - 3].rstrip() + "..."
+
+
 def print_congratulations(state):
     total = sum(state["scenarios"].get(str(n), {}).get("points", 0) for n in SCENARIOS)
     hints = sum(state["scenarios"].get(str(n), {}).get("hints", 0) for n in SCENARIOS)
@@ -156,11 +175,12 @@ def print_congratulations(state):
     print("  Final score: %d of %d points   Hints used: %d" % (total, best, hints))
     print("=" * 62)
     print("\nScore breakdown (100 points per ticket, minus the cost of hints):")
-    print("  %-8s %-34s %5s %7s" % ("Ticket", "", "Hints", "Points"))
+    print("  %-8s %-*s %5s %7s" % ("Ticket", TITLE_W, "Title", "Hints", "Points"))
     for n, sc in SCENARIOS.items():
         s = state["scenarios"].get(str(n), {})
-        print("  INC-0%d  %-34s %5d %7d" % (100 + n, sc["title"][:34], s.get("hints", 0), s.get("points", 0)))
-    print("  %-8s %-34s %5d %7d" % ("Total", "", hints, total))
+        print("  %-8s %-*s %5d %7d" % ("INC-0%d" % (100 + n), TITLE_W, fit(sc["title"]),
+                                       s.get("hints", 0), s.get("points", 0)))
+    print("  %-8s %-*s %5d %7d" % ("Total", TITLE_W, "", hints, total))
 
 
 # ------------------------------------------------------------------ helpers
@@ -302,6 +322,11 @@ def active_or_exit(state):
 
 # ------------------------------------------------------------------ commands
 def cmd_name(args):
+    # The web page refuses a blank name; the CLI used to accept one and greet "Hello, .", then fail
+    # every leaderboard post from then on (the board rejects an empty name with 400).
+    args.name = str(args.name).strip()[:40]
+    if not args.name:
+        sys.exit('Please give a name, for example: game name "Alice"')
     state = load_state()
     registered = False
     if os.environ.get("GAME_SCORE_URL"):
@@ -341,8 +366,18 @@ def cmd_start(args):
         sys.exit("Scenario %d is not available yet. Try: game list" % n)
     state = load_state()
     if state.get("active") and state["active"] != n:
-        print("Putting away scenario %d first..." % state["active"])
-        run_script(state["active"], "reset.sh")
+        prev = state["active"]
+        print("Putting away scenario %d first..." % prev)
+        run_script(prev, "reset.sh")
+        # Its lab is healed and it is back in the queue, so it is no longer in progress. Without
+        # this it stayed "active" for ever (only a pass or a skip ever cleared that), so the queue
+        # showed several tickets in progress at once and the leaderboard kept a "live" dot on every
+        # one of them. On hold is the honest state: reopening it still scores the full 100 minus
+        # whatever hints were taken.
+        prev_sc = sc_state(state, prev)
+        if prev_sc["status"] == "active":
+            prev_sc.update(status="skipped", points=0)
+            post_event(state, prev, "skipped")
     s = sc_state(state, n)
     if s["status"] == "passed":
         sys.exit("You already passed scenario %d." % n)
@@ -404,7 +439,7 @@ def cmd_check(args):
     s = sc_state(state, n)
     print("Running the proof test: " + SCENARIOS[n].get(
         "intro", "calling the customer and asking them to retry, to see if the issue is resolved."))
-    print("This takes about a minute. Please wait...\n")
+    print("This takes %s. Please wait...\n" % SCENARIOS[n].get("check_time", "about a minute"))
     res = run_script(n, "check.sh", capture=True)
     lines = [ln for ln in (res.stdout or "").splitlines() if ln.startswith("{")]
     if not lines:
@@ -416,7 +451,8 @@ def cmd_check(args):
         s.update(status="passed", points=points, revenue_lost=revenue)
         state["active"] = None
         save_state(state)
-        print("PASSED! Failover works with no customer impact once the BIG-IP reacts. The nines live to see another day.")
+        print(SCENARIOS[n].get("passed_line",
+              "PASSED! The service now recovers on its own. The nines live to see another day."))
         print("  Hints: %d   Failed checks: %d   Revenue lost during the test: $%s" %
               (s["hints"], s["attempts"], format(revenue, ",.0f")))
         print("  Points: %d" % points)
@@ -424,9 +460,20 @@ def cmd_check(args):
         if all_passed(state):
             print_congratulations(state)
     else:
+        # The reason comes from the check script, so tidy it into a sentence rather than splicing a
+        # bare fragment between two of ours ("NOT YET. still failing after 27s The customers...").
+        reason = result.get("reason") or "The service still fails for customers."
+        reason = reason[0].upper() + reason[1:]
+        if not reason.endswith((".", "!", "?")):
+            reason += "."
+        if result.get("lab_error"):
+            # The lab could not support the test. That is not a wrong answer, so it does not count
+            # as a failed check and the customers are left out of it.
+            print("COULD NOT TEST. " + reason)
+            return
         s["attempts"] += 1
         save_state(state)
-        print("NOT YET. " + result.get("reason", "The service still fails for customers.") + " The customers are not impressed.")
+        print("NOT YET. " + reason + " The customers are not impressed.")
         print("  Failed requests: %d of %d   Revenue lost during the test: $%s" %
               (result.get("failed", 0), result.get("total", 0), format(revenue, ",.0f")))
         if SCENARIOS[n].get("static"):
@@ -499,12 +546,15 @@ def cmd_score(args):
     state = load_state()
     total = 0
     print("Player: %s\n" % state["name"])
-    print("  %-3s %-36s %-8s %6s %6s %6s" % ("#", "Scenario", "Status", "Points", "Time", "Hints"))
+    # No "Time" column: time is not tracked or scored. It used to be in the header with nothing to
+    # put under it, so every hint count was printed one column to the left of where it belonged.
+    print("  %-3s %-*s %-8s %6s %6s" % ("#", TITLE_W, "Ticket", "Status", "Points", "Hints"))
     for n, sc in SCENARIOS.items():
         s = state["scenarios"].get(str(n), {})
         pts = s.get("points", 0)
         total += pts
-        print("  %-3d %-36s %-8s %6d %6s" % (n, sc["title"], s.get("status", "new"), pts, s.get("hints", 0)))
+        print("  %-3d %-*s %-8s %6d %6d" % (n, TITLE_W, fit(sc["title"]),
+                                            s.get("status", "new"), pts, s.get("hints", 0)))
     print("\n  Total: %d points" % total)
 
 

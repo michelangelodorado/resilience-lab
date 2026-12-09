@@ -8,7 +8,7 @@ A hands-on, ~90-minute workshop game for the NTT / F5 banking resilience worksho
 
 These come from the local test setup (mock BIG-IP), so they show what participants see, not a real lab run.
 
-**The game page** is a Service Desk ticket UI (runs on the client, `game web`). Each scenario is an incident ticket (INC-0101 to INC-0105) with priority, business impact, a customer description, an L1 support analysis and an activity log. Hints are work notes from a "senior engineer" (with their point cost), and the buttons are Verify fix, Ask a senior engineer, Roll back my changes and Put on hold. The network diagram is an attachment, and so are the packet captures on the S5 ticket. **Start over** (under My queue) heals the whole lab and clears the player's points and leaderboard entry.
+**The game page** is a Service Desk ticket UI (runs on the client, `game web`). Each scenario is an incident ticket (INC-0101 to INC-0105) with priority, business impact, a customer description, an L1 support analysis and an activity log. Hints are work notes from a "senior engineer" (with their point cost), and the buttons are Verify fix, Ask a senior engineer, Roll back my changes and Put on hold. The network diagram is an attachment, and so are the packet captures on the S5 ticket. **End game** in the page header heals the whole lab and clears everything on the client, keeping the final score on the leaderboard (`game restart` in a terminal also removes the leaderboard entry; there is no button for it).
 
 ![Ticket in progress](docs/images/game-page.png)
 
@@ -186,7 +186,7 @@ Additional things to verify on a real VE:
 
 Run on the client VM: `python3 game/game.py <command>` (alias it to `game`).
 
-The participant interface is the **web page** (`game web`, opened automatically at login on the client): ticket queue, ticket details (customer description and L1 analysis), work notes (hints) and buttons for Verify fix, Hint, Reset and Skip. The CLI below does the same and the two share one state file, so they can be mixed. **End game** in the page header (or `game end`) heals the whole lab and clears the player's progress but keeps the final score on the leaderboard; `game restart` also removes the leaderboard entry.
+The participant interface is the **web page** (`game web`, opened automatically at login on the client): ticket queue, ticket details (customer description and L1 analysis), work notes (hints) and the buttons Verify fix, Ask a senior engineer, Roll back my changes and Put on hold. The CLI below does the same and the two share one state file, so they can be mixed. **End game** in the page header (or `game end`) heals the whole lab and clears the player's progress but keeps the final score on the leaderboard; `game restart` also removes the leaderboard entry.
 
 | Command | What it does |
 |---------|--------------|
@@ -197,7 +197,7 @@ The participant interface is the **web page** (`game web`, opened automatically 
 | `game end` | End the game: heals the lab and clears everything on the client, but keeps the final score on the leaderboard. (`game restart` also removes the leaderboard entry.) |
 | `game status` | The alert, your hints used and failed checks, and live DC1 login/transfer health (OK, DEGRADED, DOWN). |
 | `game hint` | Next hint (three per scenario), costing 10, 20 and 30 points. |
-| `game check` | Runs the proof test (about a minute), then reports pass/fail and the revenue lost during the test. |
+| `game check` | Runs the proof test, then reports pass/fail and the revenue lost during the test. S1, S2 and S5 take about a minute; the DNS scenarios S3 and S4 take two to five minutes, because the check first waits for DNS to return to DC1. |
 | `game reset` | Puts the lab back to how the scenario began. |
 | `game skip` | Gives up on the scenario for 0 points and restores a healthy lab. |
 | `game restart` | Starts over: heals the lab and the backend, clears your saved progress and removes you from the leaderboard. |
