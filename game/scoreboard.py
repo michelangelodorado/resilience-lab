@@ -274,6 +274,45 @@ def name_taken(name, player_id):
     return owner is not None and owner != player_id
 
 
+def adopt_name(name, pid):
+    """Give `name` to `pid`, moving across anything the player already has under an older name.
+
+    Scores are keyed by "name|scenario", so without this a rename left the old rows in place and the
+    player appeared on the board twice, with full points on both: `game name` clears each ticket's
+    "posted" flag, so every passed ticket is sent again under the new name while the old entry stays.
+    Fixing a typo after the first pass was enough to do it. Call this with the lock held.
+    """
+    moved = False
+    for old in [n for n, owner in claimed.items() if owner == pid and pid and n != name]:
+        for key in [k for k, r in scores.items() if r["name"] == old]:
+            rec = scores.pop(key)
+            rec["name"] = name
+            scores["%s|%d" % (name, rec["scenario"])] = rec
+            moved = True
+        for e in events:
+            if e["name"] == old:
+                e["name"] = name
+                moved = True
+        claimed.pop(old, None)
+        moved = True
+    # Renaming can carry a second "joined" across; the player only joined once.
+    seen, kept = False, []
+    for e in events:
+        if e["type"] == "joined" and e["name"] == name:
+            if seen:
+                moved = True
+                continue
+            seen = True
+        kept.append(e)
+    events[:] = kept
+    claimed[name] = pid
+    save_claimed()
+    if moved:
+        STORE.write_text(json.dumps(scores, indent=2))
+        EVENTS_STORE.write_text(json.dumps(events))
+    return seen          # True when the feed already shows this player joining
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -326,13 +365,8 @@ class Handler(BaseHTTPRequestHandler):
                 if name_taken(name, pid):
                     return self.send(409, b'{"error":"name taken"}')
                 if name not in claimed:
-                    used = {r["name"] for r in scores.values()} | {e["name"] for e in events if e["type"] != "joined"}
-                    for old in [n for n, o in claimed.items() if o == pid and pid and n not in used]:
-                        claimed.pop(old)             # the player changed name before doing anything
-                        events[:] = [e for e in events if not (e["type"] == "joined" and e["name"] == old)]
-                    claimed[name] = pid
-                    add_event(name, 0, "joined")
-                    save_claimed()
+                    if not adopt_name(name, pid):
+                        add_event(name, 0, "joined")
                 return self.send(200, b'{"ok":true}')
             if url.path == "/leaderboard.json":
                 return self.send(200, json.dumps(leaderboard()).encode())
@@ -421,8 +455,9 @@ class Handler(BaseHTTPRequestHandler):
             if name_taken(name, pid):
                 return self.send(409, b'{"error":"name taken"}')
             if name not in claimed:
-                claimed[name] = pid
-                save_claimed()
+                # Same migration as /check-name: a score posted under a new name must not leave the
+                # player's old entry behind on the board.
+                adopt_name(name, pid)
             if self.path == "/score":
                 scores["%s|%d" % (name, scenario)] = rec
                 STORE.write_text(json.dumps(scores, indent=2))
