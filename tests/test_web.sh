@@ -5,11 +5,17 @@ set -u
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"; WORK="$(mktemp -d)"
 export APP_HOST=127.0.0.1 CHAOS_API=http://127.0.0.1:9000 DC1_LTM=127.0.0.1:18444 BIGIP_SCHEME=http
+export DC2_LTM=127.0.0.1:18444   # the mock stands in for both LTMs, so reset's heal step stays local
 export DC1_LOGIN_URL=http://127.0.0.1:18443/login DC1_TRANSFER_URL=http://127.0.0.1:18080/transfer
 export MOCK_MON_TIMEOUT=3 SETTLE=4 EVENT_AT=3 DURATION=20 CLEAN_AFTER=10
 export GAME_STATE="$WORK/state.json" GAME_SCORE_URL=http://127.0.0.1:18900
 export SCOREBOARD_TOKEN=lab-secret GAME_SCORE_TOKEN=lab-secret SCOREBOARD_STORE="$WORK/scores.json"
 export GAME_WEB_PORT=18950 DC1_DNS=127.0.0.1:18444
+# This section talks plain HTTP, so keep webui.py away from a real Service Desk certificate. On a
+# provisioned client /etc/resilience-lab/tls holds one (world-readable), webui.py then wraps its
+# socket in TLS, and every request here died with RemoteDisconnected before the first assertion.
+# The HTTPS section at the end points GAME_TLS_DIR at a certificate of its own.
+export GAME_TLS_DIR="$WORK/no-tls"
 python3 app-host/bankapp.py >/dev/null 2>&1 & A=$!
 python3 tests/mock_ltm.py >/dev/null 2>&1 & M=$!
 python3 game/scoreboard.py 18900 >/dev/null 2>&1 & B=$!
@@ -31,6 +37,10 @@ def ok(label, cond, extra=""):
 html = urllib.request.urlopen(base + "/").read().decode()
 ok("page is served", "Service Desk" in html and "Network diagram" in html)
 import re, shutil, subprocess, tempfile
+if not shutil.which("node"):
+    # Say so rather than pass quietly: without node this suite cannot catch a syntax error in the
+    # page script, and the client VMs do not have node installed.
+    print("SKIP  page script syntax check and click-handler check (node is not installed)")
 if shutil.which("node"):
     js = re.search(r"<script>(.*)</script>", html, re.S).group(1)
     tf = tempfile.NamedTemporaryFile("w", suffix=".js", delete=False); tf.write(js); tf.close()

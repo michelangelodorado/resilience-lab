@@ -10,6 +10,7 @@ WORK="$(mktemp -d)"
 export APP_HOST=127.0.0.1
 export CHAOS_API=http://127.0.0.1:9000
 export DC1_LTM=127.0.0.1:18444
+export DC2_LTM=127.0.0.1:18444   # the mock stands in for both LTMs, so reset's heal step stays local
 export BIGIP_SCHEME=http
 export DC1_LOGIN_URL=http://127.0.0.1:18443/login
 export DC1_TRANSFER_URL=http://127.0.0.1:18080/transfer
